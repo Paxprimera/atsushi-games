@@ -71,7 +71,7 @@ button { font-family: inherit; }
 //    方位:  北 = 0, 東 = 90度 (ラジアンで持つ。 表示のときだけ度)
 // =============================================================
 
-const TD = { VERSION: '26.12.14.2' };
+const TD = { VERSION: '26.12.15' };
 
 // ---------- 単位 ----------
 const DEG = Math.PI / 180, RAD = 180 / Math.PI;
@@ -7793,7 +7793,7 @@ TD.keymap = {
   },
   // 1回押す操作
   press: {
-    ArrowUp: 'shiftUp', ArrowDown: 'shiftDown',
+    ArrowDown: 'shiftUp', ArrowUp: 'shiftDown',   // AT車の手動変速と同じく、手前 (↓) で上げる
     KeyU: 'g1', KeyJ: 'g2', KeyI: 'g3', KeyK: 'g4', KeyO: 'g5', KeyL: 'gR', KeyN: 'gN',
     Digit1: 'g1', Digit2: 'g2', Digit3: 'g3', Digit4: 'g4', Digit5: 'g5', Digit0: 'gR', Backquote: 'gN',
     Space: 'hand', KeyQ: 'blinkL', KeyE: 'blinkR', KeyW: 'hazard', KeyT: 'lights',
@@ -8014,7 +8014,7 @@ TD.UI = class {
         </table></div>
         <div><h3>右手 — ハンドルとギア</h3><table>
           <tr><td>${K('←')} ${K('→')}</td><td>ハンドル (離すと、走っていれば自然に戻る)</td></tr>
-          <tr><td>${K('↑')} ${K('↓')}</td><td>ギアを1つ上げる / 下げる (R・N・1・2・3・4・5)</td></tr>
+          <tr><td>${K('↓')} ${K('↑')}</td><td>ギアを1つ上げる / 下げる (R・N・1・2・3・4・5)</td></tr>
           <tr><td>${K('U')} ${K('I')} ${K('O')}</td><td>1速・3速・5速 に直接</td></tr>
           <tr><td>${K('J')} ${K('K')} ${K('L')}</td><td>2速・4速・R (バック) に直接</td></tr>
           <tr><td>${K('N')}</td><td>ニュートラル</td></tr>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<!-- このファイルは _tools/update.py が作ります。 直すときは _tools/launcher_template.html の方を直してください -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ATSUSHI GAMES</title>
+<link rel="icon" href="img/favicon.png">
+<style>
+  :root {
+    --bg: #060a22;
+    --panel: #0d1440;
+    --panel2: #0a0f30;
+    --line: #34479e;
+    --glow: #58cfff;
+    --text: #eef2ff;
+    --sub: #c5d0ff;
+    --dim: #9aa9e0;
+    --gold: #ffd447;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #23308a 0%, transparent 70%),
+      radial-gradient(900px 500px at 100% 30%, rgba(120, 40, 160, .25) 0%, transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 24px 28px 48px; }
+
+  /* 看板 */
+  header .banner {
+    display: block; width: 100%; height: auto;
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    box-shadow: 0 0 24px rgba(88, 207, 255, .35), 0 10px 30px rgba(0, 0, 0, .6);
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .guide {
+    margin: 22px 0 6px; font-size: 1.1rem; color: var(--sub);
+  }
+  .guide b { color: var(--text); }
+
+  /* 見出し */
+  h2 {
+    margin: 40px 0 18px; padding: 0 0 8px 18px;
+    font-size: 1.5rem; font-weight: 800; letter-spacing: .06em;
+    color: #8fe6ff; text-shadow: 0 0 12px rgba(88, 207, 255, .7);
+    border-left: 8px solid var(--glow);
+    border-bottom: 2px solid rgba(88, 207, 255, .35);
+  }
+
+  /* タイル */
+  .grid {
+    display: grid; gap: 28px;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+  .tile {
+    display: flex; flex-direction: column;
+    color: inherit; text-decoration: none;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+    border: 2px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(140, 170, 255, .12) inset, 0 8px 20px rgba(0, 0, 0, .55);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .tile:hover, .tile:focus-visible {
+    transform: translateY(-4px);
+    border-color: var(--glow);
+    box-shadow: 0 0 22px rgba(88, 207, 255, .7), 0 12px 26px rgba(0, 0, 0, .6);
+  }
+  .tile:focus-visible { outline: 5px solid var(--gold); outline-offset: 4px; }
+  .pic { position: relative; display: block; aspect-ratio: 16 / 10; background: #000; }
+  .pic .shot { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pic .noshot {
+    position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center;
+    font-size: 1.4rem; font-weight: 800; color: var(--glow);
+  }
+  .pic .icon {
+    position: absolute; left: 12px; bottom: 12px; width: 76px; height: 76px;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .8));
+  }
+  .pic .play {
+    position: absolute; right: 12px; bottom: 12px;
+    padding: 6px 16px; border-radius: 999px;
+    font-size: 1rem; font-weight: 800; color: #04122a;
+    background: linear-gradient(180deg, #8ff0ff, #3cc4ff);
+    box-shadow: 0 0 14px rgba(88, 207, 255, .8);
+  }
+  .pic .new {
+    position: absolute; right: 12px; top: 12px;
+    padding: 4px 14px; border-radius: 999px;
+    font-size: .9rem; font-weight: 800; color: #3a1a00;
+    background: var(--gold); box-shadow: 0 0 12px rgba(255, 212, 71, .8);
+  }
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+  .name { font-size: 1.25rem; font-weight: 800; line-height: 1.35; }
+  .desc { font-size: .95rem; color: var(--sub); flex: 1; }
+  .marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .mark {
+    padding: 2px 12px; border-radius: 8px;
+    font-size: .8rem; font-weight: 700; border: 2px solid;
+  }
+  .mark.kb    { color: #8fe6ff; border-color: #3b9fd0; background: rgba(59, 159, 208, .15); }
+  .mark.mouse { color: #d9b8ff; border-color: #8a5fd0; background: rgba(138, 95, 208, .15); }
+  .mark.phone { color: #9dffb8; border-color: #3aa860; background: rgba(58, 168, 96, .15); }
+  .mark.pad   { color: #ffd98f; border-color: #c08a2a; background: rgba(192, 138, 42, .15); }
+  .mark.net   { color: #ffb3c8; border-color: #c0506e; background: rgba(192, 80, 110, .15); }
+  .heavy { font-size: .8rem; color: #ffd98f; }
+  .date { font-size: .8rem; color: var(--dim); }
+
+  /* 下の説明 */
+  footer {
+    margin-top: 48px; padding: 20px 24px;
+    border: 2px solid var(--line); border-radius: 16px;
+    background: rgba(13, 20, 64, .7);
+    font-size: .95rem; color: var(--sub);
+  }
+  footer h2 { margin: 0 0 10px; font-size: 1.15rem; border: 0; padding: 0; text-shadow: none; }
+  footer ul { margin: 0; padding-left: 1.3em; }
+  footer li { margin: 4px 0; }
+  footer .stamp { margin: 12px 0 0; color: var(--dim); font-size: .85rem; }
+
+  @media (max-width: 600px) {
+    html { font-size: 18px; }
+    .wrap { padding: 12px 12px 32px; }
+    .grid { grid-template-columns: 1fr; gap: 20px; }
+    header .banner { border-radius: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile { transition: none; }
+    .tile:hover, .tile:focus-visible { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="visually-hidden">ATSUSHI GAMES</h1>
+      <img class="banner" src="img/GameLauncher.jpg?v=c1deb3fe" alt="ATSUSHI GAMES ゲームランチャー" width="2692" height="906">
+      <p class="guide">ぜんぶで <b>11 本</b>。 遊びたいゲームの絵を押すと、<b>新しいタブ</b>でゲームが始まります。</p>
+    </header>
+
+    <main>
+    <section>
+      <h2>じっくり遊ぶ</h2>
+      <div class="grid">
+      <a class="tile" href="games/tokyo-drive.html" target="_blank" data-updated="2026-12-14">
+        <span class="pic"><img class="shot" src="img/tiles/tokyo-drive.jpg?v=21f28d12" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/tokyo-drive.png?v=bf86fa54" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">ATSUSHI&#x27;S TOKYO DRIVE &#x27;85</span>
+          <span class="desc">1985年の東京の町を、5速マニュアルのセダンで走ります。クラッチもギアも自分で操作。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          <span class="date">2026年12月14日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/f15j.html" target="_blank" data-updated="2026-12-02">
+        <span class="pic"><img class="shot" src="img/tiles/f15j.jpg?v=2f9706e1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/f15j.png?v=8c4469c1" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">ATSUSHI&#x27;S F-15J EAGLE</span>
+          <span class="desc">航空自衛隊の F-15J で小松基地から。離着陸・編隊・空戦・爆撃の訓練。教官の声つき。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          <span class="heavy">大きいので、開くまで少しかかります (3.2MB)</span><span class="date">2026年12月2日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/road-trip.html" target="_blank" data-updated="2026-10-22">
+        <span class="pic"><img class="shot" src="img/tiles/road-trip.jpg?v=a36e0738" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/road-trip.png?v=bedd383a" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">ATSUSHI&#x27;S ROAD TRIP &#x27;69</span>
+          <span class="desc">1969年の夏、カリフォルニア風の田舎を、60年代のアメ車で気ままにドライブ。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          <span class="date">2026年10月22日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/polygon-fight.html" target="_blank" data-updated="2026-11-26">
+        <span class="pic"><img class="shot" src="img/tiles/polygon-fight.jpg?v=aeaf6e58" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/polygon-fight.png?v=39bd64bc" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">ATSUSHI&#x27;S POLYGON FIGHT &#x27;97</span>
+          <span class="desc">90年代のフリーソフト風。白いポリゴン人形で、赤いやつと戦う格闘ゲーム。</span>
+          <span class="marks"><span class="mark kb">キーボード</span></span>
+          <span class="date">2026年11月26日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/mask-gallery.html" target="_blank" data-updated="2026-11-18">
+        <span class="pic"><img class="shot" src="img/tiles/mask-gallery.jpg?v=2d951ce1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/mask-gallery.png?v=9584b319" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">ATSUSHI&#x27;S MASK GALLERY</span>
+          <span class="desc">縁日の射的屋さん。同じお面を3つ以上そろえると、花火になって消えます。</span>
+          <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
+          <span class="date">2026年11月18日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/airliner.html" target="_blank" data-updated="2026-10-14">
+        <span class="pic"><img class="shot" src="img/tiles/airliner.jpg?v=a82cd40b" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">旅客機フライトシム</span>
+          <span class="desc">A320 クラスの旅客機を操縦。離陸・着陸進入・巡航から選べます。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span><span class="mark pad">ゲームパッド可</span><span class="mark net">ネットが要る</span></span>
+          <span class="date">2026年10月14日 更新</span>
+        </span>
+      </a>
+      </div>
+    </section>
+    <section>
+      <h2>気軽に遊ぶ</h2>
+      <div class="grid">
+      <a class="tile" href="games/galaxy-defense.html" target="_blank" data-updated="2026-07-13">
+        <span class="pic"><img class="shot" src="img/tiles/galaxy-defense.jpg?v=112f4638" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">あつしの銀河防衛隊</span>
+          <span class="desc">迫ってくる敵を撃ち落とすシューティング。スマホは指でなぞって移動します。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span></span>
+          <span class="date">2026年7月13日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/block-kuzushi.html" target="_blank" data-updated="2026-12-15">
+        <span class="pic"><img class="shot" src="img/tiles/block-kuzushi.jpg?v=8b4301ed" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">あつしのブロックくずし</span>
+          <span class="desc">板を動かしてボールを打ち返し、ブロックをくずす定番ゲーム。</span>
+          <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
+          <span class="date">2026年12月15日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/colorfall.html" target="_blank" data-updated="2026-10-23">
+        <span class="pic"><img class="shot" src="img/tiles/colorfall.jpg?v=3bd6b357" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">あつしのカラーフォール</span>
+          <span class="desc">落ちてくるブロックを、横・縦・斜めに同じ色3つ以上そろえて消すパズル。</span>
+          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span></span>
+          <span class="date">2026年10月23日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/danmaku-kampf.html" target="_blank" data-updated="2026-10-23">
+        <span class="pic"><img class="shot" src="img/tiles/danmaku-kampf.jpg?v=2a85fad4" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">Atsushis Danmaku Kampf</span>
+          <span class="desc">雨のような弾をくぐり抜ける弾幕シューティング。画面の文字はドイツ語です。</span>
+          <span class="marks"><span class="mark kb">キーボード</span></span>
+          <span class="date">2026年10月23日 更新</span>
+        </span>
+      </a>
+      <a class="tile" href="games/quantum-artillery.html" target="_blank" data-updated="2026-10-23">
+        <span class="pic"><img class="shot" src="img/tiles/quantum-artillery.jpg?v=869ffa0b" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+        <span class="body">
+          <span class="name">Atsushi&#x27;s Quantum Artillery</span>
+          <span class="desc">大砲の角度を決めて、的をねらい撃つ砲撃ゲーム。</span>
+          <span class="marks"><span class="mark kb">キーボード</span></span>
+          <span class="date">2026年10月23日 更新</span>
+        </span>
+      </a>
+      </div>
+    </section>
+    </main>
+
+    <footer>
+      <h2>このページについて</h2>
+      <ul>
+        <li>「キーボード」の印があるゲームは、パソコンで遊ぶものです。「スマホ可」の印があれば、スマホやタブレットでも遊べます。</li>
+        <li>音が出るゲームがあります。最初に画面をクリックするかキーを押すと、音が出始めます。</li>
+        <li>ハイスコアなどの記録は、遊んだブラウザの中に保存されます (Mac のアプリ版とは別々です)。</li>
+        <li>ゲームを終えるときは、そのタブを閉じてください。このページに戻ります。</li>
+      </ul>
+      <p class="stamp">このページの最終更新: <span id="today">2026年12月15日</span></p>
+    </footer>
+  </div>
+<script>
+  // 2週間以内に更新されたゲームに「新しく更新」の印を付ける
+  (function () {
+    var now = Date.now();
+    document.querySelectorAll('.tile[data-updated]').forEach(function (t) {
+      var d = new Date(t.getAttribute('data-updated') + 'T00:00:00');
+      if ((now - d.getTime()) / 864e5 <= 14) {
+        var s = document.createElement('span');
+        s.className = 'new';
+        s.textContent = '新しく更新';
+        t.querySelector('.pic').appendChild(s);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,4400 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATSUSHI'S MASK GALLERY</title>
+<style>
+/* =============================================================
+   ATSUSHI'S MASK GALLERY — Windows 95 風の見た目
+   画面全体 (#stage) は 1100 × 960 (10列のとき。12・13列では横に広がる) で作り、窓の大きさに合わせて拡大・縮小する
+   ============================================================= */
+:root {
+  --face: #c0c0c0; --hl: #dfdfdf; --light: #ffffff; --shadow: #808080; --dark: #0a0a0a;
+  --sel: #000080; --desk: #008080;
+}
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--face); color: #000;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  -webkit-user-select: none; user-select: none; cursor: default;
+}
+#stage { position: absolute; left: 0; top: 0; width: 1100px; height: 960px; transform-origin: 0 0; background: var(--face); }
+
+/* ---------- メニューバー ---------- */
+#menubar { position: absolute; left: 0; right: 0; top: 0; height: 36px; display: flex; align-items: center; padding: 0 6px;
+  border-bottom: 1px solid var(--shadow); box-shadow: 0 1px 0 var(--light); font-size: 19px; }
+.mb { padding: 4px 13px 5px; line-height: 1.2; }
+.mb.open { background: var(--sel); color: #fff; }
+.mbr { margin-left: auto; font-size: 15px; color: #404040; padding-right: 8px; }
+.menu { position: absolute; z-index: 60; background: var(--face); min-width: 300px; padding: 3px;
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hl), inset -2px -2px var(--shadow), inset 2px 2px var(--light), 3px 3px 0 rgba(0,0,0,0.25); }
+.mi { display: flex; align-items: center; height: 38px; padding: 0 18px 0 6px; font-size: 19px; white-space: nowrap; }
+.mi .ck { width: 26px; text-align: center; font-size: 17px; }
+.mi .lb { flex: 1; }
+.mi .sc { margin-left: 34px; color: inherit; font-size: 16px; }
+.mi:hover:not(.dis) { background: var(--sel); color: #fff; }
+.mi.dis { color: var(--shadow); text-shadow: 1px 1px var(--light); }
+.msep { height: 0; margin: 4px 3px; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); }
+
+/* ---------- 3D の枠 ---------- */
+.raised { box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hl), inset -2px -2px var(--shadow), inset 2px 2px var(--light); }
+.sunken { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light), inset 2px 2px var(--dark), inset -2px -2px var(--hl); }
+
+/* ---------- 本体 ---------- */
+#main { position: absolute; top: 46px; left: 12px; display: flex; gap: 14px; }
+#cvwrap { padding: 2px; width: 720px; height: 900px; }
+#cv { display: block; width: 720px; height: 900px; background: #0b0f2a; cursor: crosshair; }
+#side { width: 340px; height: 904px; display: flex; flex-direction: column; gap: 6px; }
+
+.group { position: relative; margin-top: 10px; padding: 16px 12px 10px; border: 1px solid var(--shadow); box-shadow: 1px 1px 0 var(--light), inset 1px 1px 0 var(--light); }
+.group > .gt { position: absolute; top: -12px; left: 10px; padding: 0 6px; background: var(--face); font-size: 17px; }
+
+#logo { padding: 4px 4px 0; text-align: center; }
+#logo canvas { width: 330px; height: 92px; display: block; margin: 0 auto; }
+#modeName { font-size: 23px; font-weight: bold; line-height: 1.3; }
+#modeNote { font-size: 16px; color: #303030; margin-top: 4px; line-height: 1.4; min-height: 0; }
+.lcdbox { padding: 4px; background: #000; display: inline-block; }
+.lcd { display: block; }
+#scoreRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+#bestLine { font-size: 17px; margin-top: 6px; }
+.stats { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 2px; font-size: 19px; }
+.stats .v { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+#nextBox { display: flex; align-items: center; gap: 12px; }
+#nextCv { width: 78px; height: 78px; flex: none; background: #1d1a46; padding: 2px; }
+#nextName { font-size: 20px; font-weight: bold; }
+#nextBox .w95 { margin-top: 6px; }
+.btnrow { display: flex; gap: 8px; margin-top: 4px; }
+.btnrow .w95 { flex: 1; }
+#hints { font-size: 15.5px; line-height: 1.55; color: #202020; }
+#hints b { font-weight: bold; }
+
+/* ---------- ボタン ---------- */
+.w95 { font: inherit; font-size: 19px; color: #000; background: var(--face); border: none; border-radius: 0; padding: 7px 14px; min-height: 42px; min-width: 96px;
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hl); }
+.w95:active:not(:disabled) { box-shadow: inset 1px 1px var(--dark), inset -1px -1px var(--light), inset 2px 2px var(--shadow), inset -2px -2px var(--hl); padding: 8px 13px 6px 15px; }
+.w95:focus { outline: none; }
+.w95:focus-visible, .w95.def { outline: 1px dotted #000; outline-offset: -5px; }
+.w95.def { box-shadow: inset 0 0 0 1px var(--dark), inset -2px -2px var(--dark), inset 2px 2px var(--light), inset -3px -3px var(--shadow), inset 3px 3px var(--hl); }
+.w95:disabled { color: var(--shadow); text-shadow: 1px 1px var(--light); }
+.w95.big { font-size: 22px; padding: 12px 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
+.w95.big small { display: block; font-size: 15px; color: #303030; margin-top: 2px; }
+.w95.big canvas { width: 48px; height: 48px; flex: none; }
+
+/* ---------- 窓 (ダイアログ) ---------- */
+#dlgLayer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+.shade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto; background: rgba(0,0,30,0.18); }
+.shade.clear { background: transparent; }
+.win { background: var(--face); padding: 3px; max-height: 920px; display: flex; flex-direction: column;
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--hl), inset -2px -2px var(--shadow), inset 2px 2px var(--light), 6px 6px 0 rgba(0,0,0,0.3); }
+.titlebar { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 3px 0 8px; color: #fff; font-weight: bold; font-size: 18px;
+  background: linear-gradient(90deg, #000080, #1084d0); }
+.titlebar .ti { width: 20px; height: 20px; }
+.titlebar .x { margin-left: auto; width: 30px; height: 26px; min-width: 0; min-height: 0; padding: 0; font-size: 18px; font-weight: bold; line-height: 24px; }
+.wbody { padding: 16px 20px 6px; font-size: 19px; line-height: 1.55; overflow: auto; }
+.wbtns { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 16px 14px; flex-wrap: wrap; }
+.wbtns.center { justify-content: center; }
+.wbtns .w95 { min-width: 120px; }
+.wbody h3 { font-size: 20px; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--shadow); box-shadow: 0 1px 0 var(--light); }
+.wbody h3:first-child { margin-top: 0; }
+.wbody p { margin: 6px 0; }
+.wbody ul { margin: 4px 0 8px; padding-left: 26px; }
+.wbody li { margin: 3px 0; }
+.wbody kbd { font: inherit; font-size: 16px; padding: 0 6px; background: #fff; border: 1px solid var(--shadow); }
+.white { background: #fff; padding: 10px 12px; }
+
+/* タイトル */
+.titlelogo { display: block; width: 600px; height: 190px; margin: 0 auto 6px; }
+.modegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.subrow { display: flex; gap: 8px; margin-top: 12px; }
+.subrow .w95 { flex: 1; min-width: 0; padding: 7px 6px; }
+
+/* 盤の広さ */
+.colsrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 18px; flex-wrap: wrap; }
+.colsrow .colbtn { min-width: 0; padding: 5px 14px; min-height: 36px; font-size: 18px; }
+.colbtn.on { box-shadow: inset 1px 1px var(--dark), inset -1px -1px var(--light), inset 2px 2px var(--shadow), inset -2px -2px var(--hl); background: #d8d8d8; font-weight: bold; }
+.radiorow { display: flex; gap: 26px; flex-wrap: wrap; }
+
+/* ステージ選び */
+.stagegrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stagegrid .w95 { min-width: 0; height: 84px; padding: 4px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+.stagegrid .n { font-size: 24px; font-weight: bold; }
+.stagegrid .nm { font-size: 15px; }
+.stagegrid .bs { font-size: 13px; color: #303030; }
+.stagegrid .w95.done { background: #c8d8c0; }
+
+/* 結果 */
+.result { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; row-gap: 4px; font-size: 21px; }
+.result .v { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+.result .hl { color: #b00000; }
+.newrec { color: #b00000; font-weight: bold; font-size: 20px; margin-top: 10px; text-align: center; }
+.namein { font: inherit; font-size: 21px; padding: 6px 8px; width: 260px; border: none; background: #fff; -webkit-user-select: text; user-select: text; }
+.namein:focus { outline: none; }
+
+/* 表 */
+table.w95t { border-collapse: collapse; width: 100%; background: #fff; font-size: 18px; }
+table.w95t th { background: var(--face); font-weight: normal; text-align: left; padding: 4px 8px;
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow); }
+table.w95t td { padding: 4px 8px; border-bottom: 1px solid #e0e0e0; font-variant-numeric: tabular-nums; }
+table.w95t td.r { text-align: right; }
+table.w95t tr.me td { background: #000080; color: #fff; }
+
+/* タブ */
+.tabs { display: flex; gap: 0; margin-bottom: -2px; position: relative; z-index: 1; }
+.tab { padding: 6px 18px; font-size: 18px; background: var(--face); margin-right: -2px;
+  box-shadow: inset 1px 1px var(--light), inset -1px 0 var(--dark), inset -2px 0 var(--shadow); }
+.tab.on { padding-bottom: 9px; margin-top: -3px; }
+.tabpage { padding: 14px; min-height: 340px; box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow); }
+
+/* 設定 */
+.setgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.radio, .check { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 19px; }
+.radio .o { width: 20px; height: 20px; border-radius: 50%; background: #fff; flex: none; position: relative;
+  box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light), inset 2px 2px var(--dark), inset -2px -2px var(--hl); }
+.radio.on .o::after { content: ''; position: absolute; left: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #000; }
+.check .o { width: 20px; height: 20px; background: #fff; flex: none; position: relative; font-size: 17px; line-height: 20px; text-align: center; font-weight: bold;
+  box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light), inset 2px 2px var(--dark), inset -2px -2px var(--hl); }
+.check.on .o::after { content: '✓'; }
+input[type=range].w95r { width: 100%; -webkit-appearance: none; appearance: none; background: transparent; height: 32px; }
+input[type=range].w95r::-webkit-slider-runnable-track { height: 4px; background: #fff; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+input[type=range].w95r::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 30px; margin-top: -13px; background: var(--face);
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hl); }
+
+/* お面の紹介 */
+.maskgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.maskcard { display: flex; gap: 12px; align-items: flex-start; }
+.maskcard canvas { width: 76px; height: 76px; flex: none; background: #1d1a46; padding: 2px; }
+.maskcard .nm { font-size: 21px; font-weight: bold; }
+.maskcard .nm small { font-size: 15px; font-weight: normal; color: #303030; margin-left: 6px; }
+.maskcard .ds { font-size: 16px; line-height: 1.45; }
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="menubar"></div>
+  <div id="main">
+    <div id="cvwrap" class="sunken"><canvas id="cv"></canvas></div>
+    <div id="side"></div>
+  </div>
+  <div id="dlgLayer"></div>
+</div>
+<script>
+'use strict';
+// =============================================================
+//  ATSUSHI'S MASK GALLERY — 共通の道具
+//  (画面を使わないので、jsc の試験からも読み込める)
+// =============================================================
+
+var MG = {};
+MG.VERSION = '26.11.18';
+// 起きたエラーを覚えておく (確認用)
+if (typeof window !== 'undefined') {
+  window.__errors = [];
+  window.addEventListener('error', e => window.__errors.push(String(e.message) + ' @' + (e.lineno || '')));
+  window.addEventListener('unhandledrejection', e => window.__errors.push('promise: ' + String(e.reason)));
+}
+
+MG.util = (function () {
+  // 決まった種(たね)から同じ並びの乱数を出す (mulberry32)
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    const f = function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    f.int = function (n) { return Math.floor(f() * n); };
+    f.pick = function (arr) { return arr[Math.floor(f() * arr.length)]; };
+    f.state = function () { return s; };
+    return f;
+  }
+
+  // 文字列から種を作る
+  function hash(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOut(t) { return 1 - (1 - t) * (1 - t); }
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  // 数字を 3桁ごとにカンマで区切る
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // 今日の日付 (YYYYMMDD の数と、表示用の文字)
+  function today(d) {
+    d = d || new Date();
+    const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    return { key: y * 10000 + m * 100 + day, text: `${y}年${m}月${day}日` };
+  }
+
+  function shuffle(arr, r) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+
+  return { rng, hash, clamp, lerp, easeOut, easeInOut, fmt, today, shuffle };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  盤面 (お面の並ぶ棚)
+//  ・お面はハチの巣のように並ぶ。偶数段は 10個、奇数段は半分ずれて 9個
+//  ・発射した玉の道すじ (壁で跳ね返る) と、止まる場所
+//  ・同じお面が 3つ以上つながったら消える。棚から離れたお面は落ちる
+//  画面を使わないので、jsc の試験からも読み込める
+// =============================================================
+
+MG.GEOM = (function () {
+  const W = 10;                  // 1段に並ぶお面の数 (偶数段)
+  const D = 60;                  // お面の直径 (画面の基準の大きさ)
+  const R = D / 2;
+  const ROWH = D * Math.sqrt(3) / 2;   // 段と段の間
+  const LIMIT = 12;              // 棚から「ここまで」の線までに入る段数
+  const FW = W * D;              // 盤の幅
+  const LINE_Y = 2 * R + (LIMIT - 1) * ROWH + 2;   // 「ここまで」の線 (盤の上端から)
+  const PIVOT_X = FW / 2;        // 発射台 (竹の筒) の回る中心
+  const PIVOT_Y = LINE_Y + 96;
+  const MIN_ANGLE = 8 * Math.PI / 180;            // 真横近くは狙えない
+  return { W, D, R, ROWH, LIMIT, FW, LINE_Y, PIVOT_X, PIVOT_Y, MIN_ANGLE,
+    // 飛んでいる玉が、お面に当たったと見なす近さ (直径の割合)。
+    // 0.84 だとお面 1つ分のすき間も通れなかったので 0.62 に (2026-11-18)。
+    // 0.5 より大きければ、くっついて並んだお面の間はすり抜けない
+    HIT: 0.62,
+    MAXROWS: LIMIT + 3 };
+})();
+
+// 1段に並ぶお面の数を変える (10 / 12 / 13)。お面の大きさはそのままで、盤が左右に広がる。
+// 遊んでいる途中では変えない (盤の幅と合わなくなるので)
+MG.setCols = function (W) {
+  const G = MG.GEOM;
+  G.W = W;
+  G.FW = W * G.D;
+  G.PIVOT_X = G.FW / 2;
+  if (MG.LAYOUT) MG.LAYOUT.CW = G.FW + 120;
+};
+
+MG.TYPES = 8;          // お面の種類 (1〜8)
+MG.BOMB = 9;           // 花火玉 (当たった周りをまとめて消す)
+MG.RAINBOW = 10;       // 虹のお面 (どの色にも合う)
+
+MG.Board = function (opts) {
+  opts = opts || {};
+  this.W = MG.GEOM.W;
+  this.limit = opts.limit || MG.GEOM.LIMIT;
+  this.rows = [];      // rows[段][列] = 0 (空き) または お面の種類 1〜8
+  this.parity = 0;     // 上から新しい段を足すたびに入れ替わる (ずれ方を保つため)
+  this.drops = 0;      // 棚が下がった段数
+  this.version = 0;    // 中身が変わるたびに増える (画面の作り直しの目安)
+};
+
+(function () {
+  const G = MG.GEOM;
+  const P = MG.Board.prototype;
+
+  P.clone = function () {
+    const b = new MG.Board({ limit: this.limit });
+    b.rows = this.rows.map(r => r.slice());
+    b.parity = this.parity; b.drops = this.drops;
+    return b;
+  };
+
+  // 半分右にずれている段か
+  P.shifted = function (r) { return ((r + this.parity) & 1) === 1; };
+  P.rowLen = function (r) { return this.shifted(r) ? this.W - 1 : this.W; };
+  P.valid = function (r, c) { return r >= 0 && r < G.MAXROWS && c >= 0 && c < this.rowLen(r); };
+  P.get = function (r, c) {
+    if (r < 0 || r >= this.rows.length || c < 0 || c >= this.rowLen(r)) return 0;
+    return this.rows[r][c];
+  };
+  P.set = function (r, c, v) {
+    while (this.rows.length <= r) this.rows.push(new Array(this.W).fill(0));
+    this.rows[r][c] = v;
+    this.version++;
+  };
+  // 下の空の段を捨てる
+  P.trim = function () {
+    while (this.rows.length && this.rows[this.rows.length - 1].every(v => !v)) this.rows.pop();
+  };
+
+  // お面の中心の位置 (盤の左上が 0,0)
+  P.x = function (r, c) { return G.R + c * G.D + (this.shifted(r) ? G.R : 0); };
+  P.y = function (r) { return this.drops * G.ROWH + G.R + r * G.ROWH; };
+  P.ceilY = function () { return this.drops * G.ROWH; };
+
+  // となりの 6か所 (盤の外は除く)
+  P.neighbors = function (r, c) {
+    const s = this.shifted(r);
+    const a = s ? c : c - 1, b = s ? c + 1 : c;
+    const out = [[r, c - 1], [r, c + 1], [r - 1, a], [r - 1, b], [r + 1, a], [r + 1, b]];
+    return out.filter(p => this.valid(p[0], p[1]));
+  };
+
+  P.each = function (fn) {
+    for (let r = 0; r < this.rows.length; r++) {
+      const n = this.rowLen(r), row = this.rows[r];
+      for (let c = 0; c < n; c++) if (row[c]) fn(r, c, row[c]);
+    }
+  };
+  P.count = function () { let n = 0; this.each(() => n++); return n; };
+  P.isEmpty = function () { return this.count() === 0; };
+  P.typesPresent = function () {
+    const seen = {};
+    this.each((r, c, v) => { seen[v] = 1; });
+    return Object.keys(seen).map(Number).sort((a, b) => a - b);
+  };
+  // いちばん下にあるお面の段 (無ければ -1)
+  P.lowestRow = function () {
+    for (let r = this.rows.length - 1; r >= 0; r--) {
+      const n = this.rowLen(r);
+      for (let c = 0; c < n; c++) if (this.rows[r][c]) return r;
+    }
+    return -1;
+  };
+  // あと何段で「ここまで」の線に届くか (0 なら届いた)
+  P.room = function () {
+    const lr = this.lowestRow();
+    return this.limit - this.drops - (lr + 1);
+  };
+  P.isOver = function () { return this.room() < 0; };
+
+  // (r,c) から、条件に合うお面のつながりを集める
+  P.flood = function (r, c, match) {
+    const out = [], seen = {};
+    const stack = [[r, c]];
+    while (stack.length) {
+      const p = stack.pop(), k = p[0] * 16 + p[1];
+      if (seen[k]) continue;
+      seen[k] = 1;
+      const v = this.get(p[0], p[1]);
+      if (!v || !match(v)) continue;
+      out.push([p[0], p[1], v]);
+      const nb = this.neighbors(p[0], p[1]);
+      for (let i = 0; i < nb.length; i++) if (!seen[nb[i][0] * 16 + nb[i][1]]) stack.push(nb[i]);
+    }
+    return out;
+  };
+
+  // 棚 (いちばん上の段) につながっていないお面
+  P.floating = function () {
+    const seen = {};
+    const stack = [];
+    if (this.rows.length) for (let c = 0; c < this.rowLen(0); c++) if (this.rows[0][c]) stack.push([0, c]);
+    while (stack.length) {
+      const p = stack.pop(), k = p[0] * 16 + p[1];
+      if (seen[k] || !this.get(p[0], p[1])) continue;
+      seen[k] = 1;
+      const nb = this.neighbors(p[0], p[1]);
+      for (let i = 0; i < nb.length; i++) stack.push(nb[i]);
+    }
+    const out = [];
+    this.each((r, c, v) => { if (!seen[r * 16 + c]) out.push([r, c, v]); });
+    return out;
+  };
+
+  P.remove = function (cells) {
+    for (let i = 0; i < cells.length; i++) if (this.rows[cells[i][0]]) this.rows[cells[i][0]][cells[i][1]] = 0;
+    this.version++;
+  };
+
+  // 空いていて、棚かほかのお面にくっつける場所か
+  P.attachable = function (r, c) {
+    if (!this.valid(r, c) || this.get(r, c)) return false;
+    if (r === 0) return true;
+    const nb = this.neighbors(r, c);
+    for (let i = 0; i < nb.length; i++) if (this.get(nb[i][0], nb[i][1])) return true;
+    return false;
+  };
+
+  // 玉が止まった位置 (x,y) に一番近い、はめられる場所
+  P.snap = function (x, y) {
+    const rA = Math.round((y - this.ceilY() - G.R) / G.ROWH);
+    let best = null, bd = Infinity;
+    const scan = (r0, r1) => {
+      for (let r = Math.max(0, r0); r <= Math.min(G.MAXROWS - 1, r1); r++) {
+        for (let c = 0; c < this.rowLen(r); c++) {
+          if (!this.attachable(r, c)) continue;
+          const dx = this.x(r, c) - x, dy = this.y(r) - y, d = dx * dx + dy * dy;
+          if (d < bd) { bd = d; best = [r, c]; }
+        }
+      }
+    };
+    scan(rA - 1, rA + 1);
+    if (!best) scan(0, G.MAXROWS - 1);
+    return best;
+  };
+
+  // 発射した玉の道すじ。(x0,y0) から角度 ang (右が 0、上向きが正) に進み、
+  // 左右の壁で跳ね返って、棚かお面に当たったところで止まる。
+  // 返す値: pts = 曲がり角と止まった所の点、cell = はまる場所、hitType = 当たったお面の種類
+  P.trace = function (x0, y0, ang) {
+    const R = G.R, FW = G.FW, step = 2.5;
+    const hit2 = (G.D * G.HIT) * (G.D * G.HIT);
+    const ceil = this.ceilY();
+    let x = x0, y = y0, vx = Math.cos(ang), vy = -Math.sin(ang);
+    const pts = [{ x, y }];
+    let hitType = 0, hitCell = null;
+    for (let i = 0; i < 6000; i++) {
+      let nx = x + vx * step, ny = y + vy * step;
+      if (nx < R || nx > FW - R) {
+        const wall = nx < R ? R : FW - R;
+        const t = (wall - x) / (nx - x);
+        pts.push({ x: wall, y: y + (ny - y) * t, bounce: true });
+        nx = 2 * wall - nx; vx = -vx;
+      }
+      if (ny - R <= ceil) {
+        const t = (ceil + R - y) / (ny - y);
+        x = x + (nx - x) * t; y = ceil + R;
+        break;
+      }
+      // 近くのお面とぶつかったか
+      const rA = Math.round((ny - ceil - R) / G.ROWH);
+      let hit = false;
+      for (let r = rA - 1; r <= rA + 1 && !hit; r++) {
+        if (r < 0 || r >= this.rows.length) continue;
+        const off = this.shifted(r) ? R : 0;
+        const cA = Math.round((nx - R - off) / G.D);
+        for (let c = cA - 1; c <= cA + 1; c++) {
+          const v = this.get(r, c);
+          if (!v) continue;
+          const dx = this.x(r, c) - nx, dy = this.y(r) - ny;
+          if (dx * dx + dy * dy < hit2) { hit = true; hitType = v; hitCell = [r, c]; break; }
+        }
+      }
+      x = nx; y = ny;
+      if (hit) break;
+    }
+    pts.push({ x, y });
+    return { pts, x, y, cell: this.snap(x, y), hitType, hitCell };
+  };
+
+  // 玉 (piece) を (r,c) にはめて、消える・落ちるを決める。
+  // hitType は虹のお面が「合わせる色」を決められなかったときに使う色
+  P.land = function (r, c, piece, hitType) {
+    const res = { r, c, piece, popped: [], dropped: [], became: 0, bomb: false };
+    if (piece === MG.BOMB) {
+      // 花火玉: 止まった所の周り (2重目まで) をまとめて消す
+      res.bomb = true;
+      const cx = this.x(r, c), cy = this.y(r), lim = (G.D * 2.05) * (G.D * 2.05);
+      this.each((rr, cc, v) => {
+        const dx = this.x(rr, cc) - cx, dy = this.y(rr) - cy;
+        if (dx * dx + dy * dy <= lim) res.popped.push([rr, cc, v]);
+      });
+    } else if (piece === MG.RAINBOW) {
+      // 虹のお面: となりの色それぞれで 3つ以上そろうなら、そろった色を全部消す
+      const nb = this.neighbors(r, c), kinds = [];
+      for (let i = 0; i < nb.length; i++) {
+        const v = this.get(nb[i][0], nb[i][1]);
+        if (v && kinds.indexOf(v) < 0) kinds.push(v);
+      }
+      const seen = {};
+      const pops = [];
+      for (let i = 0; i < kinds.length; i++) {
+        this.rows[r] || this.set(r, c, 0);
+        this.rows[r][c] = kinds[i];
+        const g = this.flood(r, c, v => v === kinds[i]);
+        if (g.length >= 3) {
+          for (let j = 0; j < g.length; j++) {
+            const k = g[j][0] * 16 + g[j][1];
+            if (g[j][0] === r && g[j][1] === c) continue;
+            if (!seen[k]) { seen[k] = 1; pops.push(g[j]); }
+          }
+        }
+      }
+      if (pops.length) {
+        this.rows[r][c] = 0;
+        res.popped = [[r, c, MG.RAINBOW]].concat(pops);
+      } else {
+        // そろわなければ、当たったお面と同じ色になって残る
+        let t = hitType;
+        if (!t) {
+          const cnt = {};
+          let bestN = 0;
+          for (let i = 0; i < nb.length; i++) {
+            const v = this.get(nb[i][0], nb[i][1]);
+            if (v) { cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] > bestN) { bestN = cnt[v]; t = v; } }
+          }
+        }
+        if (!t) t = this.typesPresent()[0] || 1;
+        this.set(r, c, t);
+        res.became = t;
+      }
+    } else {
+      this.set(r, c, piece);
+      const g = this.flood(r, c, v => v === piece);
+      if (g.length >= 3) res.popped = g;
+    }
+    // 消す (花火玉・虹は盤の上に残らない)
+    if (res.popped.length) this.remove(res.popped);
+    res.dropped = this.floating();
+    if (res.dropped.length) this.remove(res.dropped);
+    this.trim();
+    this.version++;
+    return res;
+  };
+
+  // いちばん上に新しい段を足す (エンドレス)。今ある段はひとつ下へ
+  P.pushRow = function (types, rnd, clump) {
+    this.rows.unshift(new Array(this.W).fill(0));
+    this.parity ^= 1;
+    const n = this.rowLen(0);
+    for (let c = 0; c < n; c++) this.rows[0][c] = pickType(this, 0, c, types, rnd, clump, true);
+    this.trim();
+    this.version++;
+  };
+
+  // となりと同じ色を選びやすくして、かたまりのある並びにする
+  function pickType(b, r, c, types, rnd, clump, below) {
+    if (clump > 0 && rnd() < clump) {
+      const cand = [];
+      const nb = b.neighbors(r, c);
+      for (let i = 0; i < nb.length; i++) {
+        const rr = nb[i][0], cc = nb[i][1];
+        if (rr < r || (rr === r && cc < c) || (below && rr > r)) {
+          const v = b.get(rr, cc);
+          if (v && types.indexOf(v) >= 0) cand.push(v);
+        }
+      }
+      if (cand.length) return cand[Math.floor(rnd() * cand.length)];
+    }
+    return types[Math.floor(rnd() * types.length)];
+  }
+
+  // 盤を乱数で埋める
+  MG.fillRandom = function (b, nRows, types, rnd, clump) {
+    b.rows = []; b.parity = 0; b.drops = 0;
+    for (let r = 0; r < nRows; r++) {
+      const n = b.rowLen(r);
+      for (let c = 0; c < n; c++) b.set(r, c, pickType(b, r, c, types, rnd, clump, false));
+    }
+    b.version++;
+    return b;
+  };
+
+  // 盤を文字で表す (試験・確認用)。偶数段 10字、奇数段は先頭に空白 + 9字
+  P.toText = function () {
+    const out = [];
+    for (let r = 0; r < this.rows.length; r++) {
+      let s = this.shifted(r) ? ' ' : '';
+      for (let c = 0; c < this.rowLen(r); c++) s += this.rows[r][c] ? String(this.rows[r][c]) : '.';
+      out.push(s);
+    }
+    return out;
+  };
+  MG.boardFromText = function (lines, opts) {
+    const b = new MG.Board(opts);
+    for (let r = 0; r < lines.length; r++) {
+      const s = lines[r].replace(/^ /, '');
+      for (let c = 0; c < s.length && c < b.rowLen(r); c++) {
+        const ch = s[c];
+        b.set(r, c, ch >= '1' && ch <= '8' ? Number(ch) : 0);
+      }
+    }
+    b.trim();
+    return b;
+  };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  盤面の作り方
+//  ・お題 (形) が 48 種類。どのお題も、大きさ・位置・数・色の組・背景を乱数で変える
+//  ・ステージ 1〜30 は「難しさ」(お面の種類、提灯の数、段数) だけが決まっていて、
+//    お題は遊ぶたびに選び直す。「もう一度」のときだけ同じ盤 (同じ種 seed) になる
+//  ・作った盤は出す前に確かめる (浮いたお面なし、1発で消えすぎない、数が足りる)。
+//    合わなければ作り直す
+//  形の式 f(r, x, y, c) は、お面の直径を 1 とした位置 x (0.5〜W-0.5), y で文字を返す:
+//    '' = 空き   '1'〜'8' = 色の組 (遊ぶたびに別のお面に置きかわる)   '?' = 乱数で選ぶ
+//  画面を使わないので、jsc の試験からも読み込める
+// =============================================================
+
+(function () {
+  const U = MG.util;
+  const SQ = Math.sqrt(3) / 2;
+  const d2 = (x, y, cx, cy) => (x - cx) * (x - cx) + (y - cy) * (y - cy);
+  const inC = (x, y, cx, cy, rr) => d2(x, y, cx, cy) < rr * rr;
+  const inE = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) * ((x - cx) / rx) + ((y - cy) / ry) * ((y - cy) / ry) < 1;
+  // 横の帯を、幅 w ごとに色の組を変えて塗る (1色だけの帯は 1発で全部落ちてしまうので)
+  const seg = (x, cls, w) => cls[Math.floor(x / w) % cls.length];
+  const big = P => (P.W >= 12 ? 1 : 0);
+
+  // ---------- お題 ----------
+  // tag: first (1面目用) / easy / mid / hard、rows: 段数の目安
+  const M = [];
+  const motif = (id, name, tag, rows, make, note) => M.push({ id, name, tag, rows, make, note: note || '' });
+
+  // ===== やさしい =====
+  motif('bands', 'はじめての射的', 'first', [4, 5], P => {
+    const t = P.ri(1, 2), off = P.ri(0, 2), w = P.rf(2.5, 4) * P.sc, split = P.rnd() < 0.6;
+    return (r, x) => {
+      if (r === 0) return '?';
+      const band = Math.floor((r - 1) / t) + off;
+      return split && Math.floor(x / w) % 2 ? P.cl(band + 1) : P.cl(band);
+    };
+  }, '上の段のお面を消すと、下につながったお面がまとめて落ちます。');
+  motif('stripes', '紅白まく', 'first', [4, 6], P => {
+    const w = P.rf(1.4, 2.4), ph = P.rf(0, 10), sl = P.pick([0, 0, 0.6, -0.6]);
+    return (r, x, y) => r === 0 ? '?' : P.cl(Math.floor((x + y * sl + ph) / w));
+  });
+  motif('daruma', 'だるま落とし', 'first', [5, 7], P => {
+    const blocks = [];
+    for (let y0 = 1.0; y0 < P.ymax + 1;) {
+      const h = P.pick([0.9, 1.75]);
+      blocks.push({ y0, y1: y0 + h, hw: P.rf(1.8, P.W / 2), off: P.rf(-0.8, 0.8), w: P.rf(1.8, 2.8) });
+      y0 += h;
+    }
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (y >= b.y0 && y < b.y1) return Math.abs(x - P.cx - b.off) < b.hw ? seg(x, [P.cl(i), P.cl(i + 2)], b.w) : '';
+      }
+      return '';
+    };
+  }, '真ん中の段を消すと、その下がまとめて落ちます。');
+  motif('lantern', 'ちょうちん', 'easy', [6, 8], P => {
+    const two = P.W >= 12 && P.rnd() < 0.6;
+    const xs = two ? [P.W * 0.27, P.W * 0.73] : [P.cx + P.rf(-0.8, 0.8)];
+    const ry = (P.ymax - 1.3) / 2, ym = 1.3 + ry + 0.1;
+    const hw = P.rf(2.4, 3.3) * (two ? 0.75 : 1), bandH = P.pick([0.87, 1.73]);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (let i = 0; i < xs.length; i++) {
+        const dx = Math.abs(x - xs[i]);
+        if (y < 1.6) { if (dx < 1.6) return '?'; continue; }   // 上のふた
+        const q = (y - ym) / (ry + 0.3);
+        if (q > -1 && q < 1 && dx < hw * Math.sqrt(1 - q * q) + 0.3) {
+          if (y > P.ymax - 0.6 && dx < 1.1) return '?';      // 下のふた
+          return P.cl(Math.floor((y - 1.6) / bandH) % 2 + i * 2 + (Math.floor((x - xs[i] + 20) / 2.4) % 2) * 2);
+        }
+      }
+      return '';
+    };
+  }, '帯の色を消すと、その下がそっくり落ちます。');
+  motif('goldfish', '金魚すくい', 'easy', [4, 6], P => {
+    const n = P.ri(2, 3 + big(P));
+    const fish = P.spread(n, 1.6, 0.6).map((x, i) => ({ x, y: P.rf(1.3, Math.max(1.4, P.ymax - 0.7)), r: P.rf(0.95, 1.35), dir: P.pick([-1, 1]), c: P.cl(i + 1) }));
+    return (r, x, y) => {
+      for (const f of fish) {
+        if (inE(x, y, f.x, f.y, f.r * 1.2, f.r * 0.9)) return f.c;
+        if (inC(x, y, f.x - f.dir * f.r * 1.45, f.y, f.r * 0.5)) return f.c;   // しっぽ
+      }
+      return '?';
+    };
+  }, '同じ色のかたまりをねらいましょう。');
+  motif('fan', 'うちわ', 'easy', [4, 6], P => {
+    const cx = P.cx + P.rf(-1.2, 1.2), cy = P.rf(-0.6, 0.2), R = P.rf(3.8, 4.8) * Math.min(1.15, P.sc);
+    const secN = P.ri(3, 5), rw = P.rf(1.2, 1.8), sh = P.ri(0, 4);
+    return (r, x, y) => {
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      if (d > R) return r === 0 ? '?' : '';
+      const a = Math.atan2(y - cy, x - cx);
+      return P.cl(Math.floor(U.clamp(a / Math.PI, 0, 0.9999) * secN) + Math.floor(d / rw) + sh);
+    };
+  });
+  motif('cotton', '綿あめ', 'easy', [5, 7], P => {
+    const n = P.ri(2, 3 + big(P));
+    const cs = P.spread(n, 2.2, 0.5).map(x => ({ x, y: P.rf(0.7, 1.6), r: P.rf(1.7, 2.3) }));
+    const s = cs[P.ri(0, n - 1)];
+    return (r, x, y) => {
+      if (Math.abs(x - s.x) <= 0.5 && y > s.y && y < P.ymax + 0.1) return P.cl(2);   // 割りばし
+      let best = 9;
+      for (const c of cs) best = Math.min(best, Math.sqrt(d2(x, y, c.x, c.y)) / c.r);
+      if (best >= 1) return '';
+      return best < 0.45 ? P.cl(0) : best < 0.78 ? P.cl(1) : '?';
+    };
+  });
+  motif('bunting', '万国旗', 'easy', [5, 6], P => {
+    const fw = P.rf(1.8, 2.6), fh = P.rf(Math.max(2.0, P.ymax - 1.6), Math.max(2.2, P.ymax - 0.2)), ph = P.rf(0, fw);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const i = Math.floor((x + ph) / fw), u = (x + ph) / fw - i;
+      if (y < 0.9 + fh * (1 - Math.abs(u - 0.5) * 2)) return y < 1.8 ? P.cl(i + 3) : P.cl(i);   // 旗 (上はひもの色)
+      return '';
+    };
+  });
+  motif('dango', '三色だんご', 'easy', [6, 8], P => {
+    const xs = P.spread(P.ri(2, 3 + big(P)), 1.8, 0.4);
+    const rr = P.rf(0.85, 1.0), y0 = P.rf(1.8, 2.2), gap = rr * 1.75;
+    const order = U.shuffle([0, 1, 2], P.rnd);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const sx of xs) {
+        for (let k = 0; k < 3; k++) if (inC(x, y, sx, y0 + k * gap, rr)) return P.cl(order[k]);
+        if (Math.abs(x - sx) <= 0.5 && y < y0 + 3 * gap) return P.cl(3);
+      }
+      return '';
+    };
+  }, '三色だんごの串です。');
+
+  // ===== ふつう =====
+  motif('torii', '鳥居', 'mid', [7, 8], P => {
+    const off = P.rf(2.0, 2.8) * P.sc, nuki = P.ri(4, 5);
+    const c1 = [P.cl(0), P.cl(3)], c2 = [P.cl(1), P.cl(2)], w1 = P.rf(2, 3), w2 = P.rf(2.6, 3.6);
+    return (r, x) => {
+      const dx = Math.abs(x - P.cx);
+      if (r === 0) return '?';
+      if (r === 1) return seg(x, c1, w1);
+      if (r === 2 || r === nuki) return dx < off + 1.3 ? seg(x, c2, w2) : '';
+      if (Math.abs(dx - off) < 0.85) return r % 2 ? P.cl(2) : P.cl(0);
+      if (r > 2 && r < nuki && dx < 0.9) return P.cl(3);   // 額
+      return '';
+    };
+  });
+  motif('yagura', 'やぐら', 'mid', [7, 8], P => {
+    const hw = P.rf(2.8, 3.6) * P.sc;
+    return (r, x, y, c) => {
+      const dx = Math.abs(x - P.cx);
+      if (r === 0) return '?';
+      if (r === 1) return seg(x, [P.cl(0), P.cl(4)], 2.5);
+      if (r === 2) return dx < hw + 0.6 ? seg(x, [P.cl(1), P.cl(2)], 3) : '';
+      if (r === 3 || r === 4) return dx < hw ? ((c & 1) ? P.cl(2) : P.cl(3)) : '';
+      if (r === 5) return dx < hw + 0.6 ? seg(x, [P.cl(2), P.cl(1)], 3) : '';
+      if (Math.abs(dx - hw + 0.3) < 0.75) return P.cl(4);
+      if (r === 6 && dx < 0.9) return P.cl(3);
+      return '';
+    };
+  });
+  motif('burst', '花火', 'mid', [6, 7], P => {
+    const cx = P.cx + P.rf(-1.2, 1.2), cy = P.rf(2.2, 2.9), R = P.rf(3.2, 3.8), rw = P.rf(0.75, 1.0);
+    const secN = P.pick([2, 4, 6]), sh = P.ri(0, 4);
+    return (r, x, y) => {
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      if (d > R) return r === 0 ? '?' : '';
+      const sec = Math.floor((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI / secN)) % 2;
+      return P.cl(Math.floor(d / rw) + sec + sh);
+    };
+  });
+  motif('fuji', '逆さ富士', 'mid', [6, 7], P => {
+    const ax = P.cx + P.rf(-1, 1), slope = P.rf(0.85, 1.1), top = P.rf(5.0, 5.6) * P.sc;
+    const sunX = P.rnd() < 0.5 ? P.W - 1.4 : 1.4, b1 = P.rf(3.4, 4.0), b2 = P.rf(2.0, 2.6);
+    return (r, x, y) => {
+      if (inC(x, y, sunX, 0.9, 0.95)) return P.cl(3);   // お日さま
+      if (Math.abs(x - ax) < top - y * slope) return y > b1 ? P.cl(0) : y > b2 ? P.cl(1) : seg(x, [P.cl(2), P.cl(4)], 2);
+      return r <= 1 ? '?' : '';
+    };
+  }, '水に映った富士山です。');
+  motif('chimes', '風鈴', 'mid', [6, 7], P => {
+    const n = P.ri(2, 3 + big(P));
+    const bells = P.spread(n, 1.8, 0.4).map((x, i) => ({ x, y: P.rf(3.0, P.ymax - 1.0), r: P.rf(1.0, 1.25), c: P.cl(i + 1), tail: P.rnd() < 0.5 }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const b of bells) {
+        if (inC(x, y, b.x, b.y, b.r)) return b.c;
+        if (Math.abs(x - b.x) <= 0.5 && y < b.y) return P.cl(0);
+        if (b.tail && Math.abs(x - b.x) <= 0.5 && y > b.y && y < b.y + b.r + 1.3) return P.cl(n + 1);   // 短冊
+      }
+      return '';
+    };
+  }, 'ひもを切ると、風鈴が落ちます。');
+  motif('takoyaki', 'たこ焼き', 'mid', [5, 6], P => {
+    const gc = Math.max(2, Math.round(P.W / 3.3)), rr = P.rf(0.9, 1.05);
+    const xs = P.spread(gc, 1.8, 0), ys = [P.rf(1.3, 1.6), P.rf(3.4, 3.8)], sh = P.ri(0, 5);
+    return (r, x, y) => {
+      for (let j = 0; j < 2; j++) for (let i = 0; i < gc; i++) if (inC(x, y, xs[i], ys[j], rr)) return P.cl(1 + (i + j * gc + sh) % (P.k - 1));
+      return '?';
+    };
+  });
+  motif('rings', '輪投げ', 'mid', [6, 7], P => {
+    const n = P.ri(2, 3 + big(P));
+    const rings = P.spread(n, 2.2, 0.5).map((x, i) => ({ x, y: P.rf(2.2, P.ymax - 1.6), c: P.cl(i + 1) }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const g of rings) {
+        const d = Math.sqrt(d2(x, y, g.x, g.y));
+        if (d < 1.85 && d > 0.85) return g.c;
+        if (d <= 0.85) return '';
+      }
+      for (const g of rings) if (Math.abs(x - g.x) <= 0.5 && y < g.y) return P.cl(0);
+      return '';
+    };
+  }, '輪の中は空いています。すき間をねらってみましょう。');
+  motif('yoyo', 'ヨーヨー釣り', 'mid', [6, 7], P => {
+    const n = P.ri(3, 4 + big(P));
+    const bs = P.spread(n, 1.6, 0.3).map((x, i) => ({ x, y: P.rf(2.6, P.ymax - 1.2), r: P.rf(1.0, 1.3), c: P.cl(i + 1) }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const b of bs) {
+        if (inC(x, y, b.x, b.y, b.r)) return Math.abs(y - b.y) < 0.3 ? P.cl(0) : b.c;
+        if (Math.abs(x - b.x) <= 0.5 && y < b.y) return P.cl(0);
+      }
+      return '';
+    };
+  });
+  motif('bon', '盆踊り', 'mid', [6, 7], P => {
+    const cx = P.cx + P.rf(-1, 1), cy = P.rf(2.6, 3.3), R = P.rf(3.8, 4.4), rw = P.rf(0.7, 0.95), secN = P.pick([2, 4]), sh = P.ri(0, 5);
+    return (r, x, y) => {
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      const sec = Math.floor((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI / secN)) % 2;
+      if (d < R) return P.cl(Math.floor(d / rw) + sec + sh);
+      return y < 1.4 ? '?' : '';
+    };
+  });
+  motif('patch', 'お面屋さん', 'mid', [5, 6], P => {
+    const bw = P.rf(1.6, 2.6), bh = P.rf(1.3, 2.0), s = P.ri(0, 99999);
+    return (r, x, y) => P.cl(U.hash(s + ':' + Math.floor(x / bw) + ':' + Math.floor(y / bh)) % P.k);
+  });
+  motif('shelf', '射的の棚', 'mid', [7, 8], P => {
+    const s1 = P.ri(2, 3), s2 = s1 + P.ri(2, 3);
+    const posts = [0.75, P.W - 0.75, P.cx + P.rf(-0.5, 0.5)];
+    return (r, x, y, c) => {
+      if (r === 0) return '?';
+      if (r === s1) return seg(x, [P.cl(1), P.cl(4)], 3);
+      if (r === s2) return seg(x, [P.cl(2), P.cl(3)], 3);
+      if (posts.some(p => Math.abs(x - p) <= 0.55)) return P.cl(5);
+      if (r === 1 || r === s1 + 1 || r === s2 + 1) return (c & 1) ? P.cl(3) : P.cl(4);
+      return '';
+    };
+  }, '景品 (お面) は棚につり下がっています。');
+  motif('senbon', '千本つり', 'mid', [7, 8], P => {
+    const n = P.ri(4, 5 + big(P));
+    const ss = P.spread(n, 1.0, 0.3).map((x, i) => ({ x, len: P.rf(2.2, P.ymax - 0.9), c: P.cl(2 + i % (P.k - 2)), s: P.cl(i % 2) }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const s of ss) {
+        if (inC(x, y, s.x, s.len, 0.95)) return s.c;
+        if (Math.abs(x - s.x) <= 0.5 && y < s.len) return s.s;
+      }
+      return '';
+    };
+  });
+  motif('apple', 'りんご飴', 'mid', [6, 7], P => {
+    const n = P.ri(2, 3 + big(P));
+    const ap = P.spread(n, 2.1, 0.4).map((x, i) => ({ x, y: P.rf(2.8, P.ymax - 1.5), r: P.rf(1.3, 1.6), c: P.cl(i + 1) }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (const a of ap) {
+        if (inC(x, y, a.x - 0.55, a.y - 0.6, 0.5)) return P.cl(0);   // つや
+        if (inC(x, y, a.x, a.y, a.r)) return a.c;
+        if (Math.abs(x - a.x) <= 0.5 && y < a.y) return P.cl(n + 1);
+      }
+      return '';
+    };
+  });
+  motif('rockets', '打ち上げ', 'mid', [6, 7], P => {
+    const cw = P.rf(1.2, 1.6), s = P.ri(0, 9999);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const col = Math.floor(x / cw);
+      return y < 1.5 + (U.hash(s + ':' + col) % 100) / 100 * (P.ymax - 1.2) ? P.cl(col) : '';
+    };
+  });
+  motif('mikoshi', '神輿', 'mid', [7, 8], P => {
+    const hw = P.rf(2.4, 3.0) * P.sc, pole = P.ri(5, 6);
+    return (r, x, y) => {
+      const dx = Math.abs(x - P.cx);
+      if (r === 0) return '?';
+      if (r <= 2) return dx < hw + 2.4 - y * 0.9 ? seg(x, [P.cl(1), P.cl(6)], 2) : '';
+      if (r === 3) return dx < hw ? P.cl(2) : '';
+      if (r === pole) return seg(x, [P.cl(5), P.cl(0)], 3.4);   // かつぐ棒
+      if (r < pole) return dx < hw - 0.5 ? (dx < 0.7 ? P.cl(3) : P.cl(4)) : '';
+      return dx < hw - 0.5 ? P.cl(2) : '';
+    };
+  });
+  motif('taiko', '太鼓', 'mid', [7, 8], P => {
+    const cx = P.cx + P.rf(-0.8, 0.8), cy = P.rf(3.1, 3.6), R = P.rf(2.8, 3.2), rot = P.rf(0, Math.PI * 2);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      if (d < R) {
+        if (d > R - 0.75) return P.cl(0);
+        for (let i = 0; i < 3; i++) {
+          const a = rot + i * 2 * Math.PI / 3;
+          if (inC(x, y, cx + Math.cos(a) * 1.1, cy + Math.sin(a) * 1.1, 0.7)) return P.cl(2 + i);   // ともえ
+        }
+        return P.cl(1);
+      }
+      if (inC(x, y, cx - R - 0.9, cy, 0.85) || inC(x, y, cx + R + 0.9, cy, 0.85)) return P.cl(5);
+      return '';
+    };
+  });
+  motif('tanabata', '七夕', 'mid', [7, 8], P => {
+    const ss = P.spread(P.ri(4, 6 + big(P)), 0.9, 0.25).map((x, i) => ({ x, len: P.rf(3.0, P.ymax), c: P.cl(2 + i) }));
+    return (r, x, y) => {
+      if (r <= 1) return '?';
+      for (const s of ss) if (Math.abs(x - s.x) <= 0.55 && y < s.len) return s.c;
+      return '';
+    };
+  });
+  motif('wave', '波', 'mid', [5, 7], P => {
+    const amp = P.rf(0.4, 1.0), fq = P.rf(0.5, 1.0), ph = P.rf(0, 6.3), th = P.rf(0.8, 1.3), sh = P.ri(0, 7);
+    return (r, x, y) => r === 0 ? '?' : P.cl(Math.floor((y + amp * Math.sin(x * fq + ph)) / th) + sh);
+  });
+  motif('diamond', 'ひし形', 'mid', [5, 7], P => {
+    const sx = P.rf(2.4, 3.2), sy = P.rf(2.0, 2.6), a = sx * 0.48, b = sy * 0.55, ox = P.rf(0, sx);
+    return (r, x, y) => {
+      const j = Math.round((y - 1.2) / sy), cy = 1.2 + j * sy;
+      const off = (j % 2) * sx / 2 + ox, i = Math.round((x - off) / sx), cx = off + i * sx;
+      return Math.abs(x - cx) / a + Math.abs(y - cy) / b < 1 ? P.cl(i + j * 2) : '?';
+    };
+  });
+  motif('star', '星', 'mid', [6, 8], P => {
+    const cx = P.cx + P.rf(-1, 1), cy = P.rf(3.1, 3.7), R = P.rf(2.8, 3.3), rin = R * 0.45, rot = -Math.PI / 2 + P.rf(-0.2, 0.2);
+    const A = 2 * Math.PI / 5;
+    return (r, x, y) => {
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      const ang = Math.atan2(y - cy, x - cx) - rot;
+      const a = ((ang % A) + A) % A;
+      if (d < rin + (R - rin) * Math.abs(a / A - 0.5) * 2) {
+        if (d < rin * 0.85) return P.cl(5);
+        return P.cl(Math.floor((((ang + A / 2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / A));
+      }
+      if (y < 1.4) return '?';
+      if (Math.abs(x - cx) <= 0.5 && y < cy) return P.cl(6);
+      return '';
+    };
+  });
+  motif('noren', 'のれん', 'mid', [5, 7], P => {
+    const pw = P.rf(1.7, 2.4), gw = 1.05, ph = P.rf(0, pw + gw), split = P.rf(1.8, 2.8);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const u = x + ph, i = Math.floor(u / (pw + gw)), f = u - i * (pw + gw);
+      if (r === 1) return P.cl(i * 2 + 1);
+      if (f > pw) return '';
+      return y < split ? P.cl(i * 2) : P.cl(i * 2 + 1);
+    };
+  });
+  motif('bamboo', '竹林', 'mid', [6, 8], P => {
+    const xs = P.spread(Math.max(3, Math.round(P.W / P.rf(1.8, 2.3))), 0.8, 0.2);
+    const nodes = xs.map(() => P.rf(1.4, 2.4)), phs = xs.map(() => P.rf(0, 2));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (let i = 0; i < xs.length; i++) if (Math.abs(x - xs[i]) <= 0.5) return P.cl(i + Math.floor((y + phs[i]) / nodes[i]));
+      return '';
+    };
+  });
+  motif('uroko', 'うろこ', 'mid', [5, 7], P => {
+    const w = P.rf(1.6, 2.2), h = P.rf(1.4, 1.9), sh = P.ri(0, 5);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const j = Math.floor(y / h), fy = y / h - j;
+      const fx = x / w + (j % 2) * 0.5, u = fx - Math.floor(fx);
+      return P.cl((j % 3) * 2 + (fy > Math.abs(u - 0.5) * 2 ? 0 : 1) + sh);
+    };
+  });
+  motif('tug', '綱引き', 'mid', [7, 8], P => {
+    const xc = P.cx + P.rf(-0.8, 0.8), yc = P.rf(2.8, 3.6), s = P.rf(1.0, 1.4) * P.sc, tw = P.rf(1.0, 1.3) * Math.max(1, P.sc * 0.9), sl = P.rf(1.3, 2.0);
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      if (Math.abs(x - (xc + (y - yc) * s)) < tw) return P.cl(Math.floor(y / sl) % 2);
+      if (Math.abs(x - (xc - (y - yc) * s)) < tw) return P.cl(2 + Math.floor(y / sl) % 2);
+      return '';
+    };
+  });
+  motif('stalls', '屋台の列', 'mid', [6, 7], P => {
+    const n = Math.max(2, Math.round(P.W / P.rf(3.0, 3.8))), w = P.W / n;
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const i = Math.min(n - 1, Math.floor(x / w)), u = x - i * w;
+      if (r <= 2) return Math.floor(u) % 2 ? P.cl(0) : P.cl(1 + i % (P.k - 1));   // 紅白の屋根
+      if (u < 0.6 || u > w - 0.6) return P.cl(2 + i);                       // 柱
+      if (y > P.ymax - 1.0) return P.cl(3 + i);                              // 台
+      if (Math.abs(u - w / 2) < w / 2 - 1.2) return '';                       // 店の中
+      return P.cl(4 + i);
+    };
+  });
+  motif('bowl', '金魚鉢', 'mid', [6, 8], P => {
+    const cx = P.cx + P.rf(-0.8, 0.8), R = P.rf(2.8, 3.3), cy = Math.min(P.ymax - R + 0.3, R + 0.4), th = P.rf(0.85, 1.0);
+    const fish = [{ x: cx + P.rf(-1.2, -0.2), y: cy + P.rf(0.3, 0.9) }, { x: cx + P.rf(0.3, 1.3), y: cy + P.rf(0.2, 0.8) }];
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      if (d < R && d > R - th) return P.cl(Math.floor((Math.atan2(y - cy, x - cx) + Math.PI) / (Math.PI / 3)) % 2);
+      if (d <= R - th && y > cy - 0.2) {           // 水と金魚
+        for (let i = 0; i < fish.length; i++) if (inC(x, y, fish[i].x, fish[i].y, 0.75)) return P.cl(2 + i);
+        return '?';
+      }
+      return '';
+    };
+  });
+  motif('heart', 'ハート', 'mid', [6, 8], P => {
+    const cx = P.cx + P.rf(-0.8, 0.8), cy = P.rf(2.6, 3.2), s = P.rf(2.6, 3.1), sw = P.rf(1.3, 1.9);
+    return (r, x, y) => {
+      const u = (x - cx) / s, v = -(y - cy) / s + 0.25, q = u * u + v * v - 1;
+      if (q * q * q - u * u * v * v * v < 0) return u * u + v * v < 0.3 ? P.cl(1) : P.cl(Math.floor((x - cx + 20) / sw) * 2);
+      return y < 1.4 ? '?' : '';
+    };
+  });
+
+  // ===== むずかしい =====
+  motif('diag', '夜空', 'hard', [6, 7], P => {
+    const a = P.pick([1, 1.15, 0.8]), b = P.pick([1.15, 0.9, -1.1]), ph = P.rf(0, 5), w = P.rf(0.9, 1.3);
+    return (r, x, y) => P.cl(Math.floor((x * a + y * b + ph) / w));
+  }, 'すき間なく並んでいます。落とせる場所をさがしましょう。');
+  motif('river', '天の川', 'hard', [6, 7], P => {
+    const sl = P.pick([1, -1]) * P.rf(1.1, 1.6), x0 = sl > 0 ? P.rf(0.8, 2.5) : P.W - P.rf(0.8, 2.5), w = P.rf(0.8, 1.15);
+    return (r, x, y) => Math.abs(x - (x0 + y * sl)) < w ? P.cl(0) : '?';
+  }, '川の色を消すと、片側がまとめて落ちるかも。');
+  motif('lattice', '格子戸', 'hard', [7, 8], P => {
+    const pxs = P.spread(P.ri(3, 4 + big(P)), 1.0, 0.2);
+    return (r, x) => (r % 3 === 0 || pxs.some(p => Math.abs(x - p) <= 0.5)) ? '?' : '';
+  }, 'すき間の向こうへ玉を通すと…');
+  motif('checker', '市松もよう', 'hard', [6, 7], P => {
+    const w = P.rf(1.3, 2.0), h = P.rf(1.0, 1.6), m = P.ri(2, 3);
+    return (r, x, y) => P.cl(Math.floor(x / w) + Math.floor(y / h) * m);
+  });
+  motif('chaos', '百鬼夜行', 'hard', [6, 8], () => () => '?', 'お面が入り乱れています。');
+  motif('bigburst', '大花火', 'hard', [7, 8], P => {
+    const cx = P.cx + P.rf(-1, 1), cy = P.rf(3.2, 3.7), R = P.rf(4.3, 4.8), rw = P.rf(1.0, 1.3), sp = P.pick([4, 6, 8]);
+    return (r, x, y) => {
+      const d = Math.sqrt(d2(x, y, cx, cy));
+      if (d > R) return r <= 1 ? '?' : '';
+      const a = Math.atan2(y - cy, x - cx) + Math.PI;
+      return P.cl(Math.floor(d / rw) * 2 + (Math.floor(a / (2 * Math.PI / sp)) & 1));
+    };
+  });
+  motif('finale', '最後の夜店', 'hard', [7, 8], P => {
+    const br = P.ri(2, 4), w = P.rf(2.5, 4);
+    return (r, x) => r === br ? seg(x, [P.cl(0), P.cl(1)], w) : '?';
+  });
+  motif('spiral', 'うず', 'hard', [6, 8], P => {
+    const cx = P.cx + P.rf(-0.8, 0.8), cy = P.rf(2.8, 3.4), arms = P.ri(2, 3), pitch = P.rf(1.0, 1.5), dir = P.pick([1, -1]);
+    return (r, x, y) => {
+      const a = (Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI);
+      return P.cl(Math.floor(dir * a * arms + Math.sqrt(d2(x, y, cx, cy)) / pitch) + 10);
+    };
+  });
+  motif('wisteria', '藤棚', 'hard', [6, 8], P => {
+    const ts = P.spread(P.ri(4, 6 + big(P)), 1.0, 0.4).map((x, i) => ({ x, amp: P.rf(0.2, 0.6), fq: P.rf(0.8, 1.5), ph: P.rf(0, 6), len: P.rf(2.5, P.ymax), c: P.cl(i % 2) }));
+    return (r, x, y) => {
+      if (r === 0) return '?';
+      for (let i = 0; i < ts.length; i++) {
+        const t = ts[i], tx = t.x + t.amp * Math.sin(y * t.fq + t.ph);
+        if (inC(x, y, tx, t.len, 0.9)) return P.cl(2 + i % (P.k - 2));   // 花房
+        if (Math.abs(x - tx) <= 0.55 && y < t.len) return t.c;
+      }
+      return '';
+    };
+  });
+  motif('yagasuri', '矢羽根', 'hard', [6, 7], P => {
+    const sw = P.rf(1.5, 2.2), h = P.rf(1.0, 1.6), t = P.rf(0.9, 1.3), dir = P.pick([1, -1]);
+    return (r, x, y) => {
+      const i = Math.floor(x / sw), u = x / sw - i;
+      return P.cl(Math.floor((y + dir * Math.abs(u - 0.5) * h) / t) + i);
+    };
+  }, '矢羽根 (やがすり) のもようです。');
+  motif('maze', '迷路', 'hard', [7, 8], P => {
+    const bridges = {};
+    return (r, x) => {
+      if (r % 3 !== 2) return '?';
+      if (!bridges[r]) bridges[r] = P.spread(P.ri(2, 3 + big(P)), 1.0, 1.2);
+      return bridges[r].some(b => Math.abs(x - b) <= 0.55) ? '?' : '';
+    };
+  }, 'すき間をぬって、奥のお面をねらいましょう。');
+
+  MG.MOTIFS = M;
+  MG.motifById = id => M.find(m => m.id === id);
+
+  // ---------- ステージ 1〜30 の難しさ ----------
+  // n = お面の種類、lanterns = 提灯の数、sp = 花火玉・虹のお面が出る、tags = 選ぶお題の難しさ、
+  // rows = 段数の上限、one = 1発で消えてよい割合の上限、min = お面の数の下限 (10列のとき)
+  const S = [];
+  const add = (n, lanterns, sp, tags, rows, one, min) => S.push({ n, lanterns, sp, tags, rows, one, min });
+  add(3, 8, false, ['first'], 5, 0.8, 16);
+  add(3, 8, false, ['first', 'easy'], 6, 0.7, 18);
+  add(3, 8, false, ['easy'], 6, 0.7, 18);
+  add(4, 8, false, ['easy', 'easy', 'mid'], 6, 0.6, 20);
+  add(4, 8, true, ['easy', 'mid'], 6, 0.6, 20);
+  add(4, 7, true, ['easy', 'mid'], 7, 0.55, 22);
+  add(4, 7, true, ['easy', 'mid', 'mid'], 7, 0.55, 22);
+  for (let i = 0; i < 4; i++) add(5, 7, true, ['mid'], 7, 0.5, 24);
+  add(5, 7, true, ['mid', 'mid', 'hard'], 7, 0.5, 26);
+  add(6, 6, true, ['mid'], 7, 0.45, 28);
+  add(6, 6, true, ['mid'], 7, 0.45, 28);
+  for (let i = 0; i < 5; i++) add(6, 6, true, ['mid', 'hard'], 8, 0.45, 30);
+  add(6, 6, true, ['hard', 'mid'], 8, 0.4, 32);
+  for (let i = 0; i < 6; i++) add(7, 5, true, ['mid', 'hard'], 8, 0.4, 32);
+  for (let i = 0; i < 4; i++) add(8, 5, true, ['hard', 'hard', 'mid'], 8, 0.4, 34);
+  MG.STAGES = S;
+
+  // ---------- 形の式 → 文字の並び ----------
+  function gen(W, nRows, f, mirror) {
+    const rows = [];
+    for (let r = 0; r < nRows; r++) {
+      const odd = (r & 1) === 1, n = odd ? W - 1 : W;
+      let s = '';
+      for (let c = 0; c < n; c++) {
+        let x = odd ? c + 1 : c + 0.5;
+        if (mirror) x = W - x;
+        const ch = f(r, x, 0.5 + r * SQ, c);
+        s += ch ? String(ch) : '.';
+      }
+      rows.push(odd ? ' ' + s : s);
+    }
+    return rows;
+  }
+
+  function makeP(rnd, W, k, n) {
+    const P = { rnd, W, k, n, cx: W / 2, ymax: 0.5 + (n - 1) * SQ, sc: W / 10 };
+    P.rf = (a, b) => a + rnd() * (b - a);
+    P.ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+    P.pick = arr => arr[Math.floor(rnd() * arr.length)];
+    P.cl = i => String((((Math.floor(i) % k) + k) % k) + 1);
+    // 横にほぼ等しい間かくで count 個の位置 (少しずらす)
+    P.spread = (count, margin, jit) => {
+      if (count <= 1) return [P.cx + P.rf(-1, 1)];
+      const step = (W - 2 * margin) / (count - 1);
+      const out = [];
+      for (let i = 0; i < count; i++) out.push(U.clamp(margin + i * step + P.rf(-jit, jit), 0.5, W - 0.5));
+      return out;
+    };
+    return P;
+  }
+
+  // お題 m から盤を 1つ作る (確かめはしない)
+  MG.makeBoard = function (m, seed, k, maxRows) {
+    const G = MG.GEOM, W = G.W;
+    const rnd = U.rng(seed);
+    const n = U.clamp(m.rows[0] + Math.floor(rnd() * (m.rows[1] - m.rows[0] + 1)), 3, Math.max(3, maxRows));
+    const P = makeP(rnd, W, k, n);
+    const f = m.make(P);
+    const rows = gen(W, n, f, rnd() < 0.5);
+    // 色の組 → お面 (遊ぶたびに変わる)
+    const types = U.shuffle([1, 2, 3, 4, 5, 6, 7, 8], rnd).slice(0, k);
+    const clump = 0.2 + rnd() * 0.25;
+    const b = new MG.Board();
+    for (let r = 0; r < rows.length; r++) {
+      const s = rows[r].replace(/^ /, '');
+      for (let c = 0; c < s.length; c++) {
+        const ch = s[c];
+        let v = 0;
+        if (ch >= '1' && ch <= '8') v = types[(Number(ch) - 1) % k];
+        else if (ch === '?') {
+          // となり (左と上) と同じ色になりやすくする
+          const nb = [b.get(r, c - 1)].concat(b.neighbors(r, c).filter(p => p[0] < r).map(p => b.get(p[0], p[1]))).filter(x => x);
+          v = (nb.length && rnd() < clump) ? nb[Math.floor(rnd() * nb.length)] : types[Math.floor(rnd() * k)];
+        }
+        if (v) b.set(r, c, v);
+      }
+    }
+    b.remove(b.floating());
+    b.trim();
+    return { board: b, types, motif: m, rows };
+  };
+
+  // 盤の確かめ: お面の数と、1発でいちばん多く消える (落ちる) 割合
+  MG.boardQuality = function (b) {
+    const G = MG.GEOM, count = b.count();
+    let one = 0;
+    if (!count) return { count, one: 1 };
+    for (let i = 0; i <= 90; i++) {
+      const a = G.MIN_ANGLE + i / 90 * (Math.PI - 2 * G.MIN_ANGLE);
+      const t = b.trace(G.PIVOT_X, G.PIVOT_Y, a);
+      if (!t.cell) continue;
+      const kinds = {};
+      b.neighbors(t.cell[0], t.cell[1]).forEach(p => { const v = b.get(p[0], p[1]); if (v) kinds[v] = 1; });
+      for (const v in kinds) {
+        const r = b.clone().land(t.cell[0], t.cell[1], Number(v), t.hitType);
+        if (r.popped.length) one = Math.max(one, (r.popped.length - 1 + r.dropped.length) / count);
+      }
+    }
+    return { count, one };
+  };
+
+  // お題を選ぶ (最近使ったお題はなるべく避ける)
+  function pickMotif(tags, rnd, recent) {
+    const tag = tags[Math.floor(rnd() * tags.length)];
+    const ok = m => m.tag === tag || (tag === 'easy' && m.tag === 'first');
+    let pool = M.filter(m => ok(m) && !(recent || []).includes(m.id));
+    if (!pool.length) pool = M.filter(ok);
+    return pool[Math.floor(rnd() * pool.length)];
+  }
+
+  // 条件に合う盤ができるまで作り直す
+  function buildChecked(seed, k, tags, maxRows, oneMax, minCount, motifId, recent) {
+    const rnd = U.rng(seed ^ 0x5bd1e995);
+    let m = (motifId && MG.motifById(motifId)) || pickMotif(tags, rnd, recent);
+    const minC = Math.round(minCount * MG.GEOM.W / 10);
+    let best = null, bestScore = -1;
+    for (let attempt = 0; attempt < 24; attempt++) {
+      if (attempt === 12 && !motifId) m = pickMotif(tags, rnd, recent);   // このお題が合わなければ別のお題に
+      const res = MG.makeBoard(m, (seed + attempt * 7919) >>> 0, k, maxRows);
+      res.seed = (seed + attempt * 7919) >>> 0;   // 実際に使った種 (「もう一度」はこれとお題で作り直す)
+      const q = MG.boardQuality(res.board);
+      res.quality = q;
+      const enoughTypes = res.board.typesPresent().length >= Math.min(k, 3);
+      if (q.count >= minC && q.one <= oneMax && enoughTypes) return res;
+      const sc = (enoughTypes ? 1 : 0) + Math.min(1, q.count / minC) + (1 - q.one);
+      if (sc > bestScore) { bestScore = sc; best = res; }
+    }
+    return best;
+  }
+
+  // ステージの盤。opt.exact のときは、前に作った盤 (種 seed とお題 opt.motif) をそのまま作り直す
+  MG.buildStage = function (index, seed, opt) {
+    opt = opt || {};
+    const st = S[index];
+    if (opt.exact && opt.motif && MG.motifById(opt.motif)) {
+      const res = MG.makeBoard(MG.motifById(opt.motif), seed >>> 0, st.n, st.rows);
+      res.seed = seed >>> 0;
+      return res;
+    }
+    return buildChecked(seed >>> 0, st.n, st.tags, st.rows, st.one, st.min, opt.motif, opt.recent);
+  };
+  // 今日の一題・のんびり
+  MG.buildDaily = function (day) { return buildChecked((day * 31 + 7) >>> 0, 6, ['mid', 'hard'], 7, 0.45, 28); };
+  MG.buildRelax = function (seed, k, round) {
+    return buildChecked(seed >>> 0, k, round < 2 ? ['easy', 'mid'] : ['mid', 'mid', 'hard'], 7, 0.6, 22);
+  };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  ゲームの進み方 (画面を使わないので試験できる)
+//  遊び方 (mode):
+//    'stage'   … 決まった並びの面を全部消す。はずれると提灯が灯り、全部灯ると棚が下がる
+//    'endless' … 提灯が全部灯ると、上から新しい段が出てくる。どこまで続けられるか
+//    'relax'   … 棚は下がらない。消したら次の棚
+//    'daily'   … 今日の日付で決まる 1問
+//  画面や音は、this.events に積まれた出来事を見て動く
+// =============================================================
+
+MG.Game = function (cfg) {
+  const G = MG.GEOM, U = MG.util;
+  this.cfg = cfg;
+  this.mode = cfg.mode;
+  this.rng = U.rng(cfg.seed != null ? cfg.seed : (Date.now() & 0x7fffffff));
+  this.events = [];
+  this.score = 0;
+  this.prizes = 0;        // 落とした (景品になった) お面の数
+  this.popped = 0;        // 消したお面の数
+  this.shots = 0;
+  this.streak = 0;        // 続けて当てた回数
+  this.bestStreak = 0;
+  this.level = 1;
+  this.pushes = 0;        // エンドレスで足された段の数
+  this.lit = 0;           // 灯った提灯の数
+  this.time = 0;
+  this.status = 'aim';    // aim (狙っている) / fly (飛んでいる) / clear / over
+  this.angle = Math.PI / 2;
+  this.speed = cfg.speed || 1300;
+  this.shot = null;
+  this.sinceSpecial = 0;
+  const adj = [2, 0, -1][cfg.difficulty != null ? cfg.difficulty : 1];
+  this.specials = true;
+
+  if (this.mode === 'stage') {
+    // 盤の種 (boardSeed) とお題 (motif) が同じなら同じ盤 (「もう一度」用)
+    this.stageIndex = cfg.stage || 0;
+    const def = MG.STAGES[this.stageIndex];
+    this.boardSeed = cfg.boardSeed != null ? cfg.boardSeed : this.rng.int(0x7fffffff);
+    const st = MG.buildStage(this.stageIndex, this.boardSeed, { motif: cfg.motif, recent: cfg.recent, exact: cfg.exact });
+    this.boardSeed = st.seed;
+    this.board = st.board;
+    this.types = st.types;
+    this.motif = st.motif;
+    this.lanterns = Math.max(3, def.lanterns + adj);
+    this.specials = def.sp;
+    this.title = `ステージ ${this.stageIndex + 1}「${st.motif.name}」`;
+  } else if (this.mode === 'endless') {
+    this.order = U.shuffle([1, 2, 3, 4, 5, 6, 7, 8], this.rng);
+    this.types = this.order.slice(0, 4);
+    this.board = MG.fillRandom(new MG.Board(), 5, this.types, this.rng, 0.45);
+    this.lanternBase = Math.max(3, 6 + adj);
+    this.lanterns = this.lanternBase;
+    this.title = 'エンドレス';
+  } else if (this.mode === 'daily') {
+    const day = cfg.day || U.today().key;
+    this.day = day;
+    const st = MG.buildDaily(day);
+    this.board = st.board;
+    this.types = st.types;
+    this.motif = st.motif;
+    this.rng = U.rng(day * 17 + 3);
+    this.lanterns = Math.max(3, 6 + adj);
+    this.title = '今日の一題';
+  } else {
+    this.mode = 'relax';
+    this.relaxCount = 0;
+    const st = MG.buildRelax(this.rng.int(0x7fffffff), cfg.relaxTypes || 5, 0);
+    this.board = st.board;
+    this.types = st.types;
+    this.motif = st.motif;
+    this.lanterns = 0;      // 提灯なし (棚は下がらない)
+    this.title = 'のんびり';
+  }
+  this.cur = this.makePiece(true);
+  this.next = this.makePiece(true);
+};
+
+(function () {
+  const G = MG.GEOM;
+  const P = MG.Game.prototype;
+
+  P.emit = function (e) { this.events.push(e); };
+
+  // 次に撃つ玉を決める。盤に残っている色だけから選ぶ
+  P.makePiece = function (early) {
+    const present = this.board.typesPresent();
+    const pool = present.length ? present : this.types;
+    if (this.specials && !early && this.shots >= 3) {
+      this.sinceSpecial++;
+      const x = this.rng();
+      const boost = Math.min(0.04, this.sinceSpecial * 0.0015);
+      if (x < 0.03 + boost) { this.sinceSpecial = 0; return MG.BOMB; }
+      if (x < 0.065 + boost * 1.5) { this.sinceSpecial = 0; return MG.RAINBOW; }
+    }
+    return pool[this.rng.int(pool.length)];
+  };
+  // 盤から消えた色の玉は、残っている色に取りかえる
+  P.revalidate = function (p) {
+    if (p === MG.BOMB || p === MG.RAINBOW) return p;
+    const present = this.board.typesPresent();
+    if (!present.length || present.indexOf(p) >= 0) return p;
+    return present[this.rng.int(present.length)];
+  };
+
+  P.setAngle = function (a) {
+    this.angle = MG.util.clamp(a, G.MIN_ANGLE, Math.PI - G.MIN_ANGLE);
+  };
+  P.canFire = function () { return this.status === 'aim'; };
+
+  // 今の角度で撃ったときの道すじ (狙いの線にも使う)
+  P.preview = function () {
+    const key = this.board.version + ':' + this.angle.toFixed(5);
+    if (this._pvKey !== key) { this._pvKey = key; this._pv = this.board.trace(G.PIVOT_X, G.PIVOT_Y, this.angle); }
+    return this._pv;
+  };
+
+  // 今の角度で撃ったら、どのお面が消えて、どのお面が落ちるか (狙いの線「当たるまで」で見せる)
+  P.predict = function () {
+    const key = this.board.version + ':' + this.angle.toFixed(5) + ':' + this.cur;
+    if (this._prKey === key) return this._pr;
+    this._prKey = key;
+    const t = this.preview();
+    const out = { pop: {}, drop: {} };
+    if (t.cell) {
+      const b = this.board.clone();
+      const r = b.land(t.cell[0], t.cell[1], this.cur, t.hitType);
+      r.popped.forEach(p => { out.pop[p[0] * 16 + p[1]] = 1; });
+      r.dropped.forEach(p => { out.drop[p[0] * 16 + p[1]] = 1; });
+    }
+    this._pr = out;
+    return out;
+  };
+
+  P.fire = function () {
+    if (this.status !== 'aim') return false;
+    const t = this.board.trace(G.PIVOT_X, G.PIVOT_Y, this.angle);
+    if (!t.cell) return false;
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < t.pts.length; i++) {
+      const a = t.pts[i - 1], b = t.pts[i];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      segs.push({ a, b, len, at: total });
+      total += len;
+    }
+    // 最後は、はまる場所へ吸い寄せる
+    const tx = this.board.x(t.cell[0], t.cell[1]), ty = this.board.y(t.cell[0]);
+    const last = t.pts[t.pts.length - 1];
+    const sl = Math.hypot(tx - last.x, ty - last.y);
+    segs.push({ a: last, b: { x: tx, y: ty }, len: sl, at: total });
+    total += sl;
+    this.shot = { piece: this.cur, trace: t, segs, total, d: 0, x: G.PIVOT_X, y: G.PIVOT_Y, bounced: 0 };
+    this.status = 'fly';
+    this.emit({ t: 'fire', piece: this.cur, angle: this.angle });
+    // すぐに次の玉を筒に込める (盤の色が変わったら、着いたときに取りかえる)
+    this.cur = this.next;
+    this.next = this.makePiece();
+    return true;
+  };
+
+  P.swap = function () {
+    if (this.status !== 'aim' || !this.next) return false;
+    const t = this.cur; this.cur = this.next; this.next = t;
+    this.emit({ t: 'swap' });
+    return true;
+  };
+
+  P.update = function (dt) {
+    this.time += dt;
+    if (this.status !== 'fly') return;
+    const s = this.shot;
+    s.d += this.speed * dt;
+    if (s.d >= s.total) { s.d = s.total; this.resolve(); return; }
+    for (let i = 0; i < s.segs.length; i++) {
+      const g = s.segs[i];
+      if (s.d <= g.at + g.len) {
+        const k = g.len ? (s.d - g.at) / g.len : 1;
+        s.x = g.a.x + (g.b.x - g.a.x) * k; s.y = g.a.y + (g.b.y - g.a.y) * k;
+        if (g.a.bounce && s.bounced < i) { s.bounced = i; this.emit({ t: 'bounce', x: g.a.x, y: g.a.y }); }
+        break;
+      }
+    }
+  };
+
+  // 落とした数の点 (たくさん落とすほど一気に増える)
+  function dropPoints(k) {
+    if (k <= 0) return 0;
+    if (k <= 7) return 10 * Math.pow(2, k);
+    return 1280 + (k - 7) * 200;
+  }
+  MG.dropPoints = dropPoints;
+
+  // 玉が着いた
+  P.resolve = function () {
+    const s = this.shot, b = this.board;
+    const cell = s.trace.cell, r = cell[0], c = cell[1];
+    const x = b.x(r, c), y = b.y(r);
+    // 落ちる前の位置を覚えておく (画面で落ちていく様子を描くため)
+    const pos = (cells) => cells.map(p => ({ r: p[0], c: p[1], v: p[2], x: b.x(p[0], p[1]), y: b.y(p[0]) }));
+    const res = b.land(r, c, s.piece, s.trace.hitType);
+    this.shots++;
+    this.shot = null;
+    this.emit({ t: 'stick', r, c, x, y, piece: s.piece, became: res.became, bomb: res.bomb });
+
+    const np = res.popped.length, nd = res.dropped.length;
+    let gained = 0;
+    if (np) {
+      this.streak++;
+      this.bestStreak = Math.max(this.bestStreak, this.streak);
+      const mult = Math.min(2, 1 + 0.1 * (this.streak - 1)) * (this.mode === 'endless' ? 1 + 0.1 * (this.level - 1) : 1);
+      // 花火玉で消したお面は 1つ 20点
+      const popPts = res.bomb ? np * 20 : np * 10 + Math.max(0, np - 4) * 20;
+      const dropPts = dropPoints(nd);
+      gained = Math.round((popPts + dropPts) * mult);
+      this.popped += np;
+      this.prizes += nd;
+      this.emit({ t: 'pop', cells: pos(res.popped), x, y, bomb: res.bomb, rainbow: s.piece === MG.RAINBOW, streak: this.streak });
+      if (nd) this.emit({ t: 'drop', cells: pos(res.dropped), points: Math.round(dropPts * mult) });
+      // まとめて 3つ以上落とすと、提灯がひとつ消える (ごほうび)
+      if (nd >= 3 && this.lanterns && this.lit > 0) { this.lit--; this.emit({ t: 'lantern', lit: this.lit, off: true }); }
+    } else {
+      this.streak = 0;
+      if (this.lanterns) { this.lit++; this.emit({ t: 'lantern', lit: this.lit, off: false }); }
+    }
+    if (gained) { this.score += gained; this.emit({ t: 'score', gained, x, y }); }
+
+    // 全部消えた
+    if (b.isEmpty()) {
+      if (this.mode === 'endless') {
+        const bonus = 2000 * this.level;
+        this.score += bonus;
+        this.emit({ t: 'allclear', bonus });
+        for (let i = 0; i < 4; i++) b.pushRow(this.types, this.rng, 0.45);
+        this.lit = 0;
+      } else {
+        const bonus = this.lanterns ? 1000 + (this.lanterns - this.lit) * 200 : 500;
+        this.score += bonus;
+        this.status = 'clear';
+        this.emit({ t: 'clear', bonus });
+        return;
+      }
+    }
+
+    // 提灯が全部灯った
+    if (this.lanterns && this.lit >= this.lanterns) {
+      this.lit = 0;
+      if (this.mode === 'endless') {
+        b.pushRow(this.types, this.rng, 0.45);
+        this.pushes++;
+        this.emit({ t: 'push' });
+        if (this.pushes % 8 === 0) this.levelUp();
+      } else {
+        b.drops++;
+        b.version++;
+        this.emit({ t: 'ceiling', drops: b.drops });
+      }
+    }
+
+    if (b.isOver()) {
+      this.status = 'over';
+      this.emit({ t: 'over' });
+      return;
+    }
+    this.cur = this.revalidate(this.cur);
+    this.next = this.revalidate(this.next);
+    this.status = 'aim';
+  };
+
+  // エンドレス: 段が増えるたびに少しずつ難しく
+  P.levelUp = function () {
+    this.level++;
+    const n = Math.min(8, 4 + Math.floor((this.level - 1) / 2));
+    this.types = this.order.slice(0, n);
+    this.lanterns = Math.max(3, this.lanternBase - Math.floor((this.level - 1) / 3));
+    this.emit({ t: 'level', level: this.level, types: n });
+  };
+
+  // のんびり: 次の棚
+  P.nextRelaxBoard = function () {
+    this.relaxCount++;
+    const st = MG.buildRelax(this.rng.int(0x7fffffff), this.types.length, this.relaxCount);
+    this.board = st.board;
+    this.types = st.types;
+    this.motif = st.motif;
+    this.status = 'aim';
+    this.cur = this.makePiece(true);
+    this.next = this.makePiece(true);
+    this.emit({ t: 'newboard' });
+  };
+
+  // あと何回はずすと棚が下がるか
+  P.missesLeft = function () { return this.lanterns ? this.lanterns - this.lit : Infinity; };
+  // あぶない (お面が線に近い)
+  P.danger = function () { return this.board.room(); };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  お面の絵 (すべてコードで描く)
+//  1 天狗 (赤)  2 鬼 (青)  3 キツネ (白)  4 おかめ (桃)
+//  5 ひょっとこ (黄)  6 河童 (緑)  7 般若 (紫)  8 たぬき (茶)
+//  9 花火玉  10 虹のお面
+//  表情: n = ふつう、b = まばたき、s = こわがる、h = にっこり
+//  半径 30 の大きさで描く (中心が 0,0)。画面では前もって絵にしておいて貼る
+// =============================================================
+
+MG.masks = (function () {
+  const TAU = Math.PI * 2;
+
+  const INFO = {
+    1: { name: '天狗', yomi: 'てんぐ', color: '#d8392b', spark: ['#ff6a4d', '#ffd166', '#fff3e0'],
+      desc: '赤い顔に長い鼻。山に住むといわれる、ちょっといばった妖怪です。' },
+    2: { name: '鬼', yomi: 'おに', color: '#2f74e0', spark: ['#5aa0ff', '#ffe066', '#e8f1ff'],
+      desc: '青い顔に金の角が 1本。こわい顔ですが、お祭りではみんなの人気者。' },
+    3: { name: 'キツネ', yomi: 'きつね', color: '#f4f0e4', spark: ['#ffffff', '#ff5a4a', '#ffd166'],
+      desc: '白い顔に赤いくまどり。お稲荷さんのお使いです。' },
+    4: { name: 'おかめ', yomi: 'おかめ', color: '#f39ab8', spark: ['#ff9ec0', '#ffe3ec', '#ff5f8f'],
+      desc: 'ふっくらほっぺの、福をよぶ顔。いつもにこにこしています。' },
+    5: { name: 'ひょっとこ', yomi: 'ひょっとこ', color: '#f2c230', spark: ['#ffe066', '#ffffff', '#3d5bd9'],
+      desc: 'とがらせた口と、豆しぼりの手ぬぐい。おどけた踊りの名人です。' },
+    6: { name: '河童', yomi: 'かっぱ', color: '#3fae4a', spark: ['#7ee081', '#d9f5c0', '#ffd166'],
+      desc: '頭にお皿、口はくちばし。きゅうりが大好物。' },
+    7: { name: '般若', yomi: 'はんにゃ', color: '#a855d6', spark: ['#d08cff', '#ffe066', '#ffffff'],
+      desc: '紫の顔に 2本の長い角。能のお面ですが、縁日にもよく並びます。' },
+    8: { name: 'たぬき', yomi: 'たぬき', color: '#9a6a3f', spark: ['#d9a46b', '#fff0d6', '#6b4426'],
+      desc: '目のまわりが黒い、のんきな顔。化けるのが得意です。' },
+    9: { name: '花火玉', yomi: 'はなびだま', color: '#c9a26a', spark: ['#ffd166', '#ff6a4d', '#ffffff', '#7fd8ff'],
+      desc: '当たった周りのお面を、まとめて花火にします。色は関係ありません。' },
+    10: { name: '虹のお面', yomi: 'にじのおめん', color: '#ffffff', spark: ['#ff4d4d', '#ffb84d', '#ffee4d', '#5ce65c', '#4db8ff', '#9a6bff'],
+      desc: 'どの色にも合います。となりの色が 3つそろえば、その色を全部消します。' },
+  };
+
+  // ---------- 描くための道具 ----------
+  function face(ctx, path, base, dark, light) {
+    const g = ctx.createRadialGradient(-9, -12, 2, 0, 0, 34);
+    g.addColorStop(0, light);
+    g.addColorStop(0.45, base);
+    g.addColorStop(1, dark);
+    ctx.fillStyle = g;
+    ctx.fill(path);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = dark;
+    ctx.stroke(path);
+  }
+  // 漆 (うるし) のようなつや
+  function gloss(ctx, path, alpha) {
+    ctx.save();
+    ctx.clip(path);
+    const g = ctx.createLinearGradient(0, -28, 0, 4);
+    g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(-6, -15, 15, 9, -0.35, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  function ell(ctx, x, y, rx, ry, rot, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = lw || 1.5; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function line(ctx, pts, color, lw, cap) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.lineCap = cap || 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  function curve(ctx, x0, y0, cx, cy, x1, y1, color, lw) {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx, cy, x1, y1);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  // ふつうの丸い目。 e = 表情、look = 黒目のずれ
+  function eye(ctx, x, y, r, e, o) {
+    o = o || {};
+    const white = o.white || '#ffffff', iris = o.iris || '#1b1410', ink = o.ink || '#1b1410';
+    if (e === 'b') { curve(ctx, x - r, y, x, y + r * 0.7, x + r, y, ink, 2.2); return; }
+    if (e === 'h') { curve(ctx, x - r, y + r * 0.35, x, y - r * 0.9, x + r, y + r * 0.35, ink, 2.4); return; }
+    const big = e === 's' ? 1.22 : 1;
+    ell(ctx, x, y, r * big, r * big * (o.squash || 1), 0, white, ink, 1.4);
+    const pr = e === 's' ? r * 0.38 : r * (o.pupil || 0.6);
+    const lx = (o.lx || 0) * r, ly = (o.ly || 0) * r;
+    ell(ctx, x + lx, y + ly, pr, pr, 0, iris);
+    if (o.iris2) ell(ctx, x + lx, y + ly, pr * 0.5, pr * 0.5, 0, o.iris2);
+    ell(ctx, x + lx - pr * 0.35, y + ly - pr * 0.4, pr * 0.32, pr * 0.32, 0, 'rgba(255,255,255,0.95)');
+  }
+  function sweat(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(21, -17);
+    ctx.quadraticCurveTo(26, -9, 23, -6);
+    ctx.quadraticCurveTo(19, -6, 19, -10);
+    ctx.quadraticCurveTo(19, -13, 21, -17);
+    const g = ctx.createLinearGradient(19, -17, 25, -6);
+    g.addColorStop(0, '#e9f8ff'); g.addColorStop(1, '#6cc3f2');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#3a8fc2'; ctx.stroke();
+  }
+  function cheeks(ctx, x, y, r, color) {
+    ell(ctx, -x, y, r, r * 0.75, 0, color);
+    ell(ctx, x, y, r, r * 0.75, 0, color);
+  }
+
+  // ---------- 1 天狗 ----------
+  function tengu(ctx, e) {
+    const P = new Path2D(); P.ellipse(0, 1, 26, 27.5, 0, 0, TAU);
+    face(ctx, P, '#d8392b', '#7a150e', '#ff8a6a');
+    gloss(ctx, P, 0.45);
+    // 口とひげ (鼻の後ろ)
+    curve(ctx, -9, 17, 0, 21, 9, 17, '#5a0c08', 2.4);
+    line(ctx, [-4, 15, -10, 16, -16, 13], '#1f1612', 3);
+    line(ctx, [4, 15, 10, 16, 16, 13], '#1f1612', 3);
+    // ふさふさの白い眉 (怒った形)
+    ctx.fillStyle = '#fbf6ea'; ctx.strokeStyle = '#a0907a'; ctx.lineWidth = 1;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * 23, -13);
+      ctx.quadraticCurveTo(s * 15, -19, s * 3.5, -9);
+      ctx.lineTo(s * 5.5, -6);
+      ctx.quadraticCurveTo(s * 14, -12, s * 22, -8.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    const o = { white: '#f6d34a', iris: '#1b1008', pupil: 0.5 };
+    eye(ctx, -12, -2, 4.6, e, o);
+    eye(ctx, 12, -2, 4.6, e, o);
+    // 長い鼻
+    const N = new Path2D();
+    N.moveTo(-5.5, -6);
+    N.bezierCurveTo(-7, 6, -6, 15, -3.5, 22);
+    N.quadraticCurveTo(0, 26, 3.5, 22);
+    N.bezierCurveTo(6, 15, 7, 6, 5.5, -6);
+    N.closePath();
+    const g = ctx.createLinearGradient(-7, 0, 7, 0);
+    g.addColorStop(0, '#8e1c12'); g.addColorStop(0.35, '#ef5a3e'); g.addColorStop(0.7, '#c82c1e'); g.addColorStop(1, '#7a150e');
+    ctx.fillStyle = g; ctx.fill(N);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = '#6a120b'; ctx.stroke(N);
+    curve(ctx, -2.2, -2, -3.4, 9, -1.8, 19, 'rgba(255,220,200,0.75)', 1.6);
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 2 鬼 ----------
+  function oni(ctx, e) {
+    // 髪 (後ろ)
+    ctx.fillStyle = '#141626';
+    for (const s of [-1, 1]) {
+      for (const p of [[22, -12, 6.5], [18, -19, 6], [11, -23, 5.5], [25, -4, 5]]) ell(ctx, s * p[0], p[1], p[2], p[2], 0, '#141626');
+    }
+    // 金の角 (1本)
+    const H = new Path2D();
+    H.moveTo(-7, -19); H.quadraticCurveTo(-3, -26, 0, -30); H.quadraticCurveTo(3, -26, 7, -19); H.closePath();
+    const hg = ctx.createLinearGradient(-7, 0, 7, 0);
+    hg.addColorStop(0, '#b98a14'); hg.addColorStop(0.45, '#ffe58a'); hg.addColorStop(1, '#b98a14');
+    ctx.fillStyle = hg; ctx.fill(H); ctx.lineWidth = 1.3; ctx.strokeStyle = '#7a5a08'; ctx.stroke(H);
+    line(ctx, [-4.5, -23, 4.5, -23], '#9a7210', 1.2);
+    line(ctx, [-2.5, -27, 2.5, -27], '#9a7210', 1.1);
+    const P = new Path2D(); P.ellipse(0, 2.5, 25.5, 25.5, 0, 0, TAU);
+    face(ctx, P, '#2f74e0', '#12357a', '#8cc0ff');
+    gloss(ctx, P, 0.4);
+    // 太い眉
+    line(ctx, [-19, -10, -6, -5], '#0d1020', 4.2);
+    line(ctx, [19, -10, 6, -5], '#0d1020', 4.2);
+    const o = { white: '#ffe55c', iris: '#140c06', pupil: 0.55 };
+    eye(ctx, -10.5, 0, 5.4, e, o);
+    eye(ctx, 10.5, 0, 5.4, e, o);
+    // 鼻
+    ell(ctx, 0, 8, 6, 4, 0, 'rgba(10,30,80,0.25)');
+    ell(ctx, -2.8, 8.6, 1.6, 1.2, 0, '#0d1020');
+    ell(ctx, 2.8, 8.6, 1.6, 1.2, 0, '#0d1020');
+    // 口ときば
+    const M = new Path2D();
+    if (e === 'h') { M.moveTo(-14, 13); M.quadraticCurveTo(0, 26, 14, 13); M.quadraticCurveTo(0, 18, -14, 13); }
+    else { M.moveTo(-14, 15); M.quadraticCurveTo(0, 10, 14, 15); M.quadraticCurveTo(0, 23, -14, 15); }
+    ctx.fillStyle = '#5a0d16'; ctx.fill(M);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = '#0d1020'; ctx.stroke(M);
+    ctx.fillStyle = '#ffffff';
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(s * 10.5, 18); ctx.lineTo(s * 8, 18.5); ctx.lineTo(s * 9.6, 11.5); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 0.8; ctx.strokeStyle = '#555'; ctx.stroke();
+    }
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 3 キツネ ----------
+  function kitsune(ctx, e) {
+    // 耳 (後ろ)
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(s * 24, -4); ctx.lineTo(s * 19, -29); ctx.lineTo(s * 4, -20); ctx.closePath();
+      ctx.fillStyle = '#f4efe2'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#a8987a'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * 20, -9); ctx.lineTo(s * 18, -24); ctx.lineTo(s * 9, -18); ctx.closePath();
+      ctx.fillStyle = '#e0473a'; ctx.fill();
+    }
+    const P = new Path2D();
+    P.moveTo(0, -22);
+    P.bezierCurveTo(16, -22, 26, -12, 25, 1);
+    P.bezierCurveTo(24, 13, 11, 22, 0, 28);
+    P.bezierCurveTo(-11, 22, -24, 13, -25, 1);
+    P.bezierCurveTo(-26, -12, -16, -22, 0, -22);
+    face(ctx, P, '#f6f2e6', '#a8987a', '#ffffff');
+    gloss(ctx, P, 0.5);
+    // くまどり (赤い線)
+    for (const s of [-1, 1]) {
+      curve(ctx, s * 19, -4, s * 15, -15, s * 5, -15, '#d93a2c', 2.6);
+      curve(ctx, s * 9, 9, s * 15, 9, s * 19, 6, '#d93a2c', 1.6);
+      curve(ctx, s * 9, 12, s * 14, 13.5, s * 18, 13, '#d93a2c', 1.6);
+    }
+    // おでこの宝珠
+    ell(ctx, 0, -14, 2.8, 3.4, 0, '#f2c94c', '#c0392b', 1.2);
+    // 目 (細くつり上がった目)
+    for (const s of [-1, 1]) {
+      const x0 = s * 15, x1 = s * 4;
+      if (e === 'b') { curve(ctx, x0, -4, s * 10, -1, x1, -1.5, '#1b1410', 2); continue; }
+      if (e === 'h') { curve(ctx, x0, -2, s * 10, -8, x1, -2, '#1b1410', 2.2); continue; }
+      if (e === 's') { eye(ctx, s * 10, -2.5, 4, 's'); continue; }
+      ctx.beginPath(); ctx.moveTo(x0, -6); ctx.quadraticCurveTo(s * 10, 0, x1, -1); ctx.quadraticCurveTo(s * 10, -4.5, x0, -6);
+      ctx.fillStyle = '#1b1410'; ctx.fill();
+      curve(ctx, s * 15.5, -3.5, s * 10, 2.5, s * 4, 1, '#d93a2c', 1.5);
+    }
+    // 鼻と口
+    ell(ctx, 0, 15.5, 3, 2.2, 0, '#1b1410');
+    if (e === 'h') curve(ctx, -5, 19, 0, 24, 5, 19, '#c0392b', 1.8);
+    else curve(ctx, -4.5, 20.5, 0, 22.5, 4.5, 20.5, '#c0392b', 1.6);
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 4 おかめ ----------
+  function okame(ctx, e) {
+    const P = new Path2D(); P.ellipse(0, 1.5, 27, 26.5, 0, 0, TAU);
+    face(ctx, P, '#f6aec6', '#b55275', '#ffe8f0');
+    // 黒い髪 (真ん中で分ける)
+    ctx.save(); ctx.clip(P);
+    const Hp = new Path2D();
+    Hp.moveTo(-30, -8); Hp.quadraticCurveTo(-18, -24, 0, -15.5); Hp.quadraticCurveTo(18, -24, 30, -8);
+    Hp.lineTo(30, -40); Hp.lineTo(-30, -40); Hp.closePath();
+    const hg = ctx.createLinearGradient(0, -28, 0, -10);
+    hg.addColorStop(0, '#3a3546'); hg.addColorStop(1, '#141118');
+    ctx.fillStyle = hg; ctx.fill(Hp);
+    curve(ctx, -14, -22, -6, -24, 0, -20, 'rgba(255,255,255,0.35)', 1.4);
+    ctx.restore();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#b55275'; ctx.stroke(P);
+    gloss(ctx, P, 0.35);
+    // まろ眉
+    ell(ctx, -10.5, -8.5, 3.6, 1.9, 0, '#1b1418');
+    ell(ctx, 10.5, -8.5, 3.6, 1.9, 0, '#1b1418');
+    cheeks(ctx, 15, 8.5, 6.4, 'rgba(255,90,130,0.5)');
+    // 目 (にこにこの細い目)
+    for (const s of [-1, 1]) {
+      const x = s * 10.5;
+      if (e === 's') { eye(ctx, x, 0.5, 3.6, 's'); continue; }
+      if (e === 'b') { line(ctx, [x - 4.5, 1, x + 4.5, 1], '#1b1418', 2); continue; }
+      const lift = e === 'h' ? 3 : 2;
+      curve(ctx, x - 4.8, 1.5, x, 1.5 - lift * 2, x + 4.8, 1.5, '#1b1418', 2.3);
+    }
+    ell(ctx, 0, 6.5, 1.4, 1, 0, 'rgba(150,50,80,0.5)');
+    // おちょぼ口
+    if (e === 'h') { ell(ctx, 0, 15, 4, 3, 0, '#d61f45'); ell(ctx, 0, 14.4, 2.2, 1.2, 0, '#7a0a22'); }
+    else ell(ctx, 0, 15, 3.1, 2.3, 0, '#d61f45');
+    ell(ctx, -0.8, 14.2, 1, 0.6, 0, 'rgba(255,255,255,0.7)');
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 5 ひょっとこ ----------
+  function hyottoko(ctx, e) {
+    // 手ぬぐいの結び目 (右上)
+    for (const a of [-0.9, 0.35]) {
+      ctx.save(); ctx.translate(18, -21); ctx.rotate(a);
+      ell(ctx, 6, 0, 7, 4.2, 0, '#2b3f93', '#16225a', 1.2);
+      ctx.restore();
+    }
+    const P = new Path2D(); P.ellipse(0, 1.5, 25.5, 27, 0, 0, TAU);
+    face(ctx, P, '#f3c43a', '#946606', '#fff2a6');
+    // 豆しぼりの手ぬぐい
+    ctx.save(); ctx.clip(P);
+    const T = new Path2D();
+    T.moveTo(-30, -7); T.quadraticCurveTo(0, -19, 30, -12); T.lineTo(30, -40); T.lineTo(-30, -40); T.closePath();
+    ctx.fillStyle = '#2b3f93'; ctx.fill(T);
+    ctx.clip(T);
+    ctx.fillStyle = '#f6f3ea';
+    for (let y = -30; y < -6; y += 6) for (let x = -28 + ((y / 6) & 1) * 3; x < 30; x += 6) ell(ctx, x, y, 1.5, 1.5, 0, '#f6f3ea');
+    ctx.restore();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#946606'; ctx.stroke(P);
+    curve(ctx, -26, -6.5, 0, -18.5, 26, -11.5, '#16225a', 1.6);
+    gloss(ctx, P, 0.35);
+    // 眉 (左右でちがう)
+    curve(ctx, -16, -5, -11, -10, -5, -6.5, '#2a1a06', 2);
+    curve(ctx, 5, -4, 10, -6, 15, -3.5, '#2a1a06', 2);
+    // 目 (片方が大きい)
+    if (e === 'b' || e === 'h') { eye(ctx, -10.5, 0, 5, e); eye(ctx, 10, 0.5, 3.6, e); }
+    else if (e === 's') { eye(ctx, -10.5, 0, 5, 's'); eye(ctx, 10, 0.5, 4.2, 's'); }
+    else {
+      eye(ctx, -10.5, 0, 5.4, 'n', { lx: 0.25, ly: -0.15 });
+      ctx.beginPath(); ctx.moveTo(6, 0.5); ctx.quadraticCurveTo(10, -2.5, 14.5, 0.5); ctx.quadraticCurveTo(10, 2.8, 6, 0.5);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1a06'; ctx.stroke();
+      ell(ctx, 10.5, 0.4, 1.6, 1.6, 0, '#1b1410');
+    }
+    // ほっぺのふくらみ
+    ell(ctx, -15, 10, 6, 4.5, 0, 'rgba(230,120,40,0.35)');
+    ell(ctx, 3, 14, 9, 7, 0, 'rgba(200,110,20,0.25)');
+    // とがらせた口
+    ell(ctx, 7, 14, 6.4, 5.4, 0.2, '#ee8a3a', '#7a4504', 1.3);
+    ell(ctx, 7.5, 14, 4.3, 3.6, 0.2, '#d2463a');
+    ell(ctx, 7.8, 14, 2, 1.8, 0, '#3a1208');
+    curve(ctx, -2, 12, 0, 14.5, -1.5, 17, 'rgba(120,70,6,0.7)', 1.2);
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 6 河童 ----------
+  function kappa(ctx, e) {
+    const P = new Path2D(); P.ellipse(0, 2, 26, 26, 0, 0, TAU);
+    face(ctx, P, '#45b04e', '#1b5a22', '#a6e896');
+    gloss(ctx, P, 0.35);
+    // ざんばら髪 (お皿のまわり)
+    const Hh = new Path2D();
+    const n = 13;
+    Hh.moveTo(-26, -1);
+    for (let i = 0; i <= n; i++) {
+      const a = Math.PI + (i / n) * Math.PI;
+      const ro = i % 2 ? 29 : 25;
+      Hh.lineTo(Math.cos(a) * ro, 2 + Math.sin(a) * ro * 1.02);
+    }
+    Hh.lineTo(26, -1);
+    Hh.quadraticCurveTo(0, -24, -26, -1);
+    ctx.fillStyle = '#1e4a26'; ctx.fill(Hh);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = '#0f2a14'; ctx.stroke(Hh);
+    // お皿
+    ell(ctx, 0, -16, 13, 6, 0, '#eef5d6', '#7f9a6c', 1.5);
+    ell(ctx, 0, -16.5, 8.5, 3.4, 0, '#d4e4b4');
+    ell(ctx, -4, -17.8, 3.5, 1.2, 0, 'rgba(255,255,255,0.9)');
+    eye(ctx, -10, 1, 5.8, e, { pupil: 0.55 });
+    eye(ctx, 10, 1, 5.8, e, { pupil: 0.55 });
+    // くちばし
+    const B = new Path2D();
+    B.moveTo(-11, 11); B.quadraticCurveTo(0, 5.5, 11, 11); B.quadraticCurveTo(0, 25, -11, 11); B.closePath();
+    const bg = ctx.createLinearGradient(0, 6, 0, 22);
+    bg.addColorStop(0, '#ffd35a'); bg.addColorStop(1, '#e08a1e');
+    ctx.fillStyle = bg; ctx.fill(B); ctx.lineWidth = 1.3; ctx.strokeStyle = '#8a4e08'; ctx.stroke(B);
+    if (e === 'h') curve(ctx, -10, 12, 0, 18, 10, 12, '#7a3e06', 1.6);
+    else curve(ctx, -10, 12, 0, 15, 10, 12, '#7a3e06', 1.4);
+    ell(ctx, -2.5, 9.5, 0.9, 0.7, 0, '#7a3e06');
+    ell(ctx, 2.5, 9.5, 0.9, 0.7, 0, '#7a3e06');
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 7 般若 ----------
+  function hannya(ctx, e) {
+    // 白い髪 (後ろ)
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+      curve(ctx, s * (14 + i * 2.5), -10 - i, s * (27 - i), 2 + i * 2, s * (22 - i), 16 + i * 2, i % 2 ? '#d9d4e0' : '#f4f1f7', 2.4);
+    }
+    // 金の角 (2本)
+    for (const s of [-1, 1]) {
+      const Hn = new Path2D();
+      Hn.moveTo(s * 15, -12); Hn.quadraticCurveTo(s * 15, -21, s * 21, -22.5);
+      Hn.quadraticCurveTo(s * 13, -24, s * 7, -17); Hn.closePath();
+      const hg = ctx.createLinearGradient(s * 7, -12, s * 21, -23);
+      hg.addColorStop(0, '#b98a14'); hg.addColorStop(0.5, '#ffe58a'); hg.addColorStop(1, '#c99a20');
+      ctx.fillStyle = hg; ctx.fill(Hn); ctx.lineWidth = 1.2; ctx.strokeStyle = '#7a5a08'; ctx.stroke(Hn);
+    }
+    const P = new Path2D();
+    P.moveTo(0, -18);
+    P.bezierCurveTo(15, -18, 24, -8, 24, 4);
+    P.bezierCurveTo(24, 18, 13, 28, 0, 28);
+    P.bezierCurveTo(-13, 28, -24, 18, -24, 4);
+    P.bezierCurveTo(-24, -8, -15, -18, 0, -18);
+    face(ctx, P, '#a958d6', '#4a1a6b', '#e6b4ff');
+    gloss(ctx, P, 0.4);
+    // 眉 (中が上がった、なげきの眉)
+    line(ctx, [-18, -2, -6, -9], '#2a0d3a', 2.6);
+    line(ctx, [18, -2, 6, -9], '#2a0d3a', 2.6);
+    // 金の目
+    for (const s of [-1, 1]) {
+      const x = s * 10;
+      if (e === 'b') { curve(ctx, x - 5, 2, x, 4.5, x + 5, 2, '#2a0d3a', 2.2); continue; }
+      if (e === 'h') { curve(ctx, x - 5, 3, x, -2, x + 5, 3, '#2a0d3a', 2.4); continue; }
+      ctx.beginPath(); ctx.moveTo(s * 15.5, 3.5); ctx.quadraticCurveTo(x, -4, s * 4.5, 0); ctx.quadraticCurveTo(x, 5.5, s * 15.5, 3.5);
+      ctx.fillStyle = '#ffd84a'; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = '#2a0d3a'; ctx.stroke();
+      const pr = e === 's' ? 1.3 : 2.2;
+      ell(ctx, x, 1.4, pr, pr, 0, '#1b0a20');
+    }
+    // 大きな口ときば
+    const M = new Path2D();
+    M.moveTo(-15, 10); M.quadraticCurveTo(0, 13, 15, 10); M.quadraticCurveTo(10, 24, 0, 24); M.quadraticCurveTo(-10, 24, -15, 10); M.closePath();
+    ctx.fillStyle = '#5a0d1a'; ctx.fill(M); ctx.lineWidth = 1.4; ctx.strokeStyle = '#2a0d3a'; ctx.stroke(M);
+    ctx.save(); ctx.clip(M);
+    ctx.fillStyle = '#fbf7ee';
+    ctx.beginPath(); ctx.moveTo(-15, 10); ctx.quadraticCurveTo(0, 13, 15, 10); ctx.lineTo(15, 14.5); ctx.quadraticCurveTo(0, 17, -15, 14.5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#ffffff';
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(s * 11.5, 11.5); ctx.lineTo(s * 8, 12.2); ctx.lineTo(s * 10, 19); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(s * 7, 23); ctx.lineTo(s * 4, 23.5); ctx.lineTo(s * 5.8, 18); ctx.closePath(); ctx.fill();
+    }
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 8 たぬき ----------
+  function tanuki(ctx, e) {
+    // 耳 (後ろ)
+    for (const s of [-1, 1]) {
+      ell(ctx, s * 17, -18, 8, 8, 0, '#8a5c34', '#4a2c14', 1.5);
+      ell(ctx, s * 17, -17.5, 4.5, 4.5, 0, '#3b2414');
+    }
+    const P = new Path2D(); P.ellipse(0, 2.5, 26, 25, 0, 0, TAU);
+    face(ctx, P, '#a8754a', '#4f2f17', '#e6c091');
+    gloss(ctx, P, 0.35);
+    // おでこの模様
+    ell(ctx, 0, -14, 4, 6, 0, 'rgba(255,240,215,0.45)');
+    // 目のまわりの黒いもよう
+    ell(ctx, -10, 1, 8, 5.8, 0.45, '#3b2414');
+    ell(ctx, 10, 1, 8, 5.8, -0.45, '#3b2414');
+    for (const s of [-1, 1]) {
+      const x = s * 10;
+      if (e === 'b') { curve(ctx, x - 3.5, 1, x, 3, x + 3.5, 1, '#f2e2c8', 1.8); continue; }
+      if (e === 'h') { curve(ctx, x - 3.8, 2.2, x, -2, x + 3.8, 2.2, '#f2e2c8', 2); continue; }
+      if (e === 's') { eye(ctx, x, 0.5, 3.6, 's'); continue; }
+      ell(ctx, x, 0.5, 3.4, 3.4, 0, '#0e0806');
+      ell(ctx, x - 1.1, -0.7, 1.2, 1.2, 0, '#ffffff');
+    }
+    // 口のまわり
+    ell(ctx, 0, 12, 11, 8.5, 0, '#f2dcc0', '#c9a37a', 1);
+    ell(ctx, 0, 7.5, 3.9, 2.8, 0, '#1b0f08');
+    ell(ctx, -1, 6.7, 1.3, 0.8, 0, 'rgba(255,255,255,0.8)');
+    ctx.beginPath(); ctx.moveTo(-5, 13); ctx.quadraticCurveTo(-2.5, 16, 0, 12.5); ctx.quadraticCurveTo(2.5, 16, 5, 13);
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#3b2414'; ctx.lineCap = 'round'; ctx.stroke();
+    if (e === 'h') ell(ctx, 0, 16.2, 2.6, 1.8, 0, '#d9534f');
+    if (e === 's') sweat(ctx);
+  }
+
+  // ---------- 9 花火玉 ----------
+  function bomb(ctx) {
+    const P = new Path2D(); P.arc(0, 2, 25.5, 0, TAU);
+    const g = ctx.createRadialGradient(-9, -8, 2, 0, 2, 30);
+    g.addColorStop(0, '#f6e2b6'); g.addColorStop(0.5, '#c9a26a'); g.addColorStop(1, '#6a4a22');
+    ctx.fillStyle = g; ctx.fill(P);
+    // 貼り合わせた紙のすじ
+    ctx.save(); ctx.clip(P);
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath(); ctx.ellipse(0, 2, Math.abs(i) * 8 + 0.1, 25.5, 0, 0, TAU);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(90,60,20,0.35)'; ctx.stroke();
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.4, x = Math.cos(a) * (i * 1.3), y = Math.sin(a) * (i * 1.3) + 2;
+      ell(ctx, x, y, 2.4, 1.2, a, 'rgba(255,245,220,0.18)');
+    }
+    ctx.restore();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = '#5a3c18'; ctx.stroke(P);
+    // 赤い札
+    ell(ctx, 0, 4, 11, 11, 0, '#d8392b', '#7a150e', 1.4);
+    ell(ctx, 0, 4, 8.6, 8.6, 0, null, 'rgba(255,230,180,0.8)', 1);
+    ctx.fillStyle = '#fff6e0';
+    ctx.font = 'bold 13px "Hiragino Mincho ProN", "Hiragino Sans", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('花', 0, 4.6);
+    // 導火線
+    line(ctx, [0, -23, 2, -26, 0.5, -28.5], '#3a2a14', 2.6);
+    ell(ctx, -7, -10, 6, 3.5, -0.5, 'rgba(255,255,255,0.35)');
+  }
+
+  // ---------- 10 虹のお面 ----------
+  function rainbow(ctx, e) {
+    const P = new Path2D(); P.ellipse(0, 1.5, 26.5, 27, 0, 0, TAU);
+    ctx.save(); ctx.clip(P);
+    const cols = ['#ff4d4d', '#ff9a3c', '#ffe14d', '#5bd65b', '#4db8ff', '#5a6cff', '#b86bff'];
+    for (let i = 0; i < cols.length; i++) {
+      ctx.fillStyle = cols[i];
+      ctx.fillRect(-30, -26 + i * 8, 60, 8.5);
+    }
+    const g = ctx.createRadialGradient(-9, -12, 2, 0, 0, 34);
+    g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(0.5, 'rgba(255,255,255,0.15)'); g.addColorStop(1, 'rgba(60,30,90,0.45)');
+    ctx.fillStyle = g; ctx.fillRect(-30, -30, 60, 60);
+    ctx.restore();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke(P);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#6a3a8a'; ctx.stroke(P);
+    // 星の目
+    for (const s of [-1, 1]) {
+      const x = s * 10, y = -3;
+      if (e === 'b') { curve(ctx, x - 5, y, x, y + 3, x + 5, y, '#2a1a3a', 2.4); continue; }
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 2.6 : 6.4;
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#fff5b0'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#8a5a08'; ctx.stroke();
+    }
+    cheeks(ctx, 15, 8, 5, 'rgba(255,120,170,0.7)');
+    const M = new Path2D(); M.moveTo(-10, 10); M.quadraticCurveTo(0, 24, 10, 10); M.quadraticCurveTo(0, 14, -10, 10);
+    ctx.fillStyle = '#5a1030'; ctx.fill(M); ctx.lineWidth = 1.4; ctx.strokeStyle = '#2a1a3a'; ctx.stroke(M);
+    ell(ctx, 0, 16, 3.5, 2, 0, '#ff7a9a');
+    ell(ctx, -8, -16, 7, 3.5, -0.4, 'rgba(255,255,255,0.55)');
+  }
+
+  const DRAW = { 1: tengu, 2: oni, 3: kitsune, 4: okame, 5: hyottoko, 6: kappa, 7: hannya, 8: tanuki, 9: bomb, 10: rainbow };
+
+  // 1つ描く (中心 0,0、半径 30 の大きさ)
+  function draw(ctx, type, expr) {
+    const f = DRAW[type];
+    if (!f) return;
+    ctx.save();
+    f(ctx, expr || 'n');
+    ctx.restore();
+  }
+
+  // ---------- 前もって絵にしておく ----------
+  const BOX = 70;            // 絵の一辺 (お面の直径 60 + 影のゆとり)
+  let cache = {}, cacheK = 0;
+  function makeCanvas(w, h) {
+    if (typeof OffscreenCanvas !== 'undefined') { try { return new OffscreenCanvas(w, h); } catch (e) { /* 下へ */ } }
+    const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+  }
+  // k = 1単位あたりの画素数
+  function sprite(type, expr, k) {
+    if (k !== cacheK) { cache = {}; cacheK = k; }
+    const key = type + expr;
+    let c = cache[key];
+    if (c) return c;
+    const px = Math.ceil(BOX * k);
+    c = makeCanvas(px, px);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(k, 0, 0, k, px / 2, px / 2);
+    // 影
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 4 * k;
+    ctx.shadowOffsetX = 1.5 * k; ctx.shadowOffsetY = 3 * k;
+    draw(ctx, type, expr);
+    ctx.restore();
+    cache[key] = c;
+    return c;
+  }
+  // 画面に貼る (x, y はお面の中心、size は直径)
+  function put(ctx, type, expr, x, y, k, size) {
+    const s = sprite(type, expr, k);
+    const d = (size || 60) * BOX / 60;
+    ctx.drawImage(s, x - d / 2, y - d / 2, d, d);
+  }
+
+  // 小さな canvas に 1つ描く (説明やサイドの「つぎ」用)
+  function paint(canvas, type, expr, scale) {
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
+    canvas.width = Math.round(w * dpr * (scale || 1)); canvas.height = Math.round(h * dpr * (scale || 1));
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!type) return;
+    const k = Math.min(canvas.width, canvas.height) / BOX;
+    ctx.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 4 * k; ctx.shadowOffsetY = 3 * k;
+    draw(ctx, type, expr || 'n');
+    ctx.restore();
+  }
+
+  return { INFO, draw, sprite, put, paint, BOX };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  画面を描く: 夜店の射的屋 (屋根の梁、提灯、柱、青海波の幕、
+//  紅白の綱、台の上の竹の筒) と、お面・狙いの線・飛んでいる玉
+//  画面の基準の大きさは 720 × 900 (10列のとき。実際の画素数は k 倍)
+// =============================================================
+
+MG.LAYOUT = {
+  CW: MG.GEOM.FW + 120, CH: 900,   // canvas の基準の大きさ (10列で 720。盤の広さで変わる)
+  FX: 60, FY: 128,           // 盤の左上
+};
+
+MG.render = (function () {
+  const G = MG.GEOM, L = MG.LAYOUT;
+  const TAU = Math.PI * 2;
+  let cv, ctx, k = 1, bg = null;
+  const st = { slideY: 0, shake: 0, shakeT: 0, time: 0, aimFlash: 0 };
+
+  function init(canvas) {
+    cv = canvas;
+    ctx = cv.getContext('2d');
+  }
+
+  // 画面の大きさが変わったとき (scale = 基準 1 あたりの CSS 画素)
+  function resize(scale) {
+    const dpr = window.devicePixelRatio || 1;
+    k = Math.max(0.5, scale * dpr);
+    cv.width = Math.round(L.CW * k);
+    cv.height = Math.round(L.CH * k);
+    bg = null;
+  }
+
+  function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+  // ---------- 木目 ----------
+  function wood(c, x, y, w, h, base, dark, light, vertical, seed) {
+    const r = MG.util.rng(seed || 7);
+    const g = vertical ? c.createLinearGradient(x, 0, x + w, 0) : c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, light); g.addColorStop(0.5, base); g.addColorStop(1, dark);
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.save();
+    c.beginPath(); c.rect(x, y, w, h); c.clip();
+    const n = Math.max(4, Math.round((vertical ? w : h) / 3));
+    for (let i = 0; i < n; i++) {
+      c.beginPath();
+      c.strokeStyle = `rgba(40,20,8,${0.08 + r() * 0.16})`;
+      c.lineWidth = 0.6 + r() * 1.2;
+      if (vertical) {
+        const xx = x + r() * w;
+        c.moveTo(xx, y);
+        for (let yy = y; yy <= y + h; yy += 40) c.lineTo(xx + Math.sin(yy * 0.02 + i) * 2.2, yy);
+      } else {
+        const yy = y + r() * h;
+        c.moveTo(x, yy);
+        for (let xx = x; xx <= x + w; xx += 40) c.lineTo(xx, yy + Math.sin(xx * 0.02 + i) * 1.6);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  // ---------- 動かない背景を前もって描く ----------
+  function buildBg() {
+    bg = makeCanvas(cv.width, cv.height);
+    const c = bg.getContext('2d');
+    c.setTransform(k, 0, 0, k, 0, 0);
+    const r = MG.util.rng(42);
+    // 夜空
+    const sky = c.createLinearGradient(0, 0, 0, L.CH);
+    sky.addColorStop(0, '#0b0f2a'); sky.addColorStop(0.5, '#1c1640'); sky.addColorStop(1, '#3a1d3e');
+    c.fillStyle = sky; c.fillRect(0, 0, L.CW, L.CH);
+    for (let i = 0; i < 90; i++) {
+      const x = r() * L.CW, y = r() * L.CH, s = r() * 1.3 + 0.3;
+      c.fillStyle = `rgba(255,255,240,${0.3 + r() * 0.6})`;
+      c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+    }
+    // 遠くの夜店の灯り (ぼけた光)
+    for (let i = 0; i < 46; i++) {
+      const left = i % 2 === 0;
+      const x = left ? r() * 24 : L.CW - r() * 24, y = 200 + r() * 700, rr = 6 + r() * 16;
+      const hue = [30, 18, 45, 0, 200][Math.floor(r() * 5)];
+      const g = c.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, `hsla(${hue},95%,65%,0.55)`); g.addColorStop(1, `hsla(${hue},95%,55%,0)`);
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill();
+    }
+
+    // 盤の幕 (青海波)
+    const fx = L.FX, fy = L.FY, fw = G.FW, fh = L.CH - L.FY;
+    c.save();
+    c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+    c.fillStyle = '#1d1a46'; c.fillRect(fx, fy, fw, fh);
+    const R0 = 30;
+    for (let row = 0, y = fy - R0; y < fy + fh + R0; row++, y += R0 / 2) {
+      for (let x = fx - R0 + (row % 2 ? R0 : 0); x < fx + fw + R0; x += R0 * 2) {
+        c.fillStyle = '#1d1a46';
+        c.beginPath(); c.arc(x, y, R0, 0, TAU); c.fill();
+        c.strokeStyle = '#2c2866'; c.lineWidth = 1.3;
+        for (let rr = R0; rr > 3; rr -= 6) { c.beginPath(); c.arc(x, y, rr, Math.PI, TAU); c.stroke(); }
+      }
+    }
+    // 端を暗く
+    const vg = c.createRadialGradient(fx + fw / 2, fy + 340, 120, fx + fw / 2, fy + 340, 520);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,10,0.55)');
+    c.fillStyle = vg; c.fillRect(fx, fy, fw, fh);
+    // 上の影
+    const sh = c.createLinearGradient(0, fy, 0, fy + 40);
+    sh.addColorStop(0, 'rgba(0,0,0,0.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = sh; c.fillRect(fx, fy, fw, 40);
+
+    // 台 (カウンター) と赤い毛せん
+    const ty = fy + G.LINE_Y + 16;
+    wood(c, fx, ty, fw, 14, '#a8743c', '#6b4220', '#d9a668', false, 11);
+    const felt = c.createLinearGradient(0, ty + 14, 0, L.CH);
+    felt.addColorStop(0, '#9c1822'); felt.addColorStop(1, '#5e0c14');
+    c.fillStyle = felt; c.fillRect(fx, ty + 14, fw, L.CH - ty - 14);
+    for (let i = 0; i < 900; i++) {
+      c.fillStyle = `rgba(255,${120 + r() * 80},120,${r() * 0.06})`;
+      c.fillRect(fx + r() * fw, ty + 14 + r() * (L.CH - ty - 14), 1.5, 1.5);
+    }
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(fx, ty + 14, fw, 4);
+    c.restore();
+
+    // 「ここまで」の紅白の綱
+    rope(c, fx, fy + G.LINE_Y, fw);
+
+    // 柱
+    wood(c, 22, 22, 38, L.CH - 22, '#7a4a24', '#3e2210', '#a8703c', true, 3);
+    wood(c, L.CW - 60, 22, 38, L.CH - 22, '#7a4a24', '#3e2210', '#a8703c', true, 5);
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.fillRect(58, 22, 3, L.CH); c.fillRect(L.CW - 61, 22, 3, L.CH);
+    // 屋根の梁
+    wood(c, 6, 20, L.CW - 12, 34, '#5a3418', '#2e180a', '#8a5a30', false, 9);
+    c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(6, 54, L.CW - 12, 4);
+    c.fillStyle = '#2a1608'; c.fillRect(0, 14, L.CW, 7);
+    // 看板「お面射的」
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
+    c.fillStyle = '#1a0d06';
+    roundRect(c, L.CW / 2 - 78, 10, 156, 46, 6); c.fill();
+    c.restore();
+    c.strokeStyle = '#c99a3a'; c.lineWidth = 2;
+    roundRect(c, L.CW / 2 - 74, 14, 148, 38, 4); c.stroke();
+    c.fillStyle = '#fff4dc';
+    c.font = 'bold 27px "Hiragino Mincho ProN", "Yu Mincho", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('お面射的', L.CW / 2, 34);
+    // 幕の上のふち (のれん)
+    const nx = fx, ny = fy - 8;
+    c.fillStyle = '#23205a'; c.fillRect(nx, ny, fw, 10);
+    c.fillStyle = '#c99a3a'; c.fillRect(nx, ny + 9, fw, 2);
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  // ねじった紅白の綱
+  function rope(c, x, y, w) {
+    c.save();
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x, y + 5, w, 5);
+    c.beginPath(); c.rect(x, y - 6, w, 12); c.clip();
+    for (let i = -1, xx = x - 12; xx < x + w + 12; i++, xx += 9) {
+      c.beginPath();
+      c.moveTo(xx, y + 6); c.lineTo(xx + 9, y - 6); c.lineTo(xx + 18, y - 6); c.lineTo(xx + 9, y + 6); c.closePath();
+      c.fillStyle = i % 2 ? '#f4efe6' : '#d32a2a';
+      c.fill();
+    }
+    const g = c.createLinearGradient(0, y - 6, 0, y + 6);
+    g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,0.35)');
+    c.fillStyle = g; c.fillRect(x, y - 6, w, 12);
+    c.restore();
+  }
+
+  // ---------- 提灯 ----------
+  function lantern(x, y, lit, warn, t, idx) {
+    const c = ctx;
+    c.strokeStyle = '#1a0d06'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(x, 54); c.lineTo(x, y - 22); c.stroke();
+    if (lit) {
+      const fl = 0.85 + 0.15 * Math.sin(t * 9 + idx * 2.1) * Math.sin(t * 5.3 + idx);
+      const g = c.createRadialGradient(x, y, 4, x, y, 48);
+      g.addColorStop(0, `rgba(255,170,80,${0.5 * fl})`); g.addColorStop(1, 'rgba(255,120,40,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 48, 0, TAU); c.fill();
+    }
+    const w = 15, h = 22;
+    c.beginPath();
+    c.moveTo(x - 8, y - h + 2);
+    c.bezierCurveTo(x - w - 6, y - h + 6, x - w - 6, y + h - 6, x - 8, y + h - 2);
+    c.lineTo(x + 8, y + h - 2);
+    c.bezierCurveTo(x + w + 6, y + h - 6, x + w + 6, y - h + 6, x + 8, y - h + 2);
+    c.closePath();
+    let g;
+    if (lit) {
+      g = c.createRadialGradient(x - 2, y - 2, 2, x, y, 22);
+      g.addColorStop(0, '#fff2b0'); g.addColorStop(0.35, '#ff9a3a'); g.addColorStop(0.8, '#e0381f'); g.addColorStop(1, '#8a140c');
+    } else {
+      g = c.createLinearGradient(x - 18, 0, x + 18, 0);
+      g.addColorStop(0, '#4a3c30'); g.addColorStop(0.45, '#8a7660'); g.addColorStop(1, '#3a2e24');
+    }
+    c.fillStyle = g; c.fill();
+    if (warn) {
+      const p = 0.5 + 0.5 * Math.sin(t * 8);
+      c.lineWidth = 3; c.strokeStyle = `rgba(255,${200 - p * 120},60,${0.5 + p * 0.5})`; c.stroke();
+    } else { c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,0.5)'; c.stroke(); }
+    // 骨
+    c.strokeStyle = lit ? 'rgba(120,20,10,0.35)' : 'rgba(0,0,0,0.3)'; c.lineWidth = 1;
+    for (let i = -2; i <= 2; i++) {
+      const yy = y + i * 8;
+      const ww = (w + 4) * Math.sqrt(Math.max(0, 1 - (i * 8 / (h + 2)) * (i * 8 / (h + 2))));
+      c.beginPath(); c.moveTo(x - ww, yy); c.quadraticCurveTo(x, yy + 3, x + ww, yy); c.stroke();
+    }
+    if (lit) {
+      c.fillStyle = 'rgba(40,8,4,0.85)';
+      c.font = 'bold 16px "Hiragino Mincho ProN", serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('祭', x, y + 1);
+    }
+    // 上と下のふた
+    c.fillStyle = '#1a1210';
+    roundRect(c, x - 9, y - h - 3, 18, 6, 2); c.fill();
+    roundRect(c, x - 9, y + h - 3, 18, 6, 2); c.fill();
+    // ふさ
+    c.strokeStyle = lit ? '#e0381f' : '#5a2a20'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x, y + h + 3); c.lineTo(x, y + h + 10); c.stroke();
+  }
+
+  function drawLanterns(game, t) {
+    const n = game && game.lanterns ? game.lanterns : 0;
+    const total = n || 7;
+    const span = G.FW - 20;
+    for (let i = 0; i < total; i++) {
+      const x = L.FX + 10 + (i + 0.5) * span / total;
+      const y = 86 + (i % 2) * 6;
+      // クリアしたときは全部灯してお祝い
+      const lit = !n || i < game.lit || game.status === 'clear';
+      const warn = n && game.status !== 'over' && i === game.lit && game.lit === n - 1;
+      lantern(x, y, lit, warn, t, i);
+    }
+  }
+
+  // ---------- 棚 (天井) ----------
+  function drawShelf(board, slide) {
+    const c = ctx;
+    const y = L.FY + board.ceilY() + slide;
+    if (y > L.FY + 2) {
+      // 下がった分の板壁と、つり下げの綱
+      wood(c, L.FX, L.FY, G.FW, y - L.FY, '#4a2c16', '#2a160a', '#5e3a1e', true, 21);
+      c.fillStyle = 'rgba(0,0,0,0.25)';
+      for (let x = L.FX + 60; x < L.FX + G.FW; x += 60) c.fillRect(x, L.FY, 2, y - L.FY);
+      c.strokeStyle = '#d8c49a'; c.lineWidth = 3;
+      for (const x of [L.FX + 40, L.FX + G.FW - 40]) { c.beginPath(); c.moveTo(x, L.FY - 4); c.lineTo(x, y - 6); c.stroke(); }
+    }
+    wood(c, L.FX - 2, y - 8, G.FW + 4, 10, '#b07a40', '#6b4220', '#e0b070', false, 31);
+    c.fillStyle = 'rgba(0,0,0,0.4)'; c.fillRect(L.FX, y + 2, G.FW, 3);
+  }
+
+  // ---------- 狙いの線 ----------
+  function drawGuide(game, mode, t) {
+    if (!mode || game.status !== 'aim') return;
+    const tr = game.preview();
+    const pts = tr.pts.slice();
+    const end = { x: game.board.x(tr.cell[0], tr.cell[1]), y: game.board.y(tr.cell[0]) };
+    let limit = Infinity, bounces = 0;
+    if (mode === 1) limit = 170;
+    const c = ctx;
+    c.save();
+    c.beginPath(); c.rect(L.FX, L.FY, G.FW, G.LINE_Y + 40); c.clip();
+    const step = 18, off = (t * 50) % step;
+    let walked = 0, next = off + 40;   // 筒の口から先に描く
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.bounce) { bounces++; if (mode === 2 && bounces > 1) break; }
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      while (next <= walked + len && next <= limit) {
+        const q = (next - walked) / len;
+        const x = L.FX + a.x + (b.x - a.x) * q, y = L.FY + a.y + (b.y - a.y) * q;
+        const fade = mode === 1 ? 1 - next / limit : (bounces >= 1 ? 0.8 : 1);
+        c.fillStyle = `rgba(20,10,30,${0.55 * fade})`;
+        c.beginPath(); c.arc(x, y + 1.2, 5, 0, TAU); c.fill();
+        c.fillStyle = `rgba(255,248,220,${0.95 * fade})`;
+        c.beginPath(); c.arc(x, y, 3.8, 0, TAU); c.fill();
+        next += step;
+      }
+      walked += len;
+      if (walked > limit) break;
+    }
+    // 当たるまで: はまる場所を見せる
+    if (mode === 3) {
+      c.setLineDash([6, 5]);
+      c.lineWidth = 3; c.strokeStyle = `rgba(255,248,220,${0.6 + 0.3 * Math.sin(t * 6)})`;
+      c.beginPath(); c.arc(L.FX + end.x, L.FY + end.y + st.slideY, G.R - 3, 0, TAU); c.stroke();
+      c.setLineDash([]);
+    }
+    c.restore();
+  }
+
+  // ---------- 発射台 ----------
+  function launcherPos() { return { x: L.FX + G.PIVOT_X, y: L.FY + G.PIVOT_Y }; }
+  function nextPos() { const p = launcherPos(); return { x: p.x - 178, y: p.y - 40 }; }
+
+  function drawLauncher(game, t, recoil) {
+    const c = ctx, p = launcherPos();
+    // 回る台
+    c.save();
+    c.translate(p.x, p.y);
+    const tg = c.createLinearGradient(-70, 0, 70, 0);
+    tg.addColorStop(0, '#5a3418'); tg.addColorStop(0.5, '#b07a40'); tg.addColorStop(1, '#5a3418');
+    c.fillStyle = tg;
+    c.beginPath(); c.ellipse(0, 26, 72, 22, 0, 0, TAU); c.fill();
+    c.fillRect(-72, 26, 144, 40);
+    c.fillStyle = '#d8b070';
+    c.beginPath(); c.ellipse(0, 26, 72, 22, 0, Math.PI, TAU); c.fill();
+    c.beginPath(); c.ellipse(0, 26, 72, 22, 0, 0, TAU); c.strokeStyle = '#5a3418'; c.lineWidth = 2; c.stroke();
+    // 紅白の帯
+    for (let i = 0; i < 12; i++) {
+      c.fillStyle = i % 2 ? '#f4efe6' : '#c8242a';
+      c.fillRect(-72 + i * 12, 34, 12, 12);
+    }
+    c.fillStyle = '#e8c060';
+    for (const x of [-56, -28, 0, 28, 56]) { c.beginPath(); c.arc(x, 56, 3, 0, TAU); c.fill(); }
+    // 竹の筒
+    c.rotate(-game.angle);
+    const back = recoil || 0;
+    const len = 96, wd = 30;
+    const bg2 = c.createLinearGradient(0, -wd / 2, 0, wd / 2);
+    bg2.addColorStop(0, '#5f7a20'); bg2.addColorStop(0.3, '#c8d860'); bg2.addColorStop(0.55, '#8aa630'); bg2.addColorStop(1, '#3e5210');
+    c.fillStyle = bg2;
+    c.fillRect(10 - back, -wd / 2, len - 10, wd);
+    c.strokeStyle = '#2e3e0a'; c.lineWidth = 1.5; c.strokeRect(10 - back, -wd / 2, len - 10, wd);
+    // 節
+    for (const x of [44, 78]) {
+      c.fillStyle = '#4e6614'; c.fillRect(x - back, -wd / 2 - 1.5, 5, wd + 3);
+      c.fillStyle = 'rgba(255,255,200,0.35)'; c.fillRect(x + 1 - back, -wd / 2 - 1, 1.5, wd + 2);
+    }
+    // 紅白のひも
+    for (let i = 0; i < 5; i++) {
+      c.fillStyle = i % 2 ? '#f4efe6' : '#c8242a';
+      c.fillRect(26 + i * 3.5 - back, -wd / 2 - 2, 3.5, wd + 4);
+    }
+    // 筒の口
+    c.fillStyle = '#d8d890';
+    c.beginPath(); c.ellipse(len - back, 0, 5, wd / 2 + 1, 0, 0, TAU); c.fill();
+    c.fillStyle = '#2a2a10';
+    c.beginPath(); c.ellipse(len + 0.5 - back, 0, 3, wd / 2 - 3, 0, 0, TAU); c.fill();
+    c.restore();
+
+    // 今の玉 (撃った直後は、筒の奥から出てくる)
+    if (game.cur && game.status !== 'clear') {
+      const rise = st.aimFlash > 0 ? 1 - st.aimFlash / 0.12 : 1;
+      piece(game.cur, p.x, p.y + (1 - rise) * 26, game.status === 'over' ? 's' : 'n', t, 60 * (0.7 + 0.3 * rise));
+    }
+
+    // つぎの玉 (桶)
+    const n = nextPos();
+    c.save();
+    c.translate(n.x, n.y);
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.beginPath(); c.ellipse(0, 44, 46, 10, 0, 0, TAU); c.fill();
+    const og = c.createLinearGradient(-40, 0, 40, 0);
+    og.addColorStop(0, '#6b4220'); og.addColorStop(0.5, '#c8904e'); og.addColorStop(1, '#6b4220');
+    c.fillStyle = og;
+    c.beginPath(); c.moveTo(-40, 6); c.lineTo(40, 6); c.lineTo(34, 44); c.lineTo(-34, 44); c.closePath(); c.fill();
+    c.strokeStyle = '#3e2210'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#2e2a28';
+    c.fillRect(-39, 13, 78, 4); c.fillRect(-36, 34, 72, 4);
+    c.restore();
+    if (game.next) piece(game.next, n.x, n.y - 6, 'n', t, 52);
+    // 札「つぎ」
+    c.save();
+    c.translate(n.x, n.y + 62);
+    c.fillStyle = '#f4ead2';
+    roundRect(c, -50, -13, 100, 26, 5); c.fill();
+    c.strokeStyle = '#6b4220'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#3a2410';
+    c.font = 'bold 17px "Hiragino Sans", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('つぎ (Tab)', 0, 1);
+    c.restore();
+
+    // 右の札: あと何回はずすと棚が下がるか
+    const m = { x: p.x + 178, y: p.y - 6 };
+    c.save();
+    c.translate(m.x, m.y);
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    roundRect(c, -76, -34, 156, 76, 8); c.fill();
+    wood(c, -80, -38, 156, 74, '#c8904e', '#7a4a24', '#e8b878', false, 51);
+    c.strokeStyle = '#3e2210'; c.lineWidth = 2; roundRect(c, -80, -38, 156, 74, 6); c.stroke();
+    c.fillStyle = '#2a1608';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (game.lanterns) {
+      const left = game.lanterns - game.lit;
+      c.font = 'bold 16px "Hiragino Sans", sans-serif';
+      c.fillText(game.mode === 'endless' ? '段が増えるまで' : '棚が下がるまで', -2, -18);
+      c.font = 'bold 30px "Hiragino Sans", sans-serif';
+      c.fillStyle = left <= 1 ? '#b0180c' : '#2a1608';
+      c.fillText(`あと ${left} 回`, -2, 14);
+    } else {
+      c.font = 'bold 22px "Hiragino Sans", sans-serif';
+      c.fillText('のんびり', -2, -8);
+      c.font = 'bold 15px "Hiragino Sans", sans-serif';
+      c.fillText('棚は下がりません', -2, 18);
+    }
+    c.restore();
+  }
+
+  // 玉を 1つ描く (花火玉の火花・虹のきらきら付き)
+  function piece(type, x, y, expr, t, size) {
+    const c = ctx;
+    MG.masks.put(c, type, expr || 'n', x, y, k, size);
+    const s = (size || 60) / 60;
+    if (type === MG.BOMB) {
+      const fx = x + 0.5 * s, fy = y - 29 * s;
+      for (let i = 0; i < 5; i++) {
+        const a = t * 20 + i * 1.3, rr = (3 + (i * 7 + Math.floor(t * 30)) % 6) * s;
+        c.fillStyle = i % 2 ? '#fff4a0' : '#ff9a3a';
+        c.beginPath(); c.arc(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr, 1.6 * s, 0, TAU); c.fill();
+      }
+      const g = c.createRadialGradient(fx, fy, 0, fx, fy, 9 * s);
+      g.addColorStop(0, 'rgba(255,240,180,0.9)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(fx, fy, 9 * s, 0, TAU); c.fill();
+    } else if (type === MG.RAINBOW) {
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.6 + i * Math.PI / 2, rr = 33 * s;
+        const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        const tw = 0.5 + 0.5 * Math.sin(t * 7 + i * 2);
+        star(px, py, (2 + tw * 3) * s, `hsla(${(t * 120 + i * 90) % 360},100%,80%,${0.5 + tw * 0.5})`);
+      }
+    }
+  }
+  function star(x, y, r, color) {
+    const c = ctx;
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r;
+      c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    c.closePath(); c.fill();
+  }
+
+  // ---------- お面の盤 ----------
+  function drawBoard(game, t, guide) {
+    const b = game.board, c = ctx;
+    const room = b.room();
+    const lowest = b.lowestRow();
+    const over = game.status === 'over';
+    // 「当たるまで」のときは、撃ったら消えるお面がにっこり、落ちるお面がびっくりする
+    const pr = guide === 3 && game.status === 'aim' ? game.predict() : null;
+    c.save();
+    c.beginPath(); c.rect(L.FX, L.FY, G.FW, L.CH - L.FY); c.clip();
+    for (let r = 0; r < b.rows.length; r++) {
+      const y = L.FY + b.y(r) + st.slideY;
+      for (let cc = 0; cc < b.rowLen(r); cc++) {
+        const v = b.rows[r][cc];
+        if (!v) continue;
+        const x = L.FX + b.x(r, cc);
+        let e = 'n';
+        const ph = ((r * 7 + cc * 13) % 17) / 17;
+        const k16 = r * 16 + cc;
+        if (pr && pr.pop[k16]) {
+          e = 'h';
+          const a = 0.35 + 0.25 * Math.sin(t * 6);
+          const g = c.createRadialGradient(x, y, 18, x, y, 36);
+          g.addColorStop(0, `rgba(255,240,170,${a})`); g.addColorStop(1, 'rgba(255,240,170,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(x, y, 36, 0, TAU); c.fill();
+        } else if (pr && pr.drop[k16]) e = 's';
+        else if (over || (room <= 1 && r >= lowest - 2) || room <= 0) e = 's';
+        else if (((t * 0.31 + ph * 5.3) % 4.7) < 0.14) e = 'b';
+        // こわがっているお面は小さくふるえる
+        const jx = e === 's' && !over && !(pr && pr.drop[k16]) ? Math.sin(t * 40 + r + cc) * 0.8 : 0;
+        MG.masks.put(c, v, e, x + jx, y, k, 60);
+      }
+    }
+    c.restore();
+    // 線に近いとき、綱を赤く光らせる
+    if (room <= 2 && !over) {
+      const p = 0.5 + 0.5 * Math.sin(t * (room <= 1 ? 10 : 5));
+      const y = L.FY + G.LINE_Y;
+      const g = c.createLinearGradient(0, y - 22, 0, y + 22);
+      g.addColorStop(0, 'rgba(255,40,40,0)'); g.addColorStop(0.5, `rgba(255,60,40,${0.25 + p * 0.35})`); g.addColorStop(1, 'rgba(255,40,40,0)');
+      c.fillStyle = g; c.fillRect(L.FX, y - 22, G.FW, 44);
+    }
+  }
+
+  // ---------- 全体 ----------
+  function frame(game, opts, dt) {
+    st.time += dt;
+    const t = st.time;
+    if (!bg) buildBg();
+    // 棚が下がる・段が増えるときのすべり
+    if (st.slideY < 0) st.slideY = Math.min(0, st.slideY + Math.max(40, -st.slideY * 9) * dt);
+    st.shakeT = Math.max(0, st.shakeT - dt);
+    st.aimFlash = Math.max(0, st.aimFlash - dt);
+    const c = ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(bg, 0, 0);
+    let sx = 0, sy = 0;
+    if (st.shakeT > 0 && opts.shake) {
+      const a = st.shake * (st.shakeT / 0.45);
+      sx = (Math.random() - 0.5) * a * 2; sy = (Math.random() - 0.5) * a * 2;
+    }
+    c.setTransform(k, 0, 0, k, sx * k, sy * k);
+    // またたく星
+    for (let i = 0; i < 6; i++) {
+      const x = (i * 131 + 40) % L.CW, y = 4 + (i * 7) % 12;
+      const a = 0.5 + 0.5 * Math.sin(t * (1.5 + i * 0.3) + i);
+      star(x, y, 2 + a * 2, `rgba(255,255,230,${a * 0.9})`);
+    }
+    if (game) {
+      drawShelf(game.board, st.slideY);
+      drawBoard(game, t, opts.guide);
+      drawGuide(game, opts.guide, t);
+      // 飛んでいる玉
+      if (game.status === 'fly' && game.shot) {
+        piece(game.shot.piece, L.FX + game.shot.x, L.FY + game.shot.y, 'n', t, 60);
+      }
+      MG.fx.drawField(c, k);
+      drawLauncher(game, t, st.aimFlash > 0 ? st.aimFlash * 40 : 0);
+      drawLanterns(game, t);
+    } else {
+      drawLanterns(null, t);
+    }
+    MG.fx.drawFront(c, k);
+    if (opts.prompt) drawPrompt(t);
+  }
+
+  // タイトルの窓を閉じたときの「クリックで はじめる」
+  function drawPrompt(t) {
+    const c = ctx, cx = L.CW / 2;
+    c.save();
+    c.fillStyle = 'rgba(10,8,30,0.6)';
+    roundRect(c, cx - 240, 572, 480, 112, 16); c.fill();
+    c.strokeStyle = 'rgba(255,233,160,0.6)'; c.lineWidth = 2; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.globalAlpha = 0.65 + 0.35 * Math.sin(t * 3.2);
+    c.font = 'bold 42px "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
+    c.lineWidth = 8; c.lineJoin = 'round'; c.strokeStyle = '#2a0e06';
+    c.strokeText('クリックで はじめる', cx, 612);
+    c.fillStyle = '#ffe9a0'; c.fillText('クリックで はじめる', cx, 612);
+    c.globalAlpha = 1;
+    c.font = 'bold 21px "Hiragino Sans", sans-serif';
+    c.fillStyle = '#ffffff'; c.fillText('(スペースキーでも)', cx, 658);
+    c.restore();
+  }
+
+  function onEvent(e, game) {
+    if (e.t === 'ceiling' || e.t === 'push') { st.slideY -= G.ROWH; st.shake = e.t === 'ceiling' ? 9 : 5; st.shakeT = 0.45; }
+    if (e.t === 'allclear') st.slideY -= G.ROWH * 4;
+    if (e.t === 'fire') st.aimFlash = 0.12;
+    if (e.t === 'pop' && e.bomb) { st.shake = 7; st.shakeT = 0.35; }
+  }
+  function reset() { st.slideY = 0; st.shakeT = 0; }
+
+  return { init, resize, frame, onEvent, reset, launcherPos, nextPos, get k() { return k; }, st };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  動きの飾り: 消えるお面がはじけて火花になる、落ちるお面、
+//  点数の文字、空の打ち上げ花火、大きな文字の看板
+//  位置はすべて canvas の基準の大きさ (10列で 720 × 900) で持つ
+// =============================================================
+
+MG.fx = (function () {
+  const L = MG.LAYOUT, G = MG.GEOM;
+  const TAU = Math.PI * 2;
+  let sparks = [], masks = [], texts = [], shells = [], rings = [], banner = null;
+
+  function reset() { sparks = []; masks = []; texts = []; shells = []; rings = []; banner = null; }
+
+  function burst(x, y, colors, n, speed, opts) {
+    opts = opts || {};
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, sp = speed * (0.35 + Math.random() * 0.65);
+      sparks.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 0),
+        g: opts.g != null ? opts.g : 380, drag: opts.drag || 1.8,
+        life: 0, max: (opts.life || 0.7) * (0.6 + Math.random() * 0.6),
+        color: colors[i % colors.length], r: (opts.size || 2.4) * (0.7 + Math.random() * 0.6),
+        tw: opts.twinkle ? Math.random() * 10 : 0,
+      });
+    }
+  }
+
+  // お面がはじける
+  function pop(x, y, type, delay) {
+    masks.push({ kind: 'pop', type, x, y, life: -(delay || 0), max: 0.2 });
+  }
+  // お面が落ちていく
+  function fall(x, y, type, delay) {
+    masks.push({ kind: 'fall', type, x, y, vx: (Math.random() - 0.5) * 160, vy: -140 - Math.random() * 160,
+      rot: 0, vr: (Math.random() - 0.5) * 6, life: -(delay || 0), max: 3, landed: false });
+  }
+  function text(str, x, y, opts) {
+    opts = opts || {};
+    texts.push({ str, x, y, vy: opts.vy || -46, life: 0, max: opts.max || 1.1, size: opts.size || 28,
+      color: opts.color || '#fff6c8', stroke: opts.stroke || '#3a1408', delay: opts.delay || 0 });
+  }
+  function ring(x, y, color, max, r1) { rings.push({ x, y, color, life: 0, max: max || 0.35, r1: r1 || 46 }); }
+
+  // 空の打ち上げ花火
+  function firework(x, y, colors, big) {
+    shells.push({ x, y: L.CH - 20, tx: x, ty: y, vy: -(L.CH - y) * 1.6, life: 0, max: 0.62, colors, big: !!big, trail: [] });
+  }
+  function fireworksShow(n) {
+    const pal = [['#ff5a4a', '#ffd166'], ['#5ad1ff', '#ffffff'], ['#b86bff', '#ffd1f2'], ['#7ee081', '#fff3a0'], ['#ffb84d', '#ff6aa8']];
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => firework(110 + Math.random() * (L.CW - 220), 120 + Math.random() * 300, pal[Math.floor(Math.random() * pal.length)], i % 3 === 0), i * 260);
+    }
+  }
+
+  function showBanner(str, sub, opts) {
+    opts = opts || {};
+    banner = { str, sub: sub || '', life: 0, max: opts.max || 1.6, color: opts.color || 'gold', y: opts.y || 360 };
+  }
+
+  function update(dt) {
+    for (const p of sparks) {
+      p.life += dt;
+      const d = Math.exp(-p.drag * dt);
+      p.vx *= d; p.vy = p.vy * d + p.g * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    sparks = sparks.filter(p => p.life < p.max);
+    for (const m of masks) {
+      m.life += dt;
+      if (m.life < 0) continue;
+      if (m.kind === 'pop' && !m.started) {
+        // はじけた瞬間: そのお面の色の火花
+        m.started = true;
+        const info = MG.masks.INFO[m.type] || MG.masks.INFO[1];
+        burst(m.x, m.y, info.spark, 18, 300, { g: 240, life: 0.8, size: 2.7, twinkle: true });
+        burst(m.x, m.y, ['#fffbe8'], 6, 140, { g: 100, life: 0.4, size: 2 });
+        ring(m.x, m.y, 'rgba(255,245,210,0.85)', 0.3, 36);
+      }
+      if (m.kind === 'fall') {
+        m.vy += 1500 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.rot += m.vr * dt;
+        if (m.x < L.FX + G.R) { m.x = L.FX + G.R; m.vx = Math.abs(m.vx) * 0.6; }
+        if (m.x > L.FX + G.FW - G.R) { m.x = L.FX + G.FW - G.R; m.vx = -Math.abs(m.vx) * 0.6; }
+        if (!m.landed && m.y > L.CH + 20) {
+          m.landed = true;
+          burst(m.x, L.CH - 6, ['#ffd166', '#ffffff', '#ffe9a0'], 7, 260, { up: 220, g: 600, life: 0.6, size: 2.2, twinkle: true });
+        }
+      }
+    }
+    masks = masks.filter(m => m.life < m.max && !(m.kind === 'fall' && m.y > L.CH + 60));
+    for (const t of texts) { t.life += dt; if (t.life > t.delay) t.y += t.vy * dt; }
+    texts = texts.filter(t => t.life < t.max + t.delay);
+    for (const r of rings) r.life += dt;
+    rings = rings.filter(r => r.life < r.max);
+    for (const s of shells) {
+      s.life += dt;
+      s.trail.push({ x: s.x, y: s.y });
+      if (s.trail.length > 8) s.trail.shift();
+      const q = Math.min(1, s.life / s.max);
+      s.y = (L.CH - 20) + (s.ty - (L.CH - 20)) * (1 - (1 - q) * (1 - q));
+      s.x = s.tx + Math.sin(s.life * 30) * 1.5;
+      if (q >= 1 && !s.done) {
+        s.done = true;
+        const n = s.big ? 110 : 70;
+        burst(s.x, s.y, s.colors, n, s.big ? 330 : 240, { g: 70, drag: 1.4, life: 1.5, size: 2.6, twinkle: true });
+        burst(s.x, s.y, ['#ffffff'], 16, 120, { g: 60, drag: 2, life: 0.8, size: 2 });
+        ring(s.x, s.y, 'rgba(255,240,200,0.8)', 0.4, s.big ? 120 : 80);
+        if (MG.audio) MG.audio.play('boom', { far: true });
+      }
+    }
+    shells = shells.filter(s => !s.done);
+    if (banner) { banner.life += dt; if (banner.life > banner.max) banner = null; }
+  }
+
+  // 盤の上 (発射台の下) に描くもの
+  function drawField(c, k) {
+    for (const m of masks) {
+      if (m.life < 0) continue;
+      if (m.kind === 'pop') {
+        const q = m.life / m.max;
+        c.save();
+        c.globalAlpha = Math.max(0, 1 - q * q);
+        const s = 1 + q * 0.45;
+        MG.masks.put(c, m.type, 'h', m.x, m.y, k, 60 * s);
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = Math.max(0, 0.7 - q);
+        c.fillStyle = '#fff6d0';
+        c.beginPath(); c.arc(m.x, m.y, 30 * s, 0, TAU); c.fill();
+        c.restore();
+      } else {
+        c.save();
+        c.translate(m.x, m.y); c.rotate(m.rot);
+        MG.masks.put(c, m.type, 's', 0, 0, k, 60);
+        c.restore();
+      }
+    }
+  }
+
+  // いちばん手前
+  function drawFront(c, k) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const s of shells) {
+      for (let i = 0; i < s.trail.length; i++) {
+        const p = s.trail[i];
+        c.fillStyle = `rgba(255,220,150,${(i + 1) / s.trail.length * 0.7})`;
+        c.beginPath(); c.arc(p.x, p.y, 1.2 + i * 0.25, 0, TAU); c.fill();
+      }
+    }
+    for (const r of rings) {
+      const q = r.life / r.max;
+      c.strokeStyle = r.color.replace(/[\d.]+\)$/, `${(1 - q) * 0.8})`);
+      c.lineWidth = 4 * (1 - q) + 1;
+      c.beginPath(); c.arc(r.x, r.y, 10 + r.r1 * q, 0, TAU); c.stroke();
+    }
+    for (const p of sparks) {
+      const q = p.life / p.max;
+      let a = 1 - q;
+      if (p.tw) a *= 0.6 + 0.4 * Math.sin(p.life * 30 + p.tw);
+      c.globalAlpha = Math.max(0, a);
+      c.strokeStyle = p.color;
+      c.lineWidth = p.r;
+      c.lineCap = 'round';
+      c.beginPath(); c.moveTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); c.lineTo(p.x, p.y); c.stroke();
+    }
+    c.restore();
+    for (const t of texts) {
+      if (t.life < t.delay) continue;
+      const q = (t.life - t.delay) / t.max;
+      c.save();
+      c.globalAlpha = q < 0.7 ? 1 : Math.max(0, 1 - (q - 0.7) / 0.3);
+      const s = q < 0.12 ? 0.6 + q / 0.12 * 0.4 : 1;
+      c.translate(t.x, t.y); c.scale(s, s);
+      c.font = `bold ${t.size}px "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = t.stroke; c.strokeText(t.str, 0, 0);
+      c.fillStyle = t.color; c.fillText(t.str, 0, 0);
+      c.restore();
+    }
+    if (banner) {
+      const b = banner, q = b.life / b.max;
+      const inq = Math.min(1, b.life / 0.25);
+      const s = 0.5 + MG.util.easeOut(inq) * 0.5 + (inq >= 1 ? Math.sin(b.life * 3) * 0.015 : 0);
+      c.save();
+      c.globalAlpha = q > 0.8 ? Math.max(0, 1 - (q - 0.8) / 0.2) : 1;
+      c.translate(L.CW / 2, b.y); c.scale(s, s);
+      c.font = 'bold 76px "Hiragino Mincho ProN", "Yu Mincho", serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      const g = c.createLinearGradient(0, -40, 0, 40);
+      if (b.color === 'gold') { g.addColorStop(0, '#fff6c0'); g.addColorStop(0.5, '#ffc93a'); g.addColorStop(1, '#e07a10'); }
+      else if (b.color === 'blue') { g.addColorStop(0, '#e8f6ff'); g.addColorStop(1, '#6ab8ff'); }
+      else { g.addColorStop(0, '#ffe0e0'); g.addColorStop(1, '#ff6a5a'); }
+      c.lineWidth = 12; c.lineJoin = 'round'; c.strokeStyle = '#2a0e06'; c.strokeText(b.str, 0, 0);
+      c.fillStyle = g; c.fillText(b.str, 0, 0);
+      if (b.sub) {
+        c.font = 'bold 30px "Hiragino Sans", sans-serif';
+        c.lineWidth = 7; c.strokeText(b.sub, 0, 66);
+        c.fillStyle = '#ffffff'; c.fillText(b.sub, 0, 66);
+      }
+      c.restore();
+    }
+  }
+
+  function busy() { return masks.length > 0 || shells.length > 0; }
+
+  return { reset, update, drawField, drawFront, burst, pop, fall, text, ring, firework, fireworksShow, showBanner, busy };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  音 (すべてその場で合成する。音のファイルは使わない)
+//  効果音: ポン (発射)、コン (はまる)、パン (消える)、ひゅるる (落ちる)、
+//          チリン (景品)、ドーン (太鼓・棚が下がる)、花火 など
+//  音楽: 祭囃子 (大太鼓・締太鼓・鉦・篠笛)
+// =============================================================
+
+MG.audio = (function () {
+  let ac = null, master = null, sfxBus = null, bgmBus = null, noiseBuf = null;
+  const conf = { sfx: true, music: true, vol: 0.8, musicVol: 0.5 };
+  let muted = false;      // タイトルの見本の間など
+
+  function ensure() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = conf.vol;
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ac.destination);
+      sfxBus = ac.createGain(); sfxBus.connect(master);
+      bgmBus = ac.createGain(); bgmBus.gain.value = conf.music ? conf.musicVol * 0.5 : 0; bgmBus.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  function setConf(c) {
+    Object.assign(conf, c);
+    if (!ac) return;
+    master.gain.setTargetAtTime(conf.vol, ac.currentTime, 0.05);
+    bgmBus.gain.setTargetAtTime(conf.music ? conf.musicVol * 0.5 : 0, ac.currentTime, 0.1);
+  }
+
+  // ---------- 音の部品 ----------
+  function tone(t, f, dur, o) {
+    o = o || {};
+    const osc = ac.createOscillator();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.slide || dur));
+    const g = ac.createGain();
+    const a = o.attack || 0.004, v = o.vol != null ? o.vol : 0.3;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(o.bus || sfxBus);
+    osc.start(t); osc.stop(t + dur + 0.02);
+    return { osc, g };
+  }
+  function noise(t, dur, o) {
+    o = o || {};
+    const src = ac.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = ac.createBiquadFilter();
+    f.type = o.filter || 'bandpass';
+    f.frequency.setValueAtTime(o.freq || 1000, t);
+    if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    f.Q.value = o.q || 1;
+    const g = ac.createGain();
+    const v = o.vol != null ? o.vol : 0.3, a = o.attack || 0.002;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
+    src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.02);
+  }
+  const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+  // 陽音階 (レ ミ ソ ラ シ)
+  const YO = [62, 64, 67, 69, 71, 74, 76, 79, 81, 83, 86, 88];
+
+  function crackle(t, n, span, vol) {
+    for (let i = 0; i < n; i++) noise(t + Math.random() * span, 0.012 + Math.random() * 0.02, { filter: 'highpass', freq: 3000 + Math.random() * 4000, vol: vol * (0.5 + Math.random() * 0.5) });
+  }
+  function bell(t, f, vol) {
+    tone(t, f, 0.7, { type: 'sine', vol });
+    tone(t, f * 2.76, 0.35, { type: 'sine', vol: vol * 0.4 });
+    tone(t, f * 5.4, 0.15, { type: 'sine', vol: vol * 0.15 });
+  }
+  function taiko(t, f, vol, bus) {
+    tone(t, f, 0.55, { type: 'sine', to: f * 0.55, slide: 0.3, vol, bus });
+    tone(t, f * 1.5, 0.12, { type: 'triangle', to: f * 0.8, vol: vol * 0.3, bus });
+    noise(t, 0.08, { filter: 'lowpass', freq: 900, vol: vol * 0.45, bus });
+  }
+  // 篠笛
+  function fue(t, m, dur, vol, bus) {
+    const f = midi(m);
+    const osc = ac.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(f * 0.975, t);
+    osc.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 5.6;
+    const lg = ac.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.008, t + Math.min(0.3, dur * 0.6));
+    lfo.connect(lg); lg.connect(osc.frequency);
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2;
+    const g2 = ac.createGain(); g2.gain.value = 0.06;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.035);
+    g.gain.setValueAtTime(vol, t + Math.max(0.04, dur - 0.06));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    osc.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus || sfxBus);
+    osc.start(t); o2.start(t); lfo.start(t);
+    osc.stop(t + dur + 0.08); o2.stop(t + dur + 0.08); lfo.stop(t + dur + 0.08);
+    noise(t, Math.min(0.12, dur), { filter: 'bandpass', freq: f * 2, q: 3, vol: vol * 0.25, bus });
+  }
+
+  // ---------- 効果音 ----------
+  function play(name, o) {
+    if (!conf.sfx || muted) return;
+    if (!ensure()) return;
+    o = o || {};
+    const t = ac.currentTime + 0.005;
+    switch (name) {
+      case 'fire':      // コルクの「ポン」
+        noise(t, 0.06, { filter: 'bandpass', freq: 1100, q: 1.2, vol: 0.45 });
+        tone(t, 560, 0.09, { to: 170, vol: 0.45 });
+        break;
+      case 'bounce':
+        tone(t, 1500, 0.035, { vol: 0.12, type: 'triangle' });
+        noise(t, 0.025, { filter: 'highpass', freq: 3500, vol: 0.12 });
+        break;
+      case 'stick':     // 木の「コン」
+        tone(t, 640, 0.1, { to: 560, vol: 0.32 });
+        tone(t, 1300, 0.04, { type: 'triangle', vol: 0.08 });
+        break;
+      case 'pop': {     // 「パン!」と、続けて当てるほど高くなる鈴の音
+        const n = o.n || 3, s = Math.min(o.streak || 1, 8);
+        noise(t, 0.14, { filter: 'highpass', freq: 1400, vol: 0.5 });
+        noise(t, 0.06, { filter: 'bandpass', freq: 600, vol: 0.4 });
+        const base = 5 + s;
+        for (let i = 0; i < Math.min(3, Math.ceil(n / 3)); i++) {
+          const m = YO[Math.min(YO.length - 1, base - 3 + i)];
+          bell(t + 0.02 + i * 0.06, midi(m), 0.12);
+        }
+        crackle(t + 0.06, 6 + Math.min(10, n), 0.4, 0.14);
+        break;
+      }
+      case 'rainbow':
+        for (let i = 0; i < 6; i++) bell(t + i * 0.05, midi(YO[3 + i]), 0.09);
+        break;
+      case 'drop': {    // 「ひゅるる」と「チリン」
+        const n = Math.min(o.n || 1, 7);
+        tone(t, 1700, 0.5, { to: 420, vol: 0.09, type: 'sine', attack: 0.02 });
+        for (let i = 0; i < n; i++) bell(t + 0.35 + i * 0.075, midi(YO[6 + (i % 5)]), 0.09);
+        break;
+      }
+      case 'bomb':
+        tone(t, 120, 0.7, { to: 38, slide: 0.5, vol: 0.85 });
+        noise(t, 0.7, { filter: 'lowpass', freq: 1400, to: 120, vol: 0.75 });
+        crackle(t + 0.12, 26, 0.9, 0.16);
+        break;
+      case 'boom':      // 遠くの花火
+        tone(t, 90, 0.5, { to: 40, vol: 0.22 });
+        noise(t, 0.5, { filter: 'lowpass', freq: 500, to: 100, vol: 0.2 });
+        crackle(t + 0.15, 14, 0.9, 0.07);
+        break;
+      case 'lantern':   // 提灯が灯る「トン」
+        taiko(t, 190, 0.32);
+        tone(t + 0.02, 880, 0.3, { type: 'triangle', vol: 0.04 });
+        break;
+      case 'lanternOff':
+        bell(t, midi(81), 0.1); bell(t + 0.08, midi(86), 0.1);
+        break;
+      case 'warn':
+        tone(t, 880, 0.12, { type: 'square', vol: 0.05 });
+        tone(t + 0.16, 880, 0.12, { type: 'square', vol: 0.05 });
+        break;
+      case 'ceiling':   // 棚が下がる「ドーン」
+        taiko(t, 96, 1.0);
+        taiko(t + 0.2, 80, 0.6);
+        noise(t, 0.35, { filter: 'lowpass', freq: 300, vol: 0.5 });
+        break;
+      case 'push':
+        taiko(t, 110, 0.7);
+        break;
+      case 'swap':
+        noise(t, 0.03, { filter: 'highpass', freq: 2500, vol: 0.2 });
+        tone(t + 0.04, 900, 0.05, { type: 'triangle', vol: 0.12 });
+        break;
+      case 'click':
+        noise(t, 0.02, { filter: 'highpass', freq: 2000, vol: 0.15 });
+        break;
+      case 'level':
+        [0, 1, 2, 3, 4].forEach((i) => fue(t + i * 0.1, YO[4 + i], 0.12, 0.12));
+        break;
+      case 'clear': {   // おみごと!
+        const mel = [[74, 1], [76, 1], [79, 1], [81, 1], [83, 2], [81, 1], [83, 1], [86, 4]];
+        let q = t;
+        for (const [m, d] of mel) { fue(q, m, d * 0.13, 0.16); q += d * 0.14; }
+        taiko(t, 110, 0.7); taiko(t + 0.56, 110, 0.6); taiko(t + 0.84, 130, 0.6); taiko(t + 1.12, 96, 0.9);
+        break;
+      }
+      case 'allclear':
+        [74, 79, 83, 86].forEach((m, i) => fue(t + i * 0.11, m, 0.14, 0.14));
+        taiko(t, 110, 0.6);
+        break;
+      case 'over': {
+        const mel = [[81, 2], [79, 2], [76, 2], [74, 6]];
+        let q = t;
+        for (const [m, d] of mel) { fue(q, m - 12, d * 0.16, 0.16); q += d * 0.17; }
+        taiko(t + 0.9, 70, 0.8);
+        break;
+      }
+    }
+  }
+
+  // ---------- 祭囃子 ----------
+  const TEMPO = 104;
+  const STEP = 60 / TEMPO / 4;   // 16分音符
+  // 8小節の笛の節 (8分音符の数で長さ)
+  const MELODY = [
+    [[81, 2], [83, 1], [81, 1], [79, 2], [76, 2]],
+    [[79, 1], [81, 1], [79, 1], [76, 1], [74, 4]],
+    [[76, 2], [79, 2], [81, 1], [83, 1], [86, 2]],
+    [[83, 1], [81, 1], [79, 2], [81, 4]],
+    [[86, 2], [83, 1], [86, 1], [88, 2], [86, 2]],
+    [[83, 1], [81, 1], [83, 1], [86, 1], [83, 2], [81, 2]],
+    [[79, 2], [81, 1], [79, 1], [76, 2], [79, 2]],
+    [[81, 1], [79, 1], [76, 1], [74, 1], [74, 4]],
+  ];
+  const ODAIKO = [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+  const ODAIKO_FILL = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0];
+  const SHIME = [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0];
+  const KANE = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+  let bgmOn = false, timer = null, nextT = 0, step = 0;
+
+  function schedule() {
+    if (!ac) return;
+    while (nextT < ac.currentTime + 0.3) {
+      const bar = Math.floor(step / 16) % 20, s = step % 16, t = nextT;
+      const B = bgmBus;
+      // 16小節は笛あり、4小節は太鼓だけ
+      const fill = bar % 4 === 3;
+      if ((fill ? ODAIKO_FILL : ODAIKO)[s]) taiko(t, 78, s === 0 ? 0.55 : 0.4, B);
+      if (SHIME[s]) {
+        const acc = s % 4 === 0 ? 1 : 0.6;
+        tone(t, 420, 0.06, { type: 'triangle', to: 300, vol: 0.09 * acc, bus: B });
+        noise(t, 0.04, { filter: 'bandpass', freq: 2600, q: 1.5, vol: 0.1 * acc, bus: B });
+      }
+      if (KANE[s] && bar < 16) {
+        const acc = s % 8 === 0 ? 1 : 0.55;
+        tone(t, 2350, 0.12, { type: 'square', vol: 0.012 * acc, bus: B });
+        tone(t, 3310, 0.09, { type: 'square', vol: 0.009 * acc, bus: B });
+        noise(t, 0.07, { filter: 'bandpass', freq: 5200, q: 4, vol: 0.07 * acc, bus: B });
+      }
+      if (bar < 16 && s % 2 === 0) {
+        const mb = MELODY[bar % 8];
+        let pos = 0;
+        for (const [m, d] of mb) {
+          if (pos === s / 2) fue(t, m + (bar >= 8 ? 0 : -12), d * STEP * 2 * 0.92, 0.16, B);
+          pos += d;
+        }
+      }
+      nextT += STEP;
+      step++;
+    }
+  }
+  function startMusic() {
+    if (bgmOn) return;
+    if (!ensure()) return;
+    bgmOn = true;
+    nextT = ac.currentTime + 0.1;
+    timer = setInterval(schedule, 60);
+    schedule();
+  }
+  function stopMusic() {
+    bgmOn = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+  function restartMusic() { stopMusic(); step = 0; startMusic(); }
+
+  return { ensure, play, setConf, startMusic, stopMusic, restartMusic, conf, set muted(v) { muted = v; }, get musicOn() { return bgmOn; } };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  画面のまわり (Windows 95 風): メニューバー、右の表示、窓 (ダイアログ)
+//  タイトル、ステージ選び、結果、ハイスコア、設定、遊び方、お面の紹介
+// =============================================================
+
+MG.ui = (function () {
+  const U = MG.util;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  let A;              // MG.app
+
+  // ---------- 7セグの数字 (昔の電卓・マインスイーパー風) ----------
+  const SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '' };
+  function lcd(canvas, value, digits, color) {
+    const dpr = window.devicePixelRatio || 1;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (canvas.width !== Math.round(cw * dpr * A.scale)) { canvas.width = Math.round(cw * dpr * A.scale); canvas.height = Math.round(ch * dpr * A.scale); }
+    const c = canvas.getContext('2d');
+    c.setTransform(canvas.width / cw, 0, 0, canvas.height / ch, 0, 0);
+    c.fillStyle = '#000'; c.fillRect(0, 0, cw, ch);
+    let s = String(Math.max(0, Math.round(value)));
+    if (s.length > digits) s = '9'.repeat(digits);
+    s = s.padStart(digits, ' ');
+    const dw = cw / digits, h = ch - 8, w = dw - 7, t = Math.max(3, w * 0.17);
+    for (let i = 0; i < digits; i++) {
+      const on = SEGS[s[i]] || '';
+      const x = i * dw + 4, y = 4;
+      const seg = (name, pts) => {
+        c.fillStyle = on.indexOf(name) >= 0 ? (color || '#ff2410') : '#300400';
+        c.beginPath();
+        for (let j = 0; j < pts.length; j += 2) c.lineTo(x + pts[j], y + pts[j + 1]);
+        c.closePath(); c.fill();
+      };
+      const m = h / 2, g = 1;
+      seg('a', [t / 2 + g, t / 2, t + g, 0, w - t - g, 0, w - t / 2 - g, t / 2, w - t - g, t, t + g, t]);
+      seg('g', [t / 2 + g, m, t + g, m - t / 2, w - t - g, m - t / 2, w - t / 2 - g, m, w - t - g, m + t / 2, t + g, m + t / 2]);
+      seg('d', [t / 2 + g, h - t / 2, t + g, h - t, w - t - g, h - t, w - t / 2 - g, h - t / 2, w - t - g, h, t + g, h]);
+      seg('f', [t / 2, t / 2 + g, t, t + g, t, m - t / 2 - g, t / 2, m - g, 0, m - t / 2 - g, 0, t + g]);
+      seg('b', [w - t / 2, t / 2 + g, w, t + g, w, m - t / 2 - g, w - t / 2, m - g, w - t, m - t / 2 - g, w - t, t + g]);
+      seg('e', [t / 2, m + g, t, m + t / 2 + g, t, h - t - g, t / 2, h - t / 2 - g, 0, h - t - g, 0, m + t / 2 + g]);
+      seg('c', [w - t / 2, m + g, w, m + t / 2 + g, w, h - t - g, w - t / 2, h - t / 2 - g, w - t, h - t - g, w - t, m + t / 2 + g]);
+    }
+  }
+
+  // ---------- ロゴ (お面を並べた絵と題字) ----------
+  function drawLogo(canvas, big) {
+    const dpr = window.devicePixelRatio || 1;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const sc = dpr * (A ? A.scale : 1);
+    canvas.width = Math.round(cw * sc); canvas.height = Math.round(ch * sc);
+    const c = canvas.getContext('2d');
+    c.setTransform(sc, 0, 0, sc, 0, 0);
+    const g = c.createLinearGradient(0, 0, 0, ch);
+    g.addColorStop(0, '#0b0f2a'); g.addColorStop(1, '#2a1a48');
+    c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+    const r = U.rng(3);
+    for (let i = 0; i < (big ? 60 : 24); i++) { c.fillStyle = `rgba(255,255,230,${0.3 + r() * 0.6})`; c.fillRect(r() * cw, r() * ch, 1.5, 1.5); }
+    const n = 8, size = big ? 58 : 30;
+    const k = sc;
+    for (let i = 0; i < n; i++) {
+      const q = i / (n - 1);
+      const x = cw * 0.08 + q * cw * 0.84;
+      const y = (big ? 44 : 22) + Math.pow(q - 0.5, 2) * (big ? 60 : 30);
+      MG.masks.put(c, i + 1, 'n', x, y, k, size);
+    }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const ty = big ? 128 : 66;
+    c.font = `italic bold ${big ? 22 : 12}px Futura, "Avenir Next", sans-serif`;
+    c.fillStyle = '#ffd166';
+    c.fillText("ATSUSHI'S", cw / 2, ty - (big ? 30 : 15));
+    c.font = `bold ${big ? 50 : 26}px Futura, "Avenir Next Condensed", "Hiragino Sans", sans-serif`;
+    c.lineWidth = big ? 8 : 5; c.lineJoin = 'round'; c.strokeStyle = '#3a0a08';
+    c.strokeText('MASK GALLERY', cw / 2, ty + (big ? 4 : 2));
+    const tg = c.createLinearGradient(0, ty - 20, 0, ty + 24);
+    tg.addColorStop(0, '#fff6c0'); tg.addColorStop(0.55, '#ffc93a'); tg.addColorStop(1, '#e0700e');
+    c.fillStyle = tg; c.fillText('MASK GALLERY', cw / 2, ty + (big ? 4 : 2));
+    if (big) {
+      c.font = 'bold 21px "Hiragino Mincho ProN", serif';
+      c.fillStyle = '#ffffff';
+      c.fillText('あつしの縁日お面射的', cw / 2, ty + 44);
+    } else {
+      c.font = 'bold 12px "Hiragino Mincho ProN", serif';
+      c.fillStyle = '#ffffff';
+      c.fillText('あつしの縁日お面射的', cw / 2, ty + 18);
+    }
+  }
+
+  // ---------- メニュー ----------
+  let openMenu = null;
+  function menus() {
+    const s = A.save.settings;
+    const g = A.game, playing = A.state === 'play';
+    return [
+      { label: 'ゲーム', key: 'G', items: [
+        { label: 'タイトルへ戻る', act: () => A.toTitle(true) },
+        '-',
+        { label: 'ステージを選ぶ…', act: () => stageSelect() },
+        { label: 'エンドレス', act: () => A.start({ mode: 'endless' }) },
+        { label: 'のんびり', act: () => A.start({ mode: 'relax' }) },
+        { label: '今日の一題', act: () => A.start({ mode: 'daily' }) },
+        '-',
+        { label: '一時停止', sc: 'P', dis: !playing, act: () => A.pause() },
+        { label: 'やり直し', sc: 'F2', dis: !g, act: () => A.restart(true) },
+        '-',
+        { label: 'ハイスコア…', act: () => highScores() },
+      ] },
+      { label: '設定', key: 'S', items: [
+        { label: '設定…', act: () => settings() },
+        '-',
+        { label: '効果音', check: s.sfx, act: () => { s.sfx = !s.sfx; A.applySettings(); } },
+        { label: '音楽 (祭囃子)', check: s.music, act: () => { s.music = !s.music; A.applySettings(); } },
+        '-',
+        { label: '狙いの線: なし', radio: s.guide === 0, act: () => { s.guide = 0; A.applySettings(); } },
+        { label: '狙いの線: 短い', radio: s.guide === 1, act: () => { s.guide = 1; A.applySettings(); } },
+        { label: '狙いの線: 壁で 1回まで', radio: s.guide === 2, act: () => { s.guide = 2; A.applySettings(); } },
+        { label: '狙いの線: 当たるまで', radio: s.guide === 3, act: () => { s.guide = 3; A.applySettings(); } },
+        '-',
+        { label: '盤の広さ: 10列', radio: s.cols === 10, act: () => { s.cols = 10; colsChanged(); } },
+        { label: '盤の広さ: 12列', radio: s.cols === 12, act: () => { s.cols = 12; colsChanged(); } },
+        { label: '盤の広さ: 13列', radio: s.cols === 13, act: () => { s.cols = 13; colsChanged(); } },
+      ] },
+      { label: 'ヘルプ', key: 'H', items: [
+        { label: '遊び方…', sc: 'F1', act: () => help() },
+        { label: 'お面の紹介…', act: () => maskIntro() },
+        '-',
+        { label: 'バージョン情報…', act: () => about() },
+      ] },
+    ];
+  }
+  function buildMenubar() {
+    const bar = $('menubar');
+    bar.innerHTML = menus().map((m, i) => `<div class="mb" data-mi="${i}">${m.label}(<u>${m.key}</u>)</div>`).join('') + '<div class="mbr" id="mbr"></div>';
+    bar.addEventListener('mousedown', e => {
+      const t = e.target.closest('.mb');
+      if (!t) return;
+      e.preventDefault();
+      const i = Number(t.dataset.mi);
+      if (openMenu && openMenu.i === i) closeMenu(); else showMenu(i);
+    });
+    bar.addEventListener('mouseover', e => {
+      const t = e.target.closest('.mb');
+      if (t && openMenu && openMenu.i !== Number(t.dataset.mi)) showMenu(Number(t.dataset.mi));
+    });
+    document.addEventListener('mousedown', e => {
+      if (openMenu && !e.target.closest('.menu') && !e.target.closest('.mb')) {
+        // メニューを閉じるためのクリックで、玉を撃たないように
+        e.stopPropagation(); e.preventDefault();
+        closeMenu();
+      }
+    }, true);
+  }
+  function showMenu(i) {
+    closeMenu();
+    const defs = menus()[i];
+    const head = document.querySelector(`.mb[data-mi="${i}"]`);
+    head.classList.add('open');
+    const el = document.createElement('div');
+    el.className = 'menu';
+    el.style.left = head.offsetLeft + 'px';
+    el.style.top = '36px';
+    el.innerHTML = defs.items.map((it, j) => it === '-' ? '<div class="msep"></div>'
+      : `<div class="mi ${it.dis ? 'dis' : ''}" data-j="${j}"><span class="ck">${it.check ? '✓' : it.radio ? '●' : ''}</span><span class="lb">${it.label}</span>${it.sc ? `<span class="sc">${it.sc}</span>` : ''}</div>`).join('');
+    el.addEventListener('mouseup', e => {
+      const t = e.target.closest('.mi');
+      if (!t || t.classList.contains('dis')) return;
+      const it = defs.items[Number(t.dataset.j)];
+      closeMenu();
+      MG.audio.play('click');
+      setTimeout(() => it.act(), 0);
+    });
+    $('stage').appendChild(el);
+    openMenu = { i, el, head };
+    if (A.state === 'play') A.pause(true);
+  }
+  function closeMenu() {
+    if (!openMenu) return;
+    openMenu.el.remove();
+    openMenu.head.classList.remove('open');
+    openMenu = null;
+    if (A.state === 'play' && A.softPaused) A.resume(true);
+  }
+  function menuOpen() { return !!openMenu; }
+
+  // ---------- 右の表示 ----------
+  function buildSide() {
+    $('side').innerHTML = `
+      <div id="logo" class="sunken"><canvas id="logoCv"></canvas></div>
+      <div class="group"><span class="gt">遊んでいるもの</span>
+        <div id="modeName">-</div><div id="modeNote"></div></div>
+      <div class="group"><span class="gt">得点</span>
+        <div id="scoreRow"><div class="lcdbox sunken"><canvas class="lcd" id="scoreLcd" style="width:250px;height:58px"></canvas></div></div>
+        <div id="bestLine">最高: -</div></div>
+      <div class="group"><span class="gt">きろく</span>
+        <div class="stats">
+          <span>景品 (落とした)</span><span class="v" id="stPrize">0 個</span>
+          <span>花火 (消した)</span><span class="v" id="stPop">0 個</span>
+          <span>続けて当てた</span><span class="v" id="stStreak">0 回</span>
+          <span>撃った数</span><span class="v" id="stShots">0 発</span>
+          <span id="stLvL">レベル</span><span class="v" id="stLv">-</span>
+        </div></div>
+      <div class="group"><span class="gt">つぎの玉</span>
+        <div id="nextBox"><canvas id="nextCv" class="sunken"></canvas>
+          <div><div id="nextName">-</div><button class="w95" id="swapBtn">入れかえ</button></div></div></div>
+      <div class="btnrow"><button class="w95" id="pauseBtn">一時停止 (P)</button><button class="w95" id="restartBtn">やり直し</button></div>
+      <div class="group"><span class="gt">あそびかた</span>
+        <div id="hints"><b>ねらう</b>: マウス か ← →<br><b>撃つ</b>: クリック か スペース<br><b>入れかえ</b>: 右クリック か Tab<br><b>一時停止</b>: P か Esc</div></div>`;
+    $('swapBtn').addEventListener('click', () => { A.swap(); });
+    $('pauseBtn').addEventListener('click', () => { if (A.state === 'play') A.pause(); });
+    $('restartBtn').addEventListener('click', () => A.restart(true));
+  }
+  let lastSide = {};
+  function updateSide(force) {
+    const g = A.game;
+    const data = g ? {
+      mode: g.title, note: sideNote(g), score: g.score, best: bestFor(g), prize: g.prizes, pop: g.popped,
+      streak: g.streak, bestStreak: g.bestStreak, shots: g.shots, level: g.mode === 'endless' ? g.level : null, next: g.next || 0, cur: g.cur, scale: A.scale,
+    } : { mode: 'タイトル', note: anyDialog() ? 'まん中の窓から遊び方を選んでください。' : '画面をクリックすると、遊び方を選ぶ窓が出ます。', score: 0, best: '', prize: 0, pop: 0, streak: 0, bestStreak: 0, shots: 0, level: null, next: 0, cur: 0, scale: A.scale };
+    const ch = k => force || lastSide[k] !== data[k];
+    if (ch('scale')) { drawLogo($('logoCv'), false); force = true; }
+    if (ch('mode')) $('modeName').textContent = data.mode;
+    if (ch('note')) $('modeNote').textContent = data.note;
+    if (ch('score') || force) lcd($('scoreLcd'), data.score, 8);
+    if (ch('best')) $('bestLine').textContent = data.best;
+    if (ch('prize')) $('stPrize').textContent = U.fmt(data.prize) + ' 個';
+    if (ch('pop')) $('stPop').textContent = U.fmt(data.pop) + ' 個';
+    if (ch('streak') || ch('bestStreak')) $('stStreak').textContent = `${data.streak} 回 (最高 ${data.bestStreak})`;
+    if (ch('shots')) $('stShots').textContent = U.fmt(data.shots) + ' 発';
+    if (ch('level')) {
+      $('stLvL').style.visibility = $('stLv').style.visibility = data.level ? 'visible' : 'hidden';
+      $('stLv').textContent = data.level ? `${data.level} (お面 ${g.types.length} 種類)` : '-';
+    }
+    // 飛んでいる間は「次」が空なので、今の玉 (筒に入った玉) の次を見せたまま
+    const shown = data.next || lastSide.shownNext || 0;
+    if (data.next && (ch('next') || force)) {
+      MG.masks.paint($('nextCv'), data.next, 'n', A.scale);
+      $('nextName').textContent = MG.masks.INFO[data.next].name;
+    } else if (!g && (ch('next') || force)) {
+      MG.masks.paint($('nextCv'), 0); $('nextName').textContent = '-';
+    }
+    data.shownNext = shown;
+    $('swapBtn').disabled = !g || g.status !== 'aim';
+    $('pauseBtn').disabled = A.state !== 'play';
+    $('restartBtn').disabled = !g;
+    lastSide = data;
+  }
+  function sideNote(g) {
+    if (g.mode === 'stage') {
+      const def = MG.STAGES[g.stageIndex];
+      return (g.motif && g.motif.note) || `お面 ${def.n} 種類、提灯 ${g.lanterns} 個。全部消せばクリア。`;
+    }
+    if (g.mode === 'endless') return `提灯が全部灯ると、上から新しい段が出てきます。`;
+    if (g.mode === 'daily') return `${U.today().text} の問題。全部消せばクリア。`;
+    return '棚は下がりません。消したら次の棚へ。';
+  }
+  function bestFor(g) {
+    const rec = A.rec(), cols = ` (${MG.GEOM.W}列)`;
+    if (g.mode === 'stage') { const b = rec.best[g.stageIndex]; return b ? `この面の最高: ${U.fmt(b)} 点` + cols : 'この面の最高: まだなし'; }
+    if (g.mode === 'endless') { const b = rec.endless[0]; return b ? `最高: ${U.fmt(b.score)} 点 (${esc(b.name)})` : '最高: まだなし' + cols; }
+    if (g.mode === 'daily') { const b = rec.daily[g.day]; return b ? `今日の最高: ${U.fmt(b.score)} 点` + cols : '今日の最高: まだなし'; }
+    return `のんびり ${g.relaxCount + 1} 棚目`;
+  }
+
+  // ---------- 窓 (ダイアログ) ----------
+  const stack = [];
+  // o: { title, body (HTML), buttons: [{label, v, def, cancel}], width, onOpen(win, close), onAct(act, el, close), shade }
+  function dialog(o) {
+    return new Promise(resolve => {
+      const shade = document.createElement('div');
+      shade.className = 'shade' + (o.clearShade ? ' clear' : '');
+      const btns = (o.buttons || []).map((b, i) => `<button class="w95 ${b.def ? 'def' : ''}" data-v="${esc(b.v)}" data-bi="${i}">${b.label}</button>`).join('');
+      shade.innerHTML = `<div class="win" style="width:${o.width || 560}px">
+        <div class="titlebar"><canvas class="ti"></canvas><span>${o.title}</span>${o.noClose ? '' : '<button class="w95 x" data-v="__close" title="閉じる">×</button>'}</div>
+        <div class="wbody">${o.body || ''}</div>
+        ${btns ? `<div class="wbtns ${o.center ? 'center' : ''}">${btns}</div>` : ''}</div>`;
+      $('dlgLayer').appendChild(shade);
+      const win = shade.firstElementChild;
+      MG.masks.paint(win.querySelector('.ti'), o.icon || 7, 'n', A.scale);
+      let done = false;
+      const entry = { shade, o };
+      const close = (v) => {
+        if (done) return;
+        done = true;
+        shade.remove();
+        const i = stack.indexOf(entry);
+        if (i >= 0) stack.splice(i, 1);
+        if (o.onClose) o.onClose(v);
+        resolve(v);
+        if (A.afterDialog) A.afterDialog();
+      };
+      entry.close = close;
+      entry.def = () => { const b = (o.buttons || []).find(x => x.def); if (b) { MG.audio.play('click'); close(b.v); } };
+      entry.cancel = () => {
+        const b = (o.buttons || []).find(x => x.cancel);
+        if (b) { MG.audio.play('click'); close(b.v); } else if (!o.noClose) { MG.audio.play('click'); close('__close'); }
+      };
+      shade.addEventListener('click', e => {
+        const a = e.target.closest('[data-act]');
+        if (a && o.onAct && !a.disabled) { MG.audio.play('click'); o.onAct(a.dataset.act, a, close); return; }
+        const t = e.target.closest('[data-v]');
+        if (t && !t.disabled) { MG.audio.play('click'); close(t.dataset.v); }
+      });
+      stack.push(entry);
+      if (o.onOpen) o.onOpen(win, close);
+      const f = win.querySelector('.w95.def') || win.querySelector('.wbtns .w95');
+      if (f && !o.noFocus) setTimeout(() => f.focus(), 0);
+    });
+  }
+  function topDialog() { return stack[stack.length - 1]; }
+  function anyDialog() { return stack.length > 0; }
+  function closeAll() { while (stack.length) stack[stack.length - 1].close('__close'); }
+  // 窓が開いているときのキー
+  function dialogKey(e) {
+    const d = topDialog();
+    if (!d) return false;
+    if (e.key === 'Escape') { e.preventDefault(); d.cancel(); return true; }
+    if (e.key === 'Enter') {
+      const ae = document.activeElement;
+      if (ae && ae.tagName === 'INPUT' && d.o.onEnter) { e.preventDefault(); d.o.onEnter(d.close); return true; }
+      if (ae && ae.classList && ae.classList.contains('w95') && ae.closest('.shade') === d.shade) return false;   // そのボタンを押す
+      e.preventDefault(); d.def(); return true;
+    }
+    return false;
+  }
+
+  // ---------- タイトル ----------
+  function title(opt) {
+    if (MG.ui.anyDialog()) return Promise.resolve('busy');
+    const day = U.today();
+    const sv = A.save;
+    const cleared = Object.keys(sv.stage.cleared).length;
+    const today = A.rec().daily[day.key];
+    const big = (act, ic, t, s) => `<button class="w95 big" data-act="${act}"><canvas data-ic="${ic}"></canvas><span>${t}<small>${s}</small></span></button>`;
+    return dialog({
+      title: "ATSUSHI'S MASK GALLERY", width: 660, icon: 1,
+      body: `<canvas class="titlelogo sunken"></canvas>
+        <div class="modegrid">
+          ${big('stage', 2, '▶ ステージ', `30面。遊ぶたびに盤が変わる (${cleared} / 30 クリア)`)}
+          ${big('endless', 7, '▶ エンドレス', 'どこまで続けられるか')}
+          ${big('relax', 4, '▶ のんびり', '棚が下がらない。ゆっくり遊ぶ')}
+          ${big('daily', 9, '▶ 今日の一題', `${day.text} の問題` + (today ? ` (最高 ${U.fmt(today.score)} 点)` : ''))}
+        </div>
+        <div class="subrow">
+          <button class="w95" data-act="scores">ハイスコア</button>
+          <button class="w95" data-act="settings">設定</button>
+          <button class="w95" data-act="help">遊び方</button>
+          <button class="w95" data-act="masks">お面の紹介</button>
+        </div>
+        <div class="colsrow">盤の広さ (1段のお面の数):
+          ${[10, 12, 13].map(c => `<button class="w95 colbtn ${A.save.settings.cols === c ? 'on' : ''}" data-act="cols" data-c="${c}">${c}列${c === 10 ? ' (はじめ)' : ''}</button>`).join('')}</div>`,
+      onOpen(win) {
+        drawLogo(win.querySelector('.titlelogo'), true);
+        win.querySelectorAll('canvas[data-ic]').forEach(c => MG.masks.paint(c, Number(c.dataset.ic), 'n', A.scale));
+        const f = win.querySelector('[data-act="stage"]');
+        if (!(opt && opt.byKey)) setTimeout(() => f.focus(), 0);
+      },
+      onAct(act, el, close) {
+        if (act === 'stage') stageSelect();
+        else if (act === 'endless' || act === 'relax' || act === 'daily') { close(); A.start({ mode: act }); }
+        else if (act === 'scores') highScores();
+        else if (act === 'settings') settings();
+        else if (act === 'help') help();
+        else if (act === 'masks') maskIntro();
+        else if (act === 'cols') {
+          A.save.settings.cols = Number(el.dataset.c);
+          colsChanged();
+        }
+      },
+    });
+  }
+
+  // ---------- ステージ選び ----------
+  function stageSelect() {
+    const sv = A.save, rec = A.rec(sv.settings.cols);
+    const unlocked = A.unlockedStages();
+    const cells = MG.STAGES.map((d, i) => {
+      const ok = i < unlocked, done = sv.stage.cleared[i];
+      const best = rec.best[i];
+      return `<button class="w95 ${done ? 'done' : ''}" data-act="go" data-i="${i}" ${ok ? '' : 'disabled'}>
+        <span class="n">${i + 1}</span><span class="nm">${ok ? `お面 ${d.n}種類` : '？？？'}</span>
+        <span class="bs">${best ? U.fmt(best) + ' 点' : done ? 'クリア' : ''}</span></button>`;
+    }).join('');
+    const total = Object.values(rec.best).reduce((a, b) => a + b, 0);
+    return dialog({
+      title: 'ステージを選ぶ', width: 860, icon: 2,
+      body: `<p>遊ぶ面を選んでください。クリアすると次の面が選べるようになります。<br>盤の形 (お題) は遊ぶたびに変わります (「もう一度」のときだけ同じ盤)。<br>クリアした面: <b>${Object.keys(sv.stage.cleared).length} / 30</b>　最高得点の合計 (${sv.settings.cols}列): <b>${U.fmt(total)}</b> 点</p>
+        <div class="stagegrid">${cells}</div>`,
+      buttons: [{ label: 'もどる', v: 'back', cancel: true }],
+      onOpen(win) {
+        const i = Math.min(unlocked, 30) - 1;
+        const b = win.querySelector(`[data-i="${i}"]`);
+        if (b) setTimeout(() => b.focus(), 0);
+      },
+      onAct(act, el, close) {
+        if (act === 'go') { closeAll(); A.start({ mode: 'stage', stage: Number(el.dataset.i) }); }
+      },
+    });
+  }
+
+  // ---------- 結果 ----------
+  function result(r) {
+    // r: { kind: 'clear'|'over', game, newBest, rank, bonus }
+    const g = r.game;
+    const rows = [
+      ['得点', `<span class="${r.newBest ? 'hl' : ''}">${U.fmt(g.score)} 点</span>`],
+      r.bonus ? ['うち、クリアのごほうび', `${U.fmt(r.bonus)} 点`] : null,
+      ['景品 (落としたお面)', `${U.fmt(g.prizes)} 個`],
+      ['花火 (消したお面)', `${U.fmt(g.popped)} 個`],
+      ['撃った数', `${U.fmt(g.shots)} 発`],
+      ['続けて当てた最高', `${g.bestStreak} 回`],
+      g.mode === 'endless' ? ['レベル', `${g.level}`] : null,
+    ].filter(Boolean).map(x => `<span>${x[0]}</span><span class="v">${x[1]}</span>`).join('');
+    let head = '', buttons;
+    if (g.mode === 'stage') {
+      const nm = esc(g.motif.name);
+      head = r.kind === 'clear' ? `ステージ ${g.stageIndex + 1}「${nm}」をクリアしました!` : `ステージ ${g.stageIndex + 1}「${nm}」、お面が綱まで来てしまいました。`;
+      buttons = r.kind === 'clear'
+        ? (g.stageIndex < 29 ? [{ label: 'つぎの面へ ▶', v: 'next', def: true }] : []).concat([{ label: 'もう一度', v: 'retry', def: g.stageIndex >= 29 }, { label: 'ステージ一覧', v: 'list' }, { label: 'タイトルへ', v: 'title', cancel: true }])
+        : [{ label: 'もう一度', v: 'retry', def: true }, { label: 'ステージ一覧', v: 'list' }, { label: 'タイトルへ', v: 'title', cancel: true }];
+    } else if (g.mode === 'daily') {
+      head = r.kind === 'clear' ? `${U.today().text} の問題をクリアしました!` : '今日の問題、お面が綱まで来てしまいました。';
+      buttons = [{ label: 'もう一度', v: 'retry', def: true }, { label: 'タイトルへ', v: 'title', cancel: true }];
+    } else {
+      head = `エンドレス、レベル ${g.level} まで来ました。`;
+      buttons = [{ label: 'もう一度', v: 'retry', def: true }, { label: 'ハイスコア', v: 'scores' }, { label: 'タイトルへ', v: 'title', cancel: true }];
+    }
+    const extra = r.newBest ? `<div class="newrec">★ 最高記録です! ★</div>` : '';
+    return dialog({
+      title: r.kind === 'clear' ? 'おみごと!' : 'ざんねん…', width: 600, icon: r.kind === 'clear' ? 4 : 2,
+      body: `<p><b>${head}</b></p><div class="result white sunken">${rows}</div>${extra}`,
+      buttons, center: true, clearShade: true,
+    });
+  }
+
+  // エンドレスの名前を入れる
+  function nameEntry(score, rank) {
+    return new Promise(resolve => {
+      let input = null;
+      dialog({
+        title: 'ハイスコアに入りました!', width: 560, icon: 5,
+        body: `<p><b>${rank} 位</b>に入りました (${U.fmt(score)} 点)。<br>名前を入れてください。</p>
+          <p><input class="namein sunken" id="nameIn" maxlength="12" value="${esc(A.save.name || 'あつし')}"></p>`,
+        buttons: [{ label: '記録する', v: 'ok', def: true }],
+        noClose: true, noFocus: true,
+        onOpen(win) { input = win.querySelector('#nameIn'); setTimeout(() => { input.focus(); input.select(); }, 30); },
+        onEnter(close) { close('ok'); },
+        // 窓を消したあとでも、入れた文字は input に残っている
+        onClose() { resolve(((input && input.value) || '').trim() || 'あつし'); },
+      });
+    });
+  }
+
+  // ---------- ハイスコア ----------
+  function highScores(tab, me) {
+    const sv = A.save;
+    tab = tab || 'endless';
+    let cols = MG.GEOM.W;
+    const tabs = [['endless', 'エンドレス'], ['daily', '今日の一題'], ['stage', 'ステージ']];
+    const page = () => {
+      const rec = A.rec(cols);
+      if (tab === 'endless') {
+        const list = rec.endless;
+        if (!list.length) return '<p>まだ記録がありません。</p>';
+        return `<table class="w95t"><tr><th>順位</th><th>名前</th><th>得点</th><th>レベル</th><th>景品</th><th>日付</th></tr>` +
+          list.map((e, i) => `<tr class="${me === e ? 'me' : ''}"><td>${i + 1}</td><td>${esc(e.name)}</td><td class="r">${U.fmt(e.score)}</td><td class="r">${e.level}</td><td class="r">${U.fmt(e.prizes || 0)}</td><td>${esc(e.date || '')}</td></tr>`).join('') + '</table>';
+      }
+      if (tab === 'daily') {
+        const keys = Object.keys(rec.daily).sort((a, b) => b - a).slice(0, 12);
+        if (!keys.length) return '<p>まだ記録がありません。</p>';
+        return `<table class="w95t"><tr><th>日付</th><th>得点</th><th>結果</th><th>撃った数</th></tr>` +
+          keys.map(k => { const d = rec.daily[k]; const s = String(k); return `<tr><td>${s.slice(0, 4)}年${Number(s.slice(4, 6))}月${Number(s.slice(6))}日</td><td class="r">${U.fmt(d.score)}</td><td>${d.cleared ? 'クリア' : '—'}</td><td class="r">${d.shots || ''}</td></tr>`; }).join('') + '</table>';
+      }
+      const rows = MG.STAGES.map((d, i) => rec.best[i] || sv.stage.cleared[i] ? `<tr><td>${i + 1}</td><td>お面 ${d.n}種類</td><td class="r">${rec.best[i] ? U.fmt(rec.best[i]) : '—'}</td><td>${sv.stage.cleared[i] ? 'クリア' : ''}</td></tr>` : '').join('');
+      return rows ? `<table class="w95t"><tr><th>面</th><th>難しさ</th><th>最高</th><th></th></tr>${rows}</table>` : '<p>まだ記録がありません。</p>';
+    };
+    const html = () => `<div class="colsrow" style="margin:0 0 12px">盤の広さ: ${[10, 12, 13].map(c => `<button class="w95 colbtn ${c === cols ? 'on' : ''}" data-act="hcols" data-c="${c}">${c}列</button>`).join('')}</div><div class="tabs">${tabs.map(t => `<div class="tab raised ${t[0] === tab ? 'on' : ''}" data-act="tab" data-t="${t[0]}">${t[1]}</div>`).join('')}</div><div class="tabpage">${page()}</div>`;
+    return dialog({
+      title: 'ハイスコア', width: 720, icon: 8,
+      body: html(),
+      buttons: [{ label: '閉じる', v: 'ok', def: true, cancel: true }],
+      onAct(act, el) {
+        if (act === 'tab') { tab = el.dataset.t; el.closest('.wbody').innerHTML = html(); }
+        if (act === 'hcols') { cols = Number(el.dataset.c); el.closest('.wbody').innerHTML = html(); }
+      },
+    });
+  }
+
+  // 盤の広さを変えたあと: タイトルならすぐ変える。遊んでいる途中なら知らせる
+  function colsChanged() {
+    A.persist();
+    A.applyCols();
+    // タイトルの窓の「盤の広さ」のボタンも合わせる
+    document.querySelectorAll('.colbtn[data-act="cols"]').forEach(b => b.classList.toggle('on', Number(b.dataset.c) === A.save.settings.cols));
+    if ((A.state === 'play' || A.state === 'result') && MG.GEOM.W !== A.save.settings.cols) {
+      dialog({ title: '盤の広さ', width: 520, icon: 6, center: true,
+        body: `<p>盤の広さ (${A.save.settings.cols}列) は、次に始めたときから変わります。</p>`,
+        buttons: [{ label: 'OK', v: 'ok', def: true, cancel: true }] });
+    }
+  }
+
+  // ---------- 設定 ----------
+  function settings() {
+    const s = Object.assign({}, A.save.settings);
+    const radio = (name, val, label) => `<div class="radio ${s[name] === val ? 'on' : ''}" data-act="r" data-n="${name}" data-val="${val}"><span class="o"></span>${label}</div>`;
+    const check = (name, label) => `<div class="check ${s[name] ? 'on' : ''}" data-act="c" data-n="${name}"><span class="o"></span>${label}</div>`;
+    const body = () => `
+      <div class="setgrid">
+        <div class="group"><span class="gt">狙いの線</span>
+          ${radio('guide', 0, 'なし')}${radio('guide', 1, '短い')}${radio('guide', 2, '壁で 1回 跳ね返るまで')}${radio('guide', 3, '当たるまで (はまる所も)')}</div>
+        <div class="group"><span class="gt">難しさ</span>
+          ${radio('difficulty', 0, 'やさしい (提灯 +2)')}${radio('difficulty', 1, 'ふつう')}${radio('difficulty', 2, 'むずかしい (提灯 −1)')}</div>
+        <div class="group"><span class="gt">玉の速さ</span>
+          ${radio('speed', 0, 'ゆっくり')}${radio('speed', 1, 'ふつう')}${radio('speed', 2, 'はやい')}</div>
+        <div class="group"><span class="gt">のんびりのお面の種類</span>
+          ${radio('relaxTypes', 4, '4 種類')}${radio('relaxTypes', 5, '5 種類')}${radio('relaxTypes', 6, '6 種類')}</div>
+        <div class="group" style="grid-column: 1 / 3"><span class="gt">盤の広さ (1段に並ぶお面の数)</span>
+          <div class="radiorow">${radio('cols', 10, '10列 (はじめの広さ)')}${radio('cols', 12, '12列')}${radio('cols', 13, '13列')}</div>
+          <div style="font-size:16px">お面の大きさはそのままで、盤が左右に広がります (窓が横に広がります)。記録は広さごとに分けて残ります。</div></div>
+        <div class="group" style="grid-column: 1 / 3"><span class="gt">音と画面</span>
+          <div class="setgrid">
+            <div>${check('sfx', '効果音')}${check('music', '音楽 (祭囃子)')}${check('shake', '画面のゆれ')}</div>
+            <div>音の大きさ<input type="range" class="w95r" id="volIn" min="0" max="100" value="${Math.round(s.vol * 100)}">
+              音楽の大きさ<input type="range" class="w95r" id="mvolIn" min="0" max="100" value="${Math.round(s.musicVol * 100)}"></div>
+          </div></div>
+      </div>
+      <p style="font-size:16px;margin-top:10px">難しさ・玉の速さ・盤の広さは、遊んでいる途中なら、次に始めたときから変わります。</p>`;
+    const bind = (win) => {
+      win.querySelector('#volIn').addEventListener('input', e => { s.vol = e.target.value / 100; MG.audio.setConf({ vol: s.vol }); });
+      win.querySelector('#mvolIn').addEventListener('input', e => { s.musicVol = e.target.value / 100; MG.audio.setConf({ musicVol: s.musicVol }); });
+    };
+    return dialog({
+      title: '設定', width: 760, icon: 6,
+      body: body(),
+      buttons: [{ label: 'OK', v: 'ok', def: true }, { label: 'キャンセル', v: 'cancel', cancel: true }],
+      onOpen: bind,
+      onAct(act, el) {
+        const n = el.dataset.n;
+        if (act === 'r') s[n] = Number(el.dataset.val);
+        if (act === 'c') s[n] = !s[n];
+        const wb = el.closest('.wbody');
+        wb.innerHTML = body();
+        bind(wb.closest('.win'));
+      },
+    }).then(v => {
+      if (v === 'ok') { Object.assign(A.save.settings, s); }
+      A.applySettings();
+      colsChanged();
+    });
+  }
+
+  // ---------- 遊び方 ----------
+  function help() {
+    return dialog({
+      title: '遊び方', width: 820, icon: 5,
+      body: `<div class="white sunken" style="max-height:640px;overflow:auto">
+        <h3>どんなゲーム?</h3>
+        <p>縁日の射的屋さんです。下の<b>竹の筒</b>からお面を撃って、棚につり下がったお面にくっつけます。</p>
+        <ul>
+          <li>同じお面が <b>3つ以上</b>つながると、ポンと<b>花火</b>になって消えます。</li>
+          <li>消えたお面にぶら下がっていたお面は、棚から落ちて<b>景品</b>になります。たくさん落とすほど点が大きく増えます。</li>
+          <li>何も消えない (はずれ) と、上の<b>提灯</b>が 1つ灯ります。全部灯ると、<b>棚が 1段下がります</b>。</li>
+          <li>3つ以上まとめて落とすと、灯った提灯が 1つ消えます (ごほうび)。</li>
+          <li>お面が<b>紅白の綱</b>まで来たら終わりです。</li>
+          <li>左右の壁で<b>跳ね返して</b>、すき間をねらうこともできます。</li>
+        </ul>
+        <h3>操作</h3>
+        <ul>
+          <li><b>マウス</b>: 狙いたい場所を指して<b>クリック</b>で撃ちます。<b>右クリック</b>で「つぎの玉」と入れかえ。</li>
+          <li><b>キーボード</b>: <kbd>←</kbd> <kbd>→</kbd> で狙う (<kbd>Shift</kbd> を押しながらだと細かく)、<kbd>スペース</kbd> か <kbd>↑</kbd> で撃つ、<kbd>Tab</kbd> か <kbd>↓</kbd> で入れかえ。</li>
+          <li><kbd>P</kbd> か <kbd>Esc</kbd> で一時停止、<kbd>F2</kbd> でやり直し、<kbd>F1</kbd> でこの説明。</li>
+          <li>どの窓も、右上の <b>×</b> か <kbd>Esc</kbd> で閉じられます。最初の窓 (遊び方を選ぶ窓) を閉じたときは、画面をクリックするか <kbd>スペース</kbd> でまた出ます。</li>
+          <li>トラックパッドの 2本指スクロールでも、少しずつ狙いを動かせます。</li>
+        </ul>
+        <h3>特別な玉</h3>
+        <ul>
+          <li><b>花火玉</b>: 当たった周りのお面を、色に関係なくまとめて消します。</li>
+          <li><b>虹のお面</b>: どの色にも合います。となりの色が 3つそろえば、その色を全部消します (2色同時もあり)。</li>
+        </ul>
+        <h3>点数</h3>
+        <ul>
+          <li>消したお面: 1つ 10点 (5つ以上まとめて消すと上乗せ)。</li>
+          <li>落としたお面: 1つなら 20点、2つで 40点、3つで 80点…と<b>倍々</b>に増えます (7つで 1,280点)。</li>
+          <li>続けて当てると、点が最大 2倍になります。</li>
+          <li>面をクリアすると、ごほうび (残った提灯が多いほど増えます)。</li>
+        </ul>
+        <h3>遊び方の種類</h3>
+        <ul>
+          <li><b>ステージ</b>: 30面。決まった並びのお面を全部消すとクリア。クリアすると次の面へ進めます。</li>
+          <li><b>エンドレス</b>: 提灯が全部灯るたびに上から新しい段が出てきます。だんだんお面の種類が増えます。</li>
+          <li><b>のんびり</b>: 棚が下がりません。全部消したら次の棚へ。</li>
+          <li><b>今日の一題</b>: 日付で決まる問題。毎日かわります。</li>
+        </ul>
+        <p>ステージの盤の形 (ちょうちん、金魚すくい、風鈴…など 48 種類のお題) は、遊ぶたびに変わります。「もう一度」を選んだときだけ、同じ盤でやり直せます。</p>
+        <h3>盤の広さ</h3>
+        <p>メニューの「設定」か、タイトルの窓の下で、1段に並ぶお面の数を <b>10列・12列・13列</b> から選べます。お面の大きさはそのままで、盤が左右に広がります。ハイスコアなどの記録は広さごとに分けて残ります。</p>
+        <h3>見やすくするには</h3>
+        <ul>
+          <li>窓を大きくすると、全体が大きくなります。<kbd>⌃⌘F</kbd> (メニューの「表示」) でフルスクリーンにもできます。</li>
+          <li>メニューの「設定」で、狙いの線を「当たるまで」にすると、はまる場所まで見えます。</li>
+        </ul></div>`,
+      buttons: [{ label: '閉じる', v: 'ok', def: true, cancel: true }],
+    });
+  }
+
+  // ---------- お面の紹介 ----------
+  function maskIntro() {
+    const cards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(t => {
+      const m = MG.masks.INFO[t];
+      return `<div class="maskcard"><canvas data-t="${t}" class="sunken"></canvas><div><div class="nm">${m.name}<small>${m.yomi}</small></div><div class="ds">${m.desc}</div></div></div>`;
+    }).join('');
+    return dialog({
+      title: 'お面の紹介', width: 860, icon: 3,
+      body: `<div class="maskgrid">${cards}</div>`,
+      buttons: [{ label: '閉じる', v: 'ok', def: true, cancel: true }],
+      onOpen(win) {
+        let tick = 0;
+        const paint = () => win.querySelectorAll('canvas[data-t]').forEach((c, i) => {
+          const blink = ((tick + i * 3) % 23) === 0;
+          MG.masks.paint(c, Number(c.dataset.t), blink ? 'b' : 'n', A.scale);
+        });
+        paint();
+        const id = setInterval(() => { if (!win.isConnected) { clearInterval(id); return; } tick++; paint(); }, 160);
+      },
+    });
+  }
+
+  function about() {
+    return dialog({
+      title: 'バージョン情報', width: 560, icon: 4,
+      body: `<canvas class="sunken" id="aboutCv" style="width:500px;height:140px;display:block;margin:0 auto 10px"></canvas>
+        <p><b>ATSUSHI'S MASK GALLERY</b><br>あつしの縁日お面射的　Ver.${MG.VERSION}</p>
+        <p style="font-size:17px">お面の絵も、音も、音楽も、すべてプログラムで作っています。<br>このゲームは Mac の中だけで動き、ネットにはつながりません。</p>`,
+      buttons: [{ label: 'OK', v: 'ok', def: true, cancel: true }],
+      onOpen(win) { drawLogo(win.querySelector('#aboutCv'), false); },
+    });
+  }
+
+  function pauseDialog() {
+    return dialog({
+      title: '一時停止', width: 460, icon: 8,
+      body: '<p style="font-size:22px;text-align:center;margin:10px 0">ひと休み中です。</p>',
+      buttons: [{ label: 'つづける', v: 'resume', def: true, cancel: true }, { label: 'やり直す', v: 'restart' }, { label: 'タイトルへ', v: 'title' }],
+      center: true,
+    });
+  }
+
+  function confirm(title, msg, yes, no) {
+    return dialog({
+      title, width: 500, icon: 2,
+      body: `<p>${msg}</p>`,
+      buttons: [{ label: yes || 'はい', v: 'yes', def: true }, { label: no || 'いいえ', v: 'no', cancel: true }],
+      center: true,
+    }).then(v => v === 'yes');
+  }
+
+  function init(app) {
+    A = app;
+    buildMenubar();
+    buildSide();
+  }
+
+  return { init, updateSide, dialog, dialogKey, anyDialog, closeAll, menuOpen, closeMenu, showMenu,
+    title, stageSelect, result, nameEntry, highScores, settings, help, maskIntro, about, pauseDialog, confirm, drawLogo };
+})();
+
+</script>
+<script>
+'use strict';
+// =============================================================
+//  全体のまとめ役: 始める・止める・終わる、マウスとキー、保存、
+//  タイトルの後ろで動く見本、毎フレームの描画
+// =============================================================
+
+MG.app = (function () {
+  const U = MG.util, G = MG.GEOM, L = MG.LAYOUT;
+  // 確認用に ?testsave=1 を付けたときは、本当の記録とは別の場所に保存する
+  const SAVE_KEY = 'atsushi-mask-gallery-v1' + (/[?&]testsave=1/.test(location.search) ? '-test' : '');
+  const SPEEDS = [900, 1300, 1800];
+  const A = {
+    state: 'boot',        // title / play / result
+    game: null,
+    demo: null,           // タイトルの後ろで動く見本
+    scale: 1,
+    paused: false,
+    softPaused: false,    // メニューを開いている間だけ止める
+    save: null,
+    lastCfg: null,
+  };
+
+  // ---------- 保存 ----------
+  // 記録 (最高点・ハイスコア) は盤の広さ (10 / 12 / 13列) ごとに分ける。広さで難しさが変わるため。
+  // どの面までクリアしたか (次の面が選べるか) は、広さに関係なく共通
+  const newRec = () => ({ best: {}, endless: [], daily: {} });
+  function defaults() {
+    return {
+      v: 2,
+      settings: { guide: 2, speed: 1, difficulty: 1, sfx: true, music: true, vol: 0.8, musicVol: 0.5, shake: true, relaxTypes: 5, cols: 10 },
+      stage: { cleared: {} },
+      recs: { 10: newRec(), 12: newRec(), 13: newRec() },
+      recent: [],          // 最近のステージで使ったお題 (続けて同じにならないように)
+      name: 'あつし',
+    };
+  }
+  function load() {
+    const d = defaults();
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (s && (s.v === 1 || s.v === 2)) {
+        Object.assign(d.settings, s.settings || {});
+        d.stage.cleared = (s.stage && s.stage.cleared) || {};
+        d.name = s.name || d.name;
+        if (s.v === 1) {
+          // 前の版の記録は 10列の記録として引きつぐ
+          d.recs[10] = { best: (s.stage && s.stage.best) || {}, endless: Array.isArray(s.endless) ? s.endless : [], daily: s.daily || {} };
+        } else {
+          for (const k of Object.keys(s.recs || {})) d.recs[k] = Object.assign(newRec(), s.recs[k]);
+          d.recent = Array.isArray(s.recent) ? s.recent : [];
+        }
+      }
+    } catch (e) { /* 読めなければ初めから */ }
+    if ([10, 12, 13].indexOf(d.settings.cols) < 0) d.settings.cols = 10;
+    return d;
+  }
+  // 今の盤の広さの記録
+  A.rec = function (cols) {
+    const k = String(cols || G.W);
+    return A.save.recs[k] || (A.save.recs[k] = newRec());
+  };
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(A.save)); } catch (e) { /* 保存できない環境 */ }
+  }
+  A.persist = persist;
+  A.unlockedStages = function () {
+    let n = 1;
+    for (let i = 0; i < MG.STAGES.length; i++) if (A.save.stage.cleared[i]) n = Math.max(n, i + 2);
+    return Math.min(MG.STAGES.length, n);
+  };
+
+  A.applySettings = function () {
+    const s = A.save.settings;
+    MG.audio.setConf({ sfx: s.sfx, music: s.music, vol: s.vol, musicVol: s.musicVol });
+    if (s.music && A.audioReady && !document.hidden) MG.audio.startMusic(); else MG.audio.stopMusic();
+    persist();
+  };
+
+  // ---------- 始める ----------
+  A.start = function (cfg) {
+    MG.ui.closeAll();
+    MG.ui.closeMenu();
+    unlockAudio();
+    const s = A.save.settings;
+    applyCols();
+    const full = Object.assign({ speed: SPEEDS[s.speed], difficulty: s.difficulty, relaxTypes: s.relaxTypes, recent: A.save.recent }, cfg);
+    A.game = new MG.Game(full);
+    A.lastCfg = cfg;
+    if (A.game.mode === 'stage') {
+      const id = A.game.motif.id;
+      A.lastCfg = { mode: 'stage', stage: A.game.stageIndex, boardSeed: A.game.boardSeed, motif: id, exact: true };
+      if (!cfg.exact) { A.save.recent = [id].concat(A.save.recent.filter(x => x !== id)).slice(0, 12); persist(); }
+    }
+    A.demo = null;
+    A.state = 'play';
+    A.paused = false; A.softPaused = false;
+    MG.fx.reset(); MG.render.reset();
+    A.game.setAngle(Math.PI / 2);
+    MG.ui.updateSide(true);
+    if (A.game.mode === 'stage') MG.fx.showBanner(`ステージ ${A.game.stageIndex + 1}`, A.game.motif.name, { max: 1.8, y: 420 });
+    else MG.fx.showBanner(A.game.title, A.game.mode === 'daily' ? U.today().text : '', { max: 1.6, y: 420 });
+  };
+
+  A.restart = async function (ask) {
+    if (!A.lastCfg) return;
+    if (ask && A.game && A.game.shots > 0 && A.game.status !== 'over' && A.game.status !== 'clear') {
+      const was = A.paused;
+      A.paused = true;
+      const ok = await MG.ui.confirm('やり直し', 'いまの遊びをやめて、最初からやり直しますか?');
+      A.paused = was;
+      if (!ok) return;
+    }
+    A.start(A.lastCfg);
+  };
+
+  A.toTitle = async function (ask) {
+    if (ask && A.state === 'play' && A.game && A.game.shots > 0 && A.game.status !== 'over') {
+      const was = A.paused;
+      A.paused = true;
+      const ok = await MG.ui.confirm('タイトルへ', 'いまの遊びをやめて、タイトルへ戻りますか?');
+      A.paused = was;
+      if (!ok) return;
+    }
+    MG.ui.closeAll();
+    A.game = null;
+    A.state = 'title';
+    A.paused = false;
+    MG.fx.reset(); MG.render.reset();
+    applyCols();
+    newDemo();
+    MG.ui.updateSide(true);
+    MG.ui.title();
+  };
+
+  A.pause = async function (soft) {
+    if (A.state !== 'play' || !A.game) return;
+    if (soft) { if (!A.paused) { A.softPaused = true; A.paused = true; } return; }
+    if (MG.ui.anyDialog()) return;
+    A.paused = true;
+    const v = await MG.ui.pauseDialog();
+    if (v === 'restart') { A.paused = false; A.restart(true); return; }
+    if (v === 'title') { A.paused = false; A.toTitle(true); return; }
+    A.paused = false;
+  };
+  A.resume = function (soft) {
+    if (soft && A.softPaused) { A.softPaused = false; A.paused = false; }
+  };
+
+  A.swap = function () {
+    if (A.state === 'play' && A.game && !A.paused) A.game.swap();
+  };
+
+  // ---------- 終わったとき ----------
+  async function finish(kind) {
+    const g = A.game;
+    if (!g || A.state !== 'play') return;
+    if (g.mode === 'relax') {
+      if (kind === 'clear') {
+        setTimeout(() => { if (A.game === g) g.nextRelaxBoard(); }, 1600);
+        return;
+      }
+      A.state = 'result';
+      await wait(1800);
+      if (A.game !== g) return;
+      const v = await MG.ui.dialog({
+        title: 'のんびり', width: 520, icon: 4,
+        body: '<p>棚がいっぱいになりました。<br>新しい棚で続けますか? (得点はそのまま)</p>',
+        buttons: [{ label: '新しい棚で続ける', v: 'go', def: true }, { label: 'タイトルへ', v: 'title', cancel: true }],
+        center: true, clearShade: true,
+      });
+      if (A.game !== g) return;
+      if (v === 'go') { g.nextRelaxBoard(); A.state = 'play'; MG.render.reset(); }
+      else A.toTitle();
+      return;
+    }
+    A.state = 'result';
+    const sv = A.save;
+    let newBest = false, bonus = 0;
+    const ev = g._clearEvent;
+    if (ev) bonus = ev.bonus;
+    const rec = A.rec();
+    if (g.mode === 'stage') {
+      const i = g.stageIndex;
+      if (kind === 'clear') {
+        sv.stage.cleared[i] = true;
+        if (!rec.best[i] || g.score > rec.best[i]) { newBest = true; rec.best[i] = g.score; }
+      }
+    } else if (g.mode === 'daily') {
+      const d = rec.daily[g.day];
+      if (!d || g.score > d.score) { newBest = true; rec.daily[g.day] = { score: g.score, cleared: kind === 'clear' || !!(d && d.cleared), shots: g.shots }; }
+      else if (kind === 'clear' && !d.cleared) d.cleared = true;
+    }
+    persist();
+    await wait(kind === 'clear' ? 2300 : 1900);
+    if (A.game !== g) return;
+    let me = null;
+    if (g.mode === 'endless') {
+      const list = rec.endless;
+      const rank = list.filter(e => e.score >= g.score).length + 1;
+      if (g.score > 0 && rank <= 10) {
+        const name = await MG.ui.nameEntry(g.score, rank);
+        sv.name = name;
+        me = { name, score: g.score, level: g.level, prizes: g.prizes, date: U.today().text };
+        list.splice(rank - 1, 0, me);
+        list.length = Math.min(list.length, 10);
+        newBest = rank === 1;
+        persist();
+      }
+    }
+    if (A.game !== g) return;
+    const v = await MG.ui.result({ kind, game: g, newBest, bonus });
+    if (A.game !== g) return;
+    if (v === 'next') A.start({ mode: 'stage', stage: g.stageIndex + 1 });
+    else if (v === 'retry') A.start(A.lastCfg);
+    else if (v === 'list') { await A.toTitle(); MG.ui.stageSelect(); }
+    else if (v === 'scores') { await A.toTitle(); MG.ui.highScores('endless', me); }
+    else A.toTitle();
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------- ゲームの出来事 → 音と飾り ----------
+  function handleEvents(g, quiet) {
+    const evs = g.events;
+    g.events = [];
+    for (const e of evs) onEvent(e, g, quiet);
+  }
+  function onEvent(e, g, quiet) {
+    MG.render.onEvent(e, g);
+    const P = (n, o) => { if (!quiet) MG.audio.play(n, o); };
+    const FX = L.FX, FY = L.FY;
+    switch (e.t) {
+      case 'fire': P('fire'); break;
+      case 'bounce': P('bounce'); break;
+      case 'stick': P('stick'); break;
+      case 'pop': {
+        const cx = FX + e.x, cy = FY + e.y;
+        const cells = e.cells.slice().sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y));
+        cells.forEach((p, i) => MG.fx.pop(FX + p.x, FY + p.y, p.v, i * 0.035));
+        if (e.bomb) {
+          MG.fx.burst(cx, cy, ['#ffd166', '#ff6a4d', '#ffffff', '#7fd8ff'], 70, 480, { g: 200, life: 1.0, size: 3, twinkle: true });
+          MG.fx.ring(cx, cy, 'rgba(255,220,150,0.9)', 0.5, 150);
+          P('bomb');
+        } else if (e.rainbow) P('rainbow');
+        P('pop', { n: e.cells.length, streak: e.streak });
+        if (e.streak >= 2) MG.fx.text(`${e.streak} 回つづけて当てた!`, U.clamp(cx, 190, L.CW - 190), cy + 44, { size: 23, color: '#a8f0ff', stroke: '#06283a', delay: 0.15, vy: -20 });
+        break;
+      }
+      case 'drop': {
+        const n = e.cells.length;
+        let sx = 0, sy = 0;
+        e.cells.forEach(p => {
+          MG.fx.fall(FX + p.x, FY + p.y, p.v, 0.04 + Math.random() * 0.1);
+          sx += p.x; sy += p.y;
+        });
+        P('drop', { n });
+        MG.fx.text(`景品 ${n} 個! +${U.fmt(e.points)}`, U.clamp(FX + sx / n, 200, L.CW - 200), FY + sy / n + 10, { size: Math.min(40, 25 + n * 1.5), color: '#ffe066', delay: 0.3, max: 1.4 });
+        if (n >= 5) MG.fx.fireworksShow(Math.min(6, 1 + Math.floor(n / 4)));
+        break;
+      }
+      case 'score': MG.fx.text(`+${U.fmt(e.gained)}`, FX + e.x, FY + e.y - 14, { size: 28 }); break;
+      case 'lantern':
+        if (e.off) { P('lanternOff'); MG.fx.text('提灯がひとつ消えた', L.CW / 2, 150, { size: 22, color: '#fff3c0', vy: 10, max: 1.4 }); }
+        else {
+          P('lantern');
+          if (g.lanterns && e.lit === g.lanterns - 1) setTimeout(() => P('warn'), 220);
+        }
+        break;
+      case 'ceiling':
+        P('ceiling');
+        MG.fx.text('ドン! 棚が下がった', L.CW / 2, FY + 470, { size: 38, color: '#ffc0b0', stroke: '#3a0606', max: 1.5, vy: -12 });
+        for (let i = 0; i < 24; i++) MG.fx.burst(FX + Math.random() * G.FW, FY + g.board.ceilY(), ['rgba(220,190,150,1)'], 1, 80, { g: 300, life: 0.8, size: 2.2 });
+        break;
+      case 'push': P('push'); break;
+      case 'level': P('level'); MG.fx.showBanner(`レベル ${e.level}`, `お面が ${e.types} 種類に`, { color: 'blue', max: 1.9 }); break;
+      case 'allclear': P('allclear'); MG.fx.showBanner('全部落とした!', `ごほうび +${U.fmt(e.bonus)}`, { max: 2 }); MG.fx.fireworksShow(5); break;
+      case 'clear':
+        g._clearEvent = e;
+        if (quiet) { setTimeout(() => { if (A.demo === g) g.nextRelaxBoard(); }, 1500); break; }
+        P('clear');
+        MG.fx.showBanner('おみごと!', g.mode === 'relax' ? 'つぎの棚へ' : `ごほうび +${U.fmt(e.bonus)}`, { max: 2.4 });
+        MG.fx.fireworksShow(g.mode === 'relax' ? 4 : 9);
+        finish('clear');
+        break;
+      case 'over':
+        if (quiet) { setTimeout(() => { if (A.demo === g) newDemo(); }, 1500); break; }
+        P('over');
+        MG.fx.showBanner('ざんねん…', g.mode === 'relax' ? '棚がいっぱい' : '', { color: 'red', max: 2 });
+        finish('over');
+        break;
+      case 'swap': P('swap'); break;
+      case 'newboard': if (!quiet) MG.fx.text('つぎの棚', L.CW / 2, 430, { size: 40, max: 1.3, vy: -10 }); break;
+    }
+  }
+
+  // ---------- タイトルの見本 ----------
+  function newDemo() {
+    A.demo = new MG.Game({ mode: 'relax', seed: (Date.now() & 0xffff) + 1, speed: 1100, relaxTypes: 6 });
+    A.demo.setAngle(Math.PI / 2);
+    A.demo.target = null;
+    A.demo.wait = 1.2;
+  }
+  function demoAim(g) {
+    let best = Math.PI / 2, bs = -1;
+    for (let i = 0; i < 48; i++) {
+      const a = G.MIN_ANGLE + (i + Math.random()) / 48 * (Math.PI - 2 * G.MIN_ANGLE);
+      const t = g.board.trace(G.PIVOT_X, G.PIVOT_Y, a);
+      if (!t.cell) continue;
+      const b = g.board.clone();
+      const r = b.land(t.cell[0], t.cell[1], g.cur, t.hitType);
+      const sc = r.popped.length * 2 + r.dropped.length * 3 + Math.random() * 0.5;
+      if (sc > bs) { bs = sc; best = a; }
+    }
+    return best;
+  }
+  function demoStep(dt) {
+    const g = A.demo;
+    if (!g || g.status !== 'aim') return;
+    g.wait -= dt;
+    if (g.target == null) { if (g.wait < 0.6) g.target = demoAim(g); return; }
+    const d = g.target - g.angle;
+    const stepA = 1.4 * dt;
+    if (Math.abs(d) > stepA) g.setAngle(g.angle + Math.sign(d) * stepA);
+    else if (g.wait <= 0) { g.setAngle(g.target); g.fire(); g.target = null; g.wait = 1.1 + Math.random() * 0.6; }
+  }
+
+  // ---------- マウスとキー ----------
+  const keys = { left: false, right: false, shift: false, held: 0 };
+  let cv;
+  function canPlay() { return A.state === 'play' && A.game && !A.paused && !MG.ui.anyDialog() && !MG.ui.menuOpen(); }
+  // タイトルの窓を閉じて、見本だけが動いているとき
+  function titleWaiting() { return A.state === 'title' && !MG.ui.anyDialog() && !MG.ui.menuOpen(); }
+  A.titleWaiting = titleWaiting;
+  function toLogical(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * L.CW, y: (e.clientY - r.top) / r.height * L.CH };
+  }
+  function aimAt(p) {
+    const lp = MG.render.launcherPos();
+    let dx = p.x - lp.x, dy = lp.y - p.y;
+    if (dy < 12) dy = 12;
+    A.game.setAngle(Math.atan2(dy, dx));
+  }
+  function overNext(p) {
+    const n = MG.render.nextPos();
+    return Math.hypot(p.x - n.x, p.y - (n.y - 6)) < 48 || (Math.abs(p.x - n.x) < 50 && p.y > n.y + 48 && p.y < n.y + 76);
+  }
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    if (MG.audio.ensure()) {
+      audioUnlocked = true;
+      A.audioReady = true;
+      A.applySettings();
+    }
+  }
+  function bindInput() {
+    cv = document.getElementById('cv');
+    cv.addEventListener('mousemove', e => {
+      if (titleWaiting()) { cv.style.cursor = 'pointer'; return; }
+      if (!canPlay()) return;
+      const p = toLogical(e);
+      cv.style.cursor = overNext(p) ? 'pointer' : 'crosshair';
+      if (!overNext(p)) aimAt(p);
+    });
+    cv.addEventListener('mousedown', e => {
+      unlockAudio();
+      if (titleWaiting() && e.button === 0) { e.preventDefault(); MG.audio.play('click'); MG.ui.title(); return; }
+      if (!canPlay()) return;
+      e.preventDefault();
+      const p = toLogical(e);
+      if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { A.game.swap(); return; }
+      if (e.button !== 0) return;
+      if (overNext(p)) { A.game.swap(); return; }
+      aimAt(p);
+      A.game.fire();
+    });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
+    cv.addEventListener('wheel', e => {
+      if (!canPlay()) return;
+      e.preventDefault();
+      const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+      A.game.setAngle(A.game.angle - d * 0.0012);
+    }, { passive: false });
+    document.addEventListener('mousedown', () => unlockAudio(), true);
+    window.addEventListener('keydown', e => {
+      unlockAudio();
+      if (MG.ui.menuOpen()) { if (e.key === 'Escape') { e.preventDefault(); MG.ui.closeMenu(); } return; }
+      if (MG.ui.anyDialog()) { MG.ui.dialogKey(e); return; }
+      if (e.metaKey) return;
+      const k = e.key;
+      if (k === 'F1') { e.preventDefault(); if (A.state === 'play') A.pause(true); MG.ui.help().then(() => A.resume(true)); return; }
+      if (k === 'F2') { e.preventDefault(); A.restart(true); return; }
+      if (A.state === 'title') {
+        // スペースで開いたときは、離したキーでボタンが押されないよう、ボタンを選ばずに開く
+        if ((k === ' ' || k === 'Enter') && !e.repeat && titleWaiting()) { e.preventDefault(); MG.audio.play('click'); MG.ui.title({ byKey: true }); }
+        return;
+      }
+      if (A.state !== 'play' || !A.game) return;
+      if (k === 'ArrowLeft') { e.preventDefault(); keys.left = true; }
+      else if (k === 'ArrowRight') { e.preventDefault(); keys.right = true; }
+      else if (k === ' ' || k === 'ArrowUp' || k === 'Enter') { e.preventDefault(); if (!e.repeat && canPlay()) A.game.fire(); }
+      else if (k === 'Tab' || k === 'ArrowDown' || k === 'x' || k === 'X') { e.preventDefault(); if (!e.repeat && canPlay()) A.game.swap(); }
+      else if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); A.pause(); }
+      keys.shift = e.shiftKey;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'ArrowRight') keys.right = false;
+      keys.shift = e.shiftKey;
+      if (!keys.left && !keys.right) keys.held = 0;
+    });
+    window.addEventListener('blur', () => { keys.left = keys.right = false; keys.held = 0; });
+    document.addEventListener('visibilitychange', () => {
+      if (MG.debug.noAutoPause) return;
+      if (document.hidden) {
+        MG.audio.stopMusic();
+        if (A.state === 'play' && !A.paused && !MG.ui.anyDialog()) A.pause();
+      } else A.applySettings();
+    });
+  }
+  function keyAim(dt) {
+    if (!(keys.left || keys.right) || !canPlay()) return;
+    keys.held += dt;
+    const rate = keys.shift ? 0.22 : keys.held > 0.45 ? 1.5 : 0.75;
+    A.game.setAngle(A.game.angle + (keys.left ? 1 : -1) * rate * dt);
+  }
+
+  // ---------- 大きさ ----------
+  // 全体の大きさ: 盤 (canvas) + 右の表示。10列で 1100 × 960
+  function stageSize() { return { w: L.CW + 380, h: 960 }; }
+  // 設定の列の数に合わせる (遊んでいる途中は変えない)
+  function applyCols() {
+    const want = A.save.settings.cols || 10;
+    const changed = G.W !== want;
+    if (changed) MG.setCols(want);
+    const sz = stageSize();
+    document.getElementById('stage').style.width = sz.w + 'px';
+    document.getElementById('cvwrap').style.width = L.CW + 'px';
+    document.getElementById('cv').style.width = L.CW + 'px';
+    // Mac のアプリなら、窓の縦横の割合も変えてもらう (お面の大きさを変えずに窓が横に広がる)
+    try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stage) window.webkit.messageHandlers.stage.postMessage(sz); } catch (e) { /* ブラウザでは何もしない */ }
+    if (changed) fit();
+    return changed;
+  }
+  A.applyCols = function () {
+    // タイトルにいるときはすぐに変える (見本の盤も作り直す)
+    if (A.state === 'play' || A.state === 'result') return false;
+    const changed = applyCols();
+    if (changed && A.state === 'title') { MG.fx.reset(); MG.render.reset(); newDemo(); MG.ui.updateSide(true); }
+    return changed;
+  };
+  function fit() {
+    const sz = stageSize(), W = sz.w, H = sz.h;
+    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const st = document.getElementById('stage');
+    st.style.transform = `scale(${s})`;
+    st.style.left = Math.max(0, (window.innerWidth - W * s) / 2) + 'px';
+    st.style.top = Math.max(0, (window.innerHeight - H * s) / 2) + 'px';
+    A.scale = s;
+    MG.render.resize(s);
+    MG.ui.updateSide(true);
+  }
+
+  // ---------- 毎フレーム ----------
+  let last = 0, odd = false;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000));
+    last = ts;
+    step(dt);
+  }
+  function step(dt, noDraw) {
+    // 窓が開いていて、動くものが少ないときは半分の回数だけ描く (熱くならないように)
+    odd = !odd;
+    const lazy = !noDraw && (MG.ui.anyDialog() || A.paused) && !MG.fx.busy();
+    if (A.state === 'play' && A.game && !A.paused) {
+      keyAim(dt);
+      A.game.update(dt);
+      handleEvents(A.game, false);
+    } else if (A.state === 'play' && A.game) {
+      handleEvents(A.game, false);
+    }
+    if (A.state === 'result' && A.game) handleEvents(A.game, false);
+    if (A.state === 'title' && A.demo) {
+      demoStep(dt);
+      A.demo.update(dt);
+      handleEvents(A.demo, true);
+    }
+    if (lazy && odd) return;
+    MG.fx.update(lazy ? dt * 2 : dt);
+    if (noDraw) { MG.render.st.time += dt; return; }
+    const shown = A.state === 'title' ? A.demo : A.game;
+    MG.render.frame(shown, { guide: A.state === 'title' ? 0 : A.save.settings.guide, shake: A.save.settings.shake, prompt: titleWaiting() }, lazy ? dt * 2 : dt);
+    MG.ui.updateSide();
+  }
+
+  A.afterDialog = function () {};
+
+  // ---------- 起動 ----------
+  function boot() {
+    A.save = load();
+    MG.render.init(document.getElementById('cv'));
+    MG.ui.init(A);
+    bindInput();
+    window.addEventListener('resize', fit);
+    // 確認用: ?cols=12 で盤の広さを変えて始める
+    const q0 = new URLSearchParams(location.search);
+    if (q0.get('cols')) A.save.settings.cols = Number(q0.get('cols'));
+    applyCols();
+    fit();
+    MG.audio.setConf({ sfx: A.save.settings.sfx, music: A.save.settings.music, vol: A.save.settings.vol, musicVol: A.save.settings.musicVol });
+    // 確認用: ?play=stage&stage=3 などで、すぐ始める
+    const q = new URLSearchParams(location.search);
+    if (q.get('play')) {
+      A.state = 'title';
+      A.start({ mode: q.get('play'), stage: Number(q.get('stage') || 1) - 1, seed: q.get('seed') ? Number(q.get('seed')) : undefined });
+    } else {
+      A.toTitle();
+    }
+    requestAnimationFrame(ts => { last = ts; loop(ts); });
+  }
+
+  // ---------- 確認用の道具 ----------
+  MG.debug = {
+    state() {
+      const g = A.game;
+      return { state: A.state, paused: A.paused, dialogs: MG.ui.anyDialog(), scale: A.scale, cols: G.W,
+        game: g ? { mode: g.mode, motif: g.motif && g.motif.id, status: g.status, score: g.score, shots: g.shots, lit: g.lit, lanterns: g.lanterns, cur: g.cur, next: g.next, angle: g.angle, board: g.board.toText() } : null };
+    },
+    aimDeg(d) { if (A.game) A.game.setAngle(d * Math.PI / 180); },
+    fire() { return A.game && A.game.fire(); },
+    setBoard(lines) { if (A.game) { const b = MG.boardFromText(lines); A.game.board = b; } },
+    // 一番よさそうな所へ撃つ (確認用)
+    autoShot() { if (!A.game || A.game.status !== 'aim') return false; A.game.setAngle(demoAim(A.game)); return A.game.fire(); },
+    finish(kind) { if (!A.game) return; A.game.status = kind; A.game.emit({ t: kind, bonus: 1200 }); },
+    // 1秒あたりの描いた回数を数える
+    fps(sec) {
+      return new Promise(res => {
+        let n = 0; const t0 = performance.now();
+        const f = () => { n++; if (performance.now() - t0 < (sec || 2) * 1000) requestAnimationFrame(f); else res(Math.round(n / ((performance.now() - t0) / 1000))); };
+        requestAnimationFrame(f);
+      });
+    },
+    // 時間を進める (画面が裏にあって動かないときの確認用)
+    tick(sec) { const n = Math.round((sec || 0.5) * 60); for (let i = 0; i < n; i++) step(1 / 60, i < n - 1); return MG.debug.state(); },
+    start: A.start, toTitle: A.toTitle,
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  return A;
+})();
+
+</script>
+</body>
+</html>

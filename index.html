@@ -61,17 +61,19 @@
     display: grid; gap: 28px;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   }
+  .tilebox { position: relative; display: flex; transition: transform .15s; }
+  .tilebox:hover, .tilebox:focus-within { transform: translateY(-4px); }
   .tile {
+    flex: 1;
     display: flex; flex-direction: column;
     color: inherit; text-decoration: none;
     background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
     border: 2px solid var(--line);
     border-radius: 18px; overflow: hidden;
     box-shadow: 0 0 0 1px rgba(140, 170, 255, .12) inset, 0 8px 20px rgba(0, 0, 0, .55);
-    transition: transform .15s, box-shadow .15s, border-color .15s;
+    transition: box-shadow .15s, border-color .15s;
   }
   .tile:hover, .tile:focus-visible {
-    transform: translateY(-4px);
     border-color: var(--glow);
     box-shadow: 0 0 22px rgba(88, 207, 255, .7), 0 12px 26px rgba(0, 0, 0, .6);
   }
@@ -121,6 +123,16 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
   }
 
+  /* 最初期版へのリンク (タイルの右下に小さく) */
+  .orig {
+    position: absolute; right: 16px; bottom: 18px; z-index: 2;
+    padding: 1px 10px; border-radius: 999px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+    color: var(--dim); text-decoration: none;
+    background: rgba(6, 10, 34, .7); border: 1px solid rgba(154, 169, 224, .45);
+  }
+  .orig:hover, .orig:focus-visible { color: var(--text); border-color: var(--glow); outline: none; box-shadow: 0 0 10px rgba(88, 207, 255, .6); }
+  .tile.has-orig .marks { padding-right: 120px; }
   /* 下の説明 */
   footer {
     margin-top: 48px; padding: 20px 24px;
@@ -140,8 +152,8 @@
     header .banner { border-radius: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tile { transition: none; }
-    .tile:hover, .tile:focus-visible { transform: none; }
+    .tilebox { transition: none; }
+    .tilebox:hover, .tilebox:focus-within { transform: none; }
   }
 </style>
 </head>
@@ -157,115 +169,144 @@
     <section>
       <h2>じっくり遊ぶ</h2>
       <div class="grid">
-      <a class="tile" href="games/tokyo-drive.html" target="_blank" data-updated="2026-12-15">
-        <span class="pic"><img class="shot" src="img/tiles/tokyo-drive.jpg?v=21f28d12" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/tokyo-drive.png?v=bf86fa54" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">TOKYO DRIVE &#x27;85</span>
-          <span class="desc">1985年の東京の町を、5速マニュアルのセダンで走ります。クラッチもギアも自分で操作。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/f15j.html" target="_blank" data-updated="2026-12-02">
-        <span class="pic"><img class="shot" src="img/tiles/f15j.jpg?v=2f9706e1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/f15j.png?v=8c4469c1" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">F-15J EAGLE</span>
-          <span class="desc">航空自衛隊の F-15J で小松基地から。離着陸・編隊・空戦・爆撃の訓練。教官の声つき。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/road-trip.html" target="_blank" data-updated="2026-10-22">
-        <span class="pic"><img class="shot" src="img/tiles/road-trip.jpg?v=a36e0738" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/road-trip.png?v=bedd383a" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">ROAD TRIP &#x27;69</span>
-          <span class="desc">1969年の夏、カリフォルニア風の田舎を、60年代のアメ車で気ままにドライブ。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/polygon-fight.html" target="_blank" data-updated="2026-11-26">
-        <span class="pic"><img class="shot" src="img/tiles/polygon-fight.jpg?v=aeaf6e58" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/polygon-fight.png?v=39bd64bc" alt="" width="96" height="96"><span class="rec">おすすめ！</span><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">ポリゴンファイト&#x27;97</span>
-          <span class="desc">90年代のフリーソフト風。白いポリゴン人形で、赤いやつと戦う格闘ゲーム。</span>
-          <span class="marks"><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/mask-gallery.html" target="_blank" data-updated="2026-11-18">
-        <span class="pic"><img class="shot" src="img/tiles/mask-gallery.jpg?v=2d951ce1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/mask-gallery.png?v=9584b319" alt="" width="96" height="96"><span class="rec">おすすめ！！</span><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">お面的射</span>
-          <span class="desc">縁日の射的屋さん。同じお面を3つ以上そろえると、花火になって消えます。</span>
-          <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/airliner.html" target="_blank" data-updated="2026-10-14">
-        <span class="pic"><img class="shot" src="img/tiles/airliner.jpg?v=a82cd40b" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">旅客機フライトシム</span>
-          <span class="desc">A320 クラスの旅客機を操縦。離陸・着陸進入・巡航から選べます。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span><span class="mark pad">ゲームパッド可</span><span class="mark net">ネットが要る</span></span>
-        </span>
-      </a>
+      <div class="tilebox">
+        <a class="tile" href="games/tokyo-drive.html" target="_blank" data-updated="2026-12-15">
+          <span class="pic"><img class="shot" src="img/tiles/tokyo-drive.jpg?v=21f28d12" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/tokyo-drive.png?v=bf86fa54" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">TOKYO DRIVE &#x27;85</span>
+            <span class="desc">1985年の東京の町を、5速マニュアルのセダンで走ります。クラッチもギアも自分で操作。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/f15j.html" target="_blank" data-updated="2026-12-02">
+          <span class="pic"><img class="shot" src="img/tiles/f15j.jpg?v=2f9706e1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/f15j.png?v=8c4469c1" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">F-15J EAGLE</span>
+            <span class="desc">航空自衛隊の F-15J で小松基地から。離着陸・編隊・空戦・爆撃の訓練。教官の声つき。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/road-trip.html" target="_blank" data-updated="2026-10-22">
+          <span class="pic"><img class="shot" src="img/tiles/road-trip.jpg?v=a36e0738" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/road-trip.png?v=bedd383a" alt="" width="96" height="96"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">ROAD TRIP &#x27;69</span>
+            <span class="desc">1969年の夏、カリフォルニア風の田舎を、60年代のアメ車で気ままにドライブ。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark pad">ゲームパッド可</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/polygon-fight.html" target="_blank" data-updated="2026-11-26">
+          <span class="pic"><img class="shot" src="img/tiles/polygon-fight.jpg?v=aeaf6e58" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/polygon-fight.png?v=39bd64bc" alt="" width="96" height="96"><span class="rec">おすすめ！</span><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">ポリゴンファイト&#x27;97</span>
+            <span class="desc">90年代のフリーソフト風。白いポリゴン人形で、赤いやつと戦う格闘ゲーム。</span>
+            <span class="marks"><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/mask-gallery.html" target="_blank" data-updated="2026-11-18">
+          <span class="pic"><img class="shot" src="img/tiles/mask-gallery.jpg?v=2d951ce1" alt="" width="800" height="500" loading="lazy"><img class="icon" src="img/icons/mask-gallery.png?v=9584b319" alt="" width="96" height="96"><span class="rec">おすすめ！！</span><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">お面的射</span>
+            <span class="desc">縁日の射的屋さん。同じお面を3つ以上そろえると、花火になって消えます。</span>
+            <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/airliner.html" target="_blank" data-updated="2026-10-14">
+          <span class="pic"><img class="shot" src="img/tiles/airliner.jpg?v=a82cd40b" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">旅客機フライトシム</span>
+            <span class="desc">A320 クラスの旅客機を操縦。離陸・着陸進入・巡航から選べます。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span><span class="mark pad">ゲームパッド可</span><span class="mark net">ネットが要る</span></span>
+          </span>
+        </a>
+      </div>
       </div>
     </section>
     <section>
       <h2>気軽に遊ぶ</h2>
       <div class="grid">
-      <a class="tile" href="games/missile-defence.html" target="_blank" data-updated="2026-12-16">
-        <span class="pic"><img class="shot" src="img/tiles/missile-defence.jpg?v=b01aa7ab" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">Missile Defence</span>
-          <span class="desc">空から降ってくるミサイルを、クリックした場所の爆発で撃ち落として町を守る。難しさはいつでも下げられ、何度でも続けられます。</span>
-          <span class="marks"><span class="mark mouse">マウス</span><span class="mark phone">スマホ可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/galaxy-defense.html" target="_blank" data-updated="2026-07-13">
-        <span class="pic"><img class="shot" src="img/tiles/galaxy-defense.jpg?v=112f4638" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">銀河防衛隊</span>
-          <span class="desc">迫ってくる敵を撃ち落とすシューティング。スマホは指でなぞって移動します。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/block-kuzushi.html" target="_blank" data-updated="2026-12-15">
-        <span class="pic"><img class="shot" src="img/tiles/block-kuzushi.jpg?v=8b4301ed" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">ブロックくずし</span>
-          <span class="desc">板を動かしてボールを打ち返し、ブロックをくずす定番ゲーム。</span>
-          <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/ochimono-puzzle.html" target="_blank" data-updated="2026-12-16">
-        <span class="pic"><img class="shot" src="img/tiles/ochimono-puzzle.jpg?v=50c3bac0" alt="" width="800" height="500" loading="lazy"><span class="rec">おすすめ！！</span><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">落ち物パズル</span>
-          <span class="desc">落ちてくるブロックを回して並べ、横一列そろえて消すパズル。日本語・英語・中国語・ラテン語で遊べます。</span>
-          <span class="marks"><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/colorfall.html" target="_blank" data-updated="2026-10-23">
-        <span class="pic"><img class="shot" src="img/tiles/colorfall.jpg?v=3bd6b357" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">カラーフォール</span>
-          <span class="desc">落ちてくるブロックを、横・縦・斜めに同じ色3つ以上そろえて消すパズル。</span>
-          <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/danmaku-kampf.html" target="_blank" data-updated="2026-10-23">
-        <span class="pic"><img class="shot" src="img/tiles/danmaku-kampf.jpg?v=2a85fad4" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">Danmaku Kampf</span>
-          <span class="desc">雨のような弾をくぐり抜ける弾幕シューティング。</span>
-          <span class="marks"><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
-      <a class="tile" href="games/quantum-artillery.html" target="_blank" data-updated="2026-10-23">
-        <span class="pic"><img class="shot" src="img/tiles/quantum-artillery.jpg?v=869ffa0b" alt="" width="800" height="500" loading="lazy"><span class="rec">おすすめ！</span><span class="play">▶ 遊ぶ</span></span>
-        <span class="body">
-          <span class="name">Quantum Artillery</span>
-          <span class="desc">大砲の角度を決めて、的をねらい撃つ砲撃ゲーム。</span>
-          <span class="marks"><span class="mark kb">キーボード</span></span>
-        </span>
-      </a>
+      <div class="tilebox">
+        <a class="tile" href="games/missile-defence.html" target="_blank" data-updated="2026-12-16">
+          <span class="pic"><img class="shot" src="img/tiles/missile-defence.jpg?v=b01aa7ab" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">Missile Defence</span>
+            <span class="desc">空から降ってくるミサイルを、クリックした場所の爆発で撃ち落として町を守る。難しさはいつでも下げられ、何度でも続けられます。</span>
+            <span class="marks"><span class="mark mouse">マウス</span><span class="mark phone">スマホ可</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/galaxy-defense.html" target="_blank" data-updated="2026-07-13">
+          <span class="pic"><img class="shot" src="img/tiles/galaxy-defense.jpg?v=112f4638" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">銀河防衛隊</span>
+            <span class="desc">迫ってくる敵を撃ち落とすシューティング。スマホは指でなぞって移動します。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark phone">スマホ可</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/block-kuzushi.html" target="_blank" data-updated="2026-12-15">
+          <span class="pic"><img class="shot" src="img/tiles/block-kuzushi.jpg?v=8b4301ed" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">ブロックくずし</span>
+            <span class="desc">板を動かしてボールを打ち返し、ブロックをくずす定番ゲーム。</span>
+            <span class="marks"><span class="mark mouse">マウス</span><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile" href="games/ochimono-puzzle.html" target="_blank" data-updated="2026-12-16">
+          <span class="pic"><img class="shot" src="img/tiles/ochimono-puzzle.jpg?v=50c3bac0" alt="" width="800" height="500" loading="lazy"><span class="rec">おすすめ！！</span><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">落ち物パズル</span>
+            <span class="desc">落ちてくるブロックを回して並べ、横一列そろえて消すパズル。日本語・英語・中国語・ラテン語で遊べます。</span>
+            <span class="marks"><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="tilebox">
+        <a class="tile has-orig" href="games/colorfall.html" target="_blank" data-updated="2026-12-17">
+          <span class="pic"><img class="shot" src="img/tiles/colorfall.jpg?v=5649951d" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">カラーフォール</span>
+            <span class="desc">落ちてくるブロックを、横・縦・斜めに同じ色3つ以上そろえて消すパズル。お題をクリアして景品を集めよう。</span>
+            <span class="marks"><span class="mark kb">キーボード</span><span class="mark mouse">マウス</span><span class="mark phone">スマホ可</span></span>
+          </span>
+        </a>
+        <a class="orig" href="games/colorfall-original.html" target="_blank" title="最初期版 (元のまま)">Original ver.</a>
+      </div>
+      <div class="tilebox">
+        <a class="tile has-orig" href="games/danmaku-kampf.html" target="_blank" data-updated="2026-12-17">
+          <span class="pic"><img class="shot" src="img/tiles/danmaku-kampf.jpg?v=a02d4982" alt="" width="800" height="500" loading="lazy"><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">Danmaku Kampf</span>
+            <span class="desc">雨のような弾をくぐり抜ける弾幕シューティング。L キーでいつでも やさしくできる。</span>
+            <span class="marks"><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+        <a class="orig" href="games/danmaku-kampf-original.html" target="_blank" title="最初期版 (元のまま)">Original ver.</a>
+      </div>
+      <div class="tilebox">
+        <a class="tile has-orig" href="games/quantum-artillery.html" target="_blank" data-updated="2026-12-17">
+          <span class="pic"><img class="shot" src="img/tiles/quantum-artillery.jpg?v=269f3ee9" alt="" width="800" height="500" loading="lazy"><span class="rec">おすすめ！</span><span class="play">▶ 遊ぶ</span></span>
+          <span class="body">
+            <span class="name">Quantum Artillery</span>
+            <span class="desc">大砲の角度を決めて、的をねらい撃つ砲撃ゲーム。</span>
+            <span class="marks"><span class="mark kb">キーボード</span></span>
+          </span>
+        </a>
+        <a class="orig" href="games/quantum-artillery-original.html" target="_blank" title="最初期版 (元のまま)">Original ver.</a>
+      </div>
       </div>
     </section>
     </main>
@@ -278,7 +319,7 @@
         <li>ハイスコアなどの記録は、遊んだブラウザの中に保存されます (Mac のアプリ版とは別々です)。</li>
         <li>ゲームを終えるときは、そのタブを閉じてください。このページに戻ります。</li>
       </ul>
-      <p class="stamp">このページの最終更新: <span id="today">2026年12月16日</span></p>
+      <p class="stamp">このページの最終更新: <span id="today">2026年12月17日</span></p>
     </footer>
   </div>
 <script>

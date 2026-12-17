@@ -2,1198 +2,764 @@
 <html lang="ja">
 <head>
 <meta name="robots" content="noindex, nofollow">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎯 Atsushi's Quantum Artillery</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background: radial-gradient(ellipse at center, #0f1419 0%, #000511 100%);
-            font-family: 'Orbitron', monospace;
-            color: #00ff88;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        /* 星空背景 */
-        .stars {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle 2s infinite alternate;
-        }
-        
-        @keyframes twinkle {
-            0% { opacity: 0.3; }
-            100% { opacity: 1; }
-        }
-        
-        @keyframes blink {
-            0%, 50% { opacity: 1; }
-            51%, 100% { opacity: 0.3; }
-        }
-        
-        #gameContainer {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            min-height: 100vh;
-            position: relative;
-            z-index: 10;
-        }
-        
-        h1 {
-            font-size: 2.5em;
-            font-weight: 900;
-            text-align: center;
-            margin-bottom: 20px;
-            text-shadow: 
-                0 0 10px #00ff88,
-                0 0 20px #00ff88,
-                0 0 30px #00ff88;
-            animation: glow 2s ease-in-out infinite alternate;
-        }
-        
-        @keyframes glow {
-            from { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, 0 0 30px #00ff88; }
-            to { text-shadow: 0 0 15px #00ff88, 0 0 25px #00ff88, 0 0 35px #00ff88, 0 0 40px #00ff88; }
-        }
-        
-        #gameBoard {
-            background: linear-gradient(180deg, 
-                rgba(0, 10, 30, 0.9) 0%, 
-                rgba(0, 20, 40, 0.9) 50%, 
-                rgba(10, 40, 20, 0.9) 100%);
-            border: 3px solid #00ff88;
-            border-radius: 15px;
-            box-shadow: 
-                0 0 20px rgba(0, 255, 136, 0.3),
-                inset 0 0 20px rgba(0, 255, 136, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        #gameCanvas {
-            display: block;
-            background: transparent;
-            width: 504px;
-            height: 315px;
-        }
-        
-        #hud {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 567px;
-            margin-top: 20px;
-            padding: 15px 30px;
-            background: linear-gradient(45deg, rgba(0, 255, 136, 0.1), rgba(0, 200, 255, 0.1));
-            border: 2px solid #00ff88;
-            border-radius: 25px;
-            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
-        }
-        
-        .hud-item {
-            text-align: center;
-            padding: 8px 10px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 8px;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            min-width: 85px;
-            max-width: 95px;
-            overflow: hidden;
-        }
-        
-        .hud-label {
-            font-size: 0.65em;
-            opacity: 0.8;
-            margin-bottom: 3px;
-        }
-        
-        .hud-value {
-            font-size: 0.95em;
-            font-weight: 700;
-            text-shadow: 0 0 8px currentColor;
-            word-break: break-all;
-        }
-        
-        #levelDisplay {
-            background: linear-gradient(45deg, #ff6b35, #f7931e);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        #controls {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 0.9em;
-            opacity: 0.7;
-            background: rgba(0, 0, 0, 0.5);
-            padding: 15px 25px;
-            border-radius: 15px;
-            border: 1px solid rgba(0, 255, 136, 0.2);
-        }
-        
-        .angle-indicator {
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.3);
-            color: #00ff88;
-            padding: 6px 12px;
-            border-radius: 15px;
-            border: 1px solid rgba(0, 255, 136, 0.5);
-            font-family: 'Orbitron', monospace;
-            font-weight: 700;
-            font-size: 12px;
-            box-shadow: 0 0 8px rgba(0, 255, 136, 0.2);
-            z-index: 50;
-            pointer-events: none;
-            backdrop-filter: blur(2px);
-        }
-        
-        .explosion {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #ff6b35, #f7931e, transparent);
-            animation: explode 0.8s ease-out forwards;
-            pointer-events: none;
-        }
-        
-        @keyframes explode {
-            0% { 
-                transform: scale(0) rotate(0deg); 
-                opacity: 1; 
-            }
-            50% { 
-                transform: scale(1.5) rotate(180deg); 
-                opacity: 0.8; 
-            }
-            100% { 
-                transform: scale(3) rotate(360deg); 
-                opacity: 0; 
-            }
-        }
-        
-        .level-complete {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(45deg, rgba(0, 255, 136, 0.9), rgba(0, 200, 255, 0.9));
-            color: white;
-            padding: 30px 50px;
-            border-radius: 20px;
-            text-align: center;
-            font-size: 1.5em;
-            font-weight: 700;
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
-            z-index: 100;
-            animation: levelCompleteAnim 0.5s ease-out;
-        }
-        
-        @keyframes levelCompleteAnim {
-            0% { transform: translate(-50%, -50%) scale(0); }
-            100% { transform: translate(-50%, -50%) scale(1); }
-        }
-        
-        /* ゲームオーバー画面 */
-        .game-over {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(ellipse at center, #0f1419 0%, #000511 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-            font-family: 'Orbitron', monospace;
-            animation: gameOverFadeIn 1s ease-out;
-        }
-        
-        @keyframes gameOverFadeIn {
-            0% { opacity: 0; }
-            100% { opacity: 1; }
-        }
-        
-        .game-over h1 {
-            font-size: 3em;
-            font-weight: 900;
-            text-align: center;
-            margin-bottom: 20px;
-            color: #ff4444;
-            text-shadow: 
-                0 0 20px #ff4444,
-                0 0 40px #ff4444;
-            animation: gameOverGlow 2s ease-in-out infinite alternate;
-        }
-        
-        @keyframes gameOverGlow {
-            from { text-shadow: 0 0 20px #ff4444, 0 0 40px #ff4444; }
-            to { text-shadow: 0 0 30px #ff4444, 0 0 50px #ff4444, 0 0 60px #ff4444; }
-        }
-        
-        .game-over-logo {
-            font-size: 1.5em;
-            font-weight: 700;
-            color: #00ff88;
-            margin-bottom: 30px;
-            text-shadow: 0 0 10px #00ff88;
-        }
-        
-        .game-over-stats {
-            background: rgba(0, 0, 0, 0.7);
-            border: 2px solid #00ff88;
-            border-radius: 15px;
-            padding: 25px 40px;
-            margin-bottom: 30px;
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
-        }
-        
-        .stat-line {
-            display: flex;
-            justify-content: space-between;
-            margin: 10px 0;
-            font-size: 1.1em;
-            min-width: 300px;
-        }
-        
-        .stat-label {
-            color: #00ff88;
-            opacity: 0.8;
-        }
-        
-        .stat-value {
-            color: #ffffff;
-            font-weight: 700;
-            text-shadow: 0 0 5px currentColor;
-        }
-        
-        .final-score {
-            font-size: 1.4em !important;
-            color: #ff6b35 !important;
-            text-shadow: 0 0 10px #ff6b35 !important;
-        }
-        
-        .game-over-message {
-            color: #888;
-            font-size: 1em;
-            margin-bottom: 30px;
-            text-align: center;
-            line-height: 1.4;
-            max-width: 400px;
-        }
-        
-        .game-over-buttons {
-            display: flex;
-            gap: 20px;
-        }
-        
-        .game-over-button {
-            background: linear-gradient(45deg, #00ff88, #00cc77);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: 700;
-            font-family: 'Orbitron', monospace;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
-        }
-        
-        .game-over-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
-        }
-        
-        .game-over-button.secondary {
-            background: linear-gradient(45deg, #666, #555);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-        
-        .game-over-button.secondary:hover {
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-        }
-        
-        .particle {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            background: #00ff88;
-            border-radius: 50%;
-            pointer-events: none;
-            animation: particle 1s ease-out forwards;
-        }
-        
-        @keyframes particle {
-            0% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(0); }
-        }
-        
-        /* デバッグ表示は非表示
-        #debugInfo {
-            position: fixed;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(0, 0, 0, 0.9);
-            color: #00ff88;
-            padding: 10px;
-            border-radius: 5px;
-            font-family: monospace;
-            font-size: 11px;
-            max-width: 400px;
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 3000;
-            border: 1px solid #00ff88;
-        }
-        */
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Atsushi's Quantum Artillery</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 30%, #0f1f2a 0%, #050b14 55%, #000511 100%);
+    font-family: 'Orbitron', monospace; color: #00ff88; overflow: hidden;
+  }
+  #gameContainer {
+    height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 12px 20px;
+  }
+  h1.title {
+    font-size: clamp(1.1rem, 2.2vw, 1.9rem); font-weight: 900; letter-spacing: .06em; text-align: center;
+    color: #b9ffe0; text-shadow: 0 0 6px #00ff88, 0 0 16px rgba(0, 255, 136, .7), 0 0 34px rgba(0, 255, 136, .35);
+  }
+  h1.title .em { color: #ff9a5c; text-shadow: 0 0 8px #ff6b35, 0 0 22px rgba(255, 107, 53, .6); }
+  #gameBoard {
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 2px solid rgba(0, 255, 136, .85);
+    box-shadow: 0 0 0 1px rgba(0, 255, 136, .25), 0 0 28px rgba(0, 255, 136, .28), 0 18px 60px rgba(0, 0, 0, .6);
+  }
+  #gameCanvas { display: block; }
+  .angle-indicator {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 12, 20, .55); color: #b9ffe0; padding: 6px 18px; border-radius: 20px;
+    border: 1px solid rgba(0, 255, 136, .6); font-weight: 700; font-size: clamp(13px, 1.25vw, 19px);
+    box-shadow: 0 0 12px rgba(0, 255, 136, .25); pointer-events: none; backdrop-filter: blur(3px);
+    text-shadow: 0 0 6px rgba(0, 255, 136, .8);
+  }
+  #hud { display: flex; gap: 10px; }
+  .hud-item {
+    flex: 1 1 0; text-align: center; padding: 8px 6px 9px; min-width: 0;
+    background: linear-gradient(180deg, rgba(0, 255, 136, .09), rgba(0, 200, 255, .04));
+    border: 1px solid rgba(0, 255, 136, .35); border-radius: 12px;
+    box-shadow: inset 0 0 14px rgba(0, 255, 136, .06);
+  }
+  .hud-label { font-size: clamp(10px, .8vw, 13px); letter-spacing: .14em; color: #7fdcb0; margin-bottom: 3px; }
+  .hud-value { font-size: clamp(17px, 1.7vw, 28px); font-weight: 900; color: #eafff5; text-shadow: 0 0 8px rgba(0, 255, 136, .7); white-space: nowrap; }
+  #levelDisplay { color: #ffb07a; text-shadow: 0 0 10px rgba(255, 107, 53, .8); }
+  #shots.low { color: #ff6b6b; text-shadow: 0 0 10px rgba(255, 68, 68, .9); animation: blink 1s infinite; }
+  #best { color: #ffe27a; text-shadow: 0 0 8px rgba(255, 200, 60, .7); }
+  #soundVal.off { color: #6c8a7c; text-shadow: none; }
+  #controls {
+    font-size: clamp(11px, .95vw, 15px); color: #9fe9c6; opacity: .85; text-align: center;
+    padding: 8px 22px; border-radius: 20px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(0, 255, 136, .18);
+  }
+  #controls b { color: #eafff5; }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: .35; } }
+
+  /* オープニング画面 (うしろの戦場がうっすら見える) */
+  .overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at center, rgba(8, 22, 30, .78) 0%, rgba(0, 5, 17, .93) 75%);
+    backdrop-filter: blur(4px); z-index: 2000; text-align: center;
+  }
+  #startOverlay .big {
+    font-size: clamp(2.2rem, 5.5vw, 4.6rem); font-weight: 900; line-height: 1.05; color: #c9ffe6;
+    text-shadow: 0 0 10px #00ff88, 0 0 30px rgba(0, 255, 136, .7), 0 0 70px rgba(0, 255, 136, .35);
+    margin-bottom: 22px;
+  }
+  #startOverlay .big small { display: block; font-size: .45em; letter-spacing: .3em; color: #8fffcf; margin-bottom: 8px; }
+  #startOverlay .sub { font-size: clamp(.9rem, 1.4vw, 1.25rem); letter-spacing: .25em; opacity: .8; margin-bottom: 46px; }
+  #startOverlay .press { font-size: clamp(1.1rem, 1.8vw, 1.6rem); font-weight: 700; text-shadow: 0 0 10px #00ff88; animation: blink 1.5s infinite; }
+  #startOverlay .how { margin-top: 34px; font-size: clamp(.8rem, 1vw, 1rem); color: #9fe9c6; line-height: 1.9; opacity: .85; }
+  #startOverlay .how span { color: #ff9a5c; }
+
+  .level-complete {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, rgba(0, 40, 30, .92), rgba(0, 30, 50, .92));
+    border: 2px solid #00ff88; color: #eafff5; padding: 28px 56px; border-radius: 20px; text-align: center;
+    font-size: clamp(1.2rem, 2vw, 1.9rem); font-weight: 900;
+    box-shadow: 0 0 40px rgba(0, 255, 136, .45), inset 0 0 30px rgba(0, 255, 136, .12);
+    text-shadow: 0 0 10px rgba(0, 255, 136, .8); z-index: 100; animation: lc .45s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  .level-complete .s { font-size: .55em; margin-top: 12px; font-weight: 400; color: #b9ffe0; }
+  @keyframes lc { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+  .game-over h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 900; color: #ff5555; margin-bottom: 14px;
+    text-shadow: 0 0 14px #ff4444, 0 0 40px rgba(255, 68, 68, .6);
+  }
+  .game-over-logo { font-size: 1.2em; font-weight: 700; color: #00ff88; margin-bottom: 26px; text-shadow: 0 0 10px #00ff88; }
+  .game-over-stats {
+    background: rgba(0, 0, 0, .55); border: 2px solid #00ff88; border-radius: 16px; padding: 22px 40px; margin-bottom: 24px;
+    box-shadow: 0 0 24px rgba(0, 255, 136, .3);
+  }
+  .stat-line { display: flex; justify-content: space-between; gap: 40px; margin: 9px 0; font-size: 1.15em; min-width: 340px; }
+  .stat-label { color: #7fdcb0; }
+  .stat-value { color: #fff; font-weight: 700; }
+  .final-score { font-size: 1.35em; color: #ff9a5c !important; text-shadow: 0 0 10px #ff6b35; }
+  .new-record { color: #ffe27a !important; animation: blink 1s infinite; }
+  .game-over-message { color: #9aa; font-size: 1em; margin-bottom: 26px; }
+  .game-over-buttons { display: flex; gap: 18px; justify-content: center; }
+  .game-over-button {
+    background: linear-gradient(45deg, #00ff88, #00b870); color: #00150c; border: none; padding: 13px 28px; border-radius: 26px;
+    cursor: pointer; font-size: 1.05em; font-weight: 900; font-family: 'Orbitron', monospace;
+    box-shadow: 0 4px 18px rgba(0, 255, 136, .35); transition: transform .15s, box-shadow .15s;
+  }
+  .game-over-button:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0, 255, 136, .5); }
+  .game-over-button.secondary { background: linear-gradient(45deg, #5a6570, #3c454e); color: #fff; box-shadow: 0 4px 15px rgba(0, 0, 0, .4); }
+  .hint { margin-top: 18px; font-size: .85em; opacity: .65; }
+  #quitAsk .box {
+    background: rgba(0, 20, 18, .95); border: 2px solid #00ff88; border-radius: 18px; padding: 30px 46px;
+    box-shadow: 0 0 30px rgba(0, 255, 136, .35); font-size: 1.3em; font-weight: 700;
+  }
+  #quitAsk .game-over-buttons { margin-top: 22px; }
+</style>
 </head>
-<body>    <div class="stars" id="stars"></div>
-    
-    <!-- オープニング画面オーバーレイ -->
-    <div id="startOverlay" style="
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: radial-gradient(ellipse at center, #0f1419 0%, #000511 100%);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 2000;
-        font-family: 'Orbitron', monospace;
-    ">
-        <h1 style="
-            font-size: 3.5em;
-            font-weight: 900;
-            text-align: center;
-            margin-bottom: 30px;
-            text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
-            color: #00ff88;
-        ">
-            Atsushi's<br>QUANTUM ARTILLERY
-        </h1>
-        <div style="
-            font-size: 1.2em;
-            margin-bottom: 40px;
-            opacity: 0.8;
-            color: #00ff88;
-        ">
-            Advanced Tactical Artillery System
-        </div>
-        <div style="
-            font-size: 1.4em;
-            font-weight: 700;
-            text-shadow: 0 0 10px #00ff88;
-            color: #00ff88;
-            animation: blink 1.5s infinite;
-        ">
-            PRESS SPACE TO START
-        </div>
-    </div>
-    
-    <!-- デバッグ表示は非表示
-    <div id="debugInfo">
-        <div>デバッグ情報:</div>
-        <div id="debugContent">待機中...</div>
-    </div>
-    -->
+<body>
+<div id="startOverlay" class="overlay">
+  <div class="big"><small>ATSUSHI'S</small>QUANTUM ARTILLERY</div>
+  <div class="sub">ADVANCED TACTICAL ARTILLERY SYSTEM</div>
+  <div class="press">PRESS SPACE TO START</div>
+  <div class="how">⬅️ ➡️ 角度調整　｜　スペースバー：発射　｜　S：音響効果　｜　R：リセット<br>
+    <span>💥 オレンジの標的</span>は、まわりの標的をまきこんで連鎖爆発します</div>
+</div>
 
-    <div id="gameContainer">
-        <h1>🚀 Atsushi's QUANTUM ARTILLERY 🎯</h1>
-        
-        <div id="gameBoard">
-            <div class="angle-indicator" id="angleIndicator">角度: 45°</div>
-            <canvas id="gameCanvas" width="900" height="500" style="width: 567px; height: 315px;"></canvas>
-        </div>
-        
-        <div id="hud">
-            <div class="hud-item">
-                <div class="hud-label">LEVEL</div>
-                <div class="hud-value" id="levelDisplay">1</div>
-            </div>
-            <div class="hud-item">
-                <div class="hud-label">SCORE</div>
-                <div class="hud-value" id="score">0</div>
-            </div>
-            <div class="hud-item">
-                <div class="hud-label">AMMO</div>
-                <div class="hud-value" id="shots">15</div>
-            </div>
-            <div class="hud-item">
-                <div class="hud-label">HITS</div>
-                <div class="hud-value" id="hits">0</div>
-            </div>
-            <div class="hud-item">
-                <div class="hud-label">TARGETS</div>
-                <div class="hud-value" id="remaining">0</div>
-            </div>
-        </div>
-        
-        <div id="controls">
-            ⬅️ ➡️ 角度調整 | スペースバー: 発射 | S: 音響効果 | R: リセット
-        </div>
-    </div>
+<div id="gameContainer">
+  <h1 class="title">🚀 Atsushi's <span class="em">QUANTUM</span> ARTILLERY 🎯</h1>
+  <div id="gameBoard">
+    <div class="angle-indicator" id="angleIndicator">角度: 45°</div>
+    <canvas id="gameCanvas"></canvas>
+  </div>
+  <div id="hud">
+    <div class="hud-item"><div class="hud-label">LEVEL</div><div class="hud-value" id="levelDisplay">1</div></div>
+    <div class="hud-item"><div class="hud-label">SCORE</div><div class="hud-value" id="score">0</div></div>
+    <div class="hud-item"><div class="hud-label">AMMO</div><div class="hud-value" id="shots">12</div></div>
+    <div class="hud-item"><div class="hud-label">HITS</div><div class="hud-value" id="hits">0</div></div>
+    <div class="hud-item"><div class="hud-label">TARGETS</div><div class="hud-value" id="remaining">0</div></div>
+    <div class="hud-item"><div class="hud-label">BEST</div><div class="hud-value" id="best">0</div></div>
+    <div class="hud-item"><div class="hud-label">SOUND (S)</div><div class="hud-value off" id="soundVal">OFF</div></div>
+  </div>
+  <div id="controls"><b>⬅️ ➡️</b> 角度調整 ｜ <b>スペースバー</b>: 発射 ｜ <b>S</b>: 音響効果 ｜ <b>R</b>: リセット ｜ <b>ESC</b>: 終了</div>
+</div>
 
-    <script>
-        // デバッグ関数（非表示モード）
-        function updateDebug(message) {
-            // デバッグ情報は表示しない
+<script>
+// ゲームの中身 (角度・弾の速さ・重力・標的・得点・弾数) は元の版のまま。
+// 変えたのは 画面の広さと見た目、効果音、それに小さな不具合だけ。
+const GW = 900, GH = 500;               // ゲームの中の広さ (元のまま)。画面にはウィンドウいっぱいに引き伸ばして映す
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const board = document.getElementById('gameBoard');
+const hud = document.getElementById('hud');
+
+const SAVE_KEY = 'atsushi-quantum-artillery.v1';
+const save = Object.assign({ best: 0, sound: false },
+  (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+// ゲーム状態
+let gameState = {
+  level: 1, score: 0, shots: 12, hits: 0, angle: 45,
+  cannonX: 80, cannonY: GH - 50,
+  targets: [], projectiles: [], particles: [],
+  isAnimating: false, gameEnded: false, levelComplete: false,
+  angleKeyHoldTime: 0, soundEnabled: save.sound,
+  // ここから下は見た目と記録のためだけ
+  blasts: [], texts: [], shotsFired: 0, directHits: 0, pendingChains: 0, recoil: 0, muzzle: 0, shake: 0
+};
+let keys = {};
+
+// ---------------------------------------------------------------- 音 (AudioContext は 1 つだけ使う)
+let AC = null, NOISE = null;
+function audio() {
+  if (!AC) {
+    const K = window.AudioContext || window.webkitAudioContext; if (!K) return null;
+    AC = new K();
+    NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function osc(f, to, d, vol, type = 'sine', at = 0) {
+  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05);
+}
+function noise(d, f, fto, vol, at = 0) {
+  const t = AC.currentTime + at, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(fto, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  s.connect(fl); fl.connect(g); g.connect(AC.destination); s.start(t, Math.random() * 0.4); s.stop(t + d + 0.05);
+}
+function playSound(type) {
+  if (!gameState.soundEnabled || !audio()) return;
+  try {
+    if (type === 'fire') { osc(80, 40, 0.3, 0.4); noise(0.25, 1800, 120, 0.25); osc(320, 90, 0.12, 0.08, 'square'); }
+    else if (type === 'explosion') { osc(60, 20, 0.4, 0.5); noise(0.6, 2600, 80, 0.35); }
+    else if (type === 'chain') { osc(140, 30, 0.7, 0.4); noise(0.9, 3200, 60, 0.4); osc(900, 200, 0.3, 0.05, 'sawtooth'); }
+    else if (type === 'ground') { noise(0.18, 600, 80, 0.15); }
+    else if (type === 'level') { [523, 659, 784, 1047].forEach((f, i) => osc(f, 0, 0.32, 0.12, 'triangle', i * 0.1)); }
+    else if (type === 'over') { [392, 330, 262, 196].forEach((f, i) => osc(f, 0, 0.5, 0.13, 'triangle', i * 0.22)); }
+  } catch (error) { /* 音のエラーは無視 */ }
+}
+
+// ---------------------------------------------------------------- 画面の大きさ
+let DPR = 1, bg = null;
+function layout() {
+  const h1 = document.querySelector('h1.title'), ctl = document.getElementById('controls');
+  const reserved = h1.offsetHeight + hud.offsetHeight + ctl.offsetHeight + 12 * 3 + 30;
+  const s = Math.max(0.45, Math.min((innerWidth - 44) / GW, (innerHeight - reserved) / GH));
+  const w = Math.round(GW * s), h = Math.round(GH * s);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+  hud.style.width = (w + 4) + 'px';
+  bg = makeBackground();
+}
+addEventListener('resize', layout);
+
+// 背景 (空・惑星・山・地面) は一度だけ描いておく
+function makeBackground() {
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+  const g = c.getContext('2d'); g.setTransform(c.width / GW, 0, 0, c.height / GH, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, GH);
+  sky.addColorStop(0, '#01060f'); sky.addColorStop(0.45, '#04142a'); sky.addColorStop(0.8, '#082a2e'); sky.addColorStop(1, '#0c3326');
+  g.fillStyle = sky; g.fillRect(0, 0, GW, GH);
+  // 遠くの惑星
+  const px = 770, py = 92, pr = 44;
+  const halo = g.createRadialGradient(px, py, pr * 0.8, px, py, pr * 2.6);
+  halo.addColorStop(0, 'rgba(80,200,255,.18)'); halo.addColorStop(1, 'rgba(80,200,255,0)');
+  g.fillStyle = halo; g.fillRect(px - pr * 3, py - pr * 3, pr * 6, pr * 6);
+  const pl = g.createRadialGradient(px - 16, py - 18, 4, px, py, pr);
+  pl.addColorStop(0, '#9fe8ff'); pl.addColorStop(0.45, '#2f7fa8'); pl.addColorStop(1, '#0b2440');
+  g.fillStyle = pl; g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(px, py); g.rotate(-0.35); g.scale(1, 0.24);
+  g.strokeStyle = 'rgba(170,240,255,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, pr * 1.7, 0.05 * Math.PI, 0.95 * Math.PI, true); g.stroke();
+  g.strokeStyle = 'rgba(170,240,255,.25)'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, pr * 1.95, 0.05 * Math.PI, 0.95 * Math.PI, true); g.stroke();
+  g.restore();
+  // 山 (遠い列と近い列)
+  const ridge = (base, f) => { g.beginPath(); g.moveTo(0, GH); for (let x = 0; x <= GW; x += 10) g.lineTo(x, base - f(x)); g.lineTo(GW, GH); g.closePath(); };
+  ridge(380, x => 46 + 30 * Math.sin(x * 0.013) + 18 * Math.sin(x * 0.037 + 1) + 8 * Math.sin(x * 0.11));
+  g.fillStyle = '#0a2236'; g.fill();
+  ridge(432, x => 26 + 24 * Math.sin(x * 0.019 + 2) + 12 * Math.sin(x * 0.061) + 5 * Math.sin(x * 0.17));
+  const ng = g.createLinearGradient(0, 360, 0, 470); ng.addColorStop(0, '#0e3328'); ng.addColorStop(1, '#081d16');
+  g.fillStyle = ng; g.fill();
+  g.strokeStyle = 'rgba(0,255,136,.35)'; g.lineWidth = 1.5; g.stroke();
+  // 地面 (元の緑) と遠近の格子
+  const gg = g.createLinearGradient(0, GH - 30, 0, GH);
+  gg.addColorStop(0, '#2d5016'); gg.addColorStop(1, '#1a3009');
+  g.fillStyle = gg; g.fillRect(0, GH - 30, GW, 30);
+  g.save(); g.beginPath(); g.rect(0, GH - 30, GW, 30); g.clip();
+  g.strokeStyle = 'rgba(0,255,136,.16)'; g.lineWidth = 1;
+  for (let x = -900; x <= 1800; x += 60) { g.beginPath(); g.moveTo(450 + (x - 450) * 0.35, GH - 30); g.lineTo(x, GH); g.stroke(); }
+  for (const y of [GH - 24, GH - 15, GH - 4]) { g.beginPath(); g.moveTo(0, y); g.lineTo(GW, y); g.stroke(); }
+  g.restore();
+  g.strokeStyle = 'rgba(0,255,136,.75)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, GH - 30); g.lineTo(GW, GH - 30); g.stroke();
+  return c;
+}
+const stars = [];
+for (let i = 0; i < 170; i++) stars.push({ x: Math.random() * GW, y: Math.random() * 360, s: Math.random() < 0.15 ? 2 : 1.2, p: Math.random() * 6.3, v: 0.6 + Math.random() * 2 });
+
+// 光のにじみ (shadowBlur は使わず、一度描いた丸を重ねる)
+const glowCache = {};
+function glow(h, s, l) {
+  const k = h + ',' + s + ',' + l;
+  if (glowCache[k]) return glowCache[k];
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+  gr.addColorStop(0, `hsla(${h},${s}%,${l}%,.9)`); gr.addColorStop(0.35, `hsla(${h},${s}%,${l}%,.35)`); gr.addColorStop(1, `hsla(${h},${s}%,${l}%,0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 96, 96);
+  return (glowCache[k] = c);
+}
+function blob(h, s, l, x, y, r, a = 1) {
+  ctx.globalAlpha = a; ctx.drawImage(glow(h, s, l), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- 標的 (元のまま)
+function generateTargets() {
+  gameState.targets = [];
+  const targetCount = Math.min(6 + gameState.level, 12);
+  for (let i = 0; i < targetCount; i++) {
+    const size = Math.max(10, 25 - gameState.level);
+    const isSpecial = Math.random() < 0.4;
+    const hue = Math.random() * 360;
+    gameState.targets.push({
+      x: 200 + Math.random() * 500,
+      y: 50 + Math.random() * 300,
+      radius: size + Math.random() * 10,
+      color: isSpecial ? '#ff6b35' : `hsl(${hue}, 80%, 60%)`,
+      h: isSpecial ? 17 : hue, s: isSpecial ? 100 : 80, l: 60,
+      points: Math.floor(10 + Math.random() * 20 + gameState.level * 5),
+      hit: false,
+      glow: Math.random() * Math.PI * 2,
+      isSpecial: isSpecial,
+      explosionRadius: isSpecial ? 120 : 0
+    });
+  }
+}
+
+function initGame() {
+  gameState.level = 1; gameState.score = 0; gameState.shots = 12; gameState.hits = 0; gameState.angle = 45;
+  gameState.projectiles = []; gameState.particles = []; gameState.blasts = []; gameState.texts = [];
+  gameState.gameEnded = false; gameState.levelComplete = false;
+  gameState.shotsFired = 0; gameState.directHits = 0; gameState.pendingChains = 0;
+  document.querySelectorAll('.level-complete').forEach(e => e.remove());
+  generateTargets();
+  updateUI();
+}
+
+function updateUI() {
+  if (gameState.score > save.best) { save.best = gameState.score; gameState.newBest = true; }
+  document.getElementById('levelDisplay').textContent = gameState.level;
+  document.getElementById('score').textContent = gameState.score;
+  const sh = document.getElementById('shots');
+  sh.textContent = gameState.shots; sh.classList.toggle('low', gameState.shots <= 3);
+  document.getElementById('hits').textContent = gameState.hits;
+  document.getElementById('remaining').textContent = gameState.targets.filter(t => !t.hit).length;
+  document.getElementById('best').textContent = save.best;
+  const sv = document.getElementById('soundVal');
+  sv.textContent = gameState.soundEnabled ? 'ON' : 'OFF'; sv.classList.toggle('off', !gameState.soundEnabled);
+  document.getElementById('angleIndicator').textContent = `角度: ${Math.round(gameState.angle)}°`;
+}
+
+// ---------------------------------------------------------------- 効果 (見た目だけ)
+function createParticles(x, y, count = 8, h = 150, s = 100, l = 55, grav = 0) {
+  for (let i = 0; i < count; i++) {
+    gameState.particles.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, life: 1, decay: 0.02, h, s, l, grav });
+  }
+}
+function createExplosion(x, y, t, big) {
+  playSound(big ? 'chain' : 'explosion');
+  const h = t ? t.h : 30, s = t ? t.s : 100;
+  gameState.blasts.push({ x, y, t: 0, h, s, big: !!big });
+  createParticles(x, y, 12);
+  createParticles(x, y, 16, h, s, 65, 0.15);
+  gameState.shake = Math.max(gameState.shake, big ? 7 : 3.5);
+}
+function scoreText(x, y, s, special) { gameState.texts.push({ x, y, s, life: 1, special }); }
+
+// 連鎖爆発 (元のまま)
+function checkChainExplosion(x, y, radius) {
+  gameState.pendingChains--;
+  let chainCount = 0;
+  gameState.blasts.push({ x, y, t: 0, h: 17, s: 100, ring: radius });   // 連鎖の届く範囲を光の輪で見せる
+  gameState.targets.forEach((target) => {
+    if (!target.hit) {
+      const dx = target.x - x, dy = target.y - y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < radius) {
+        target.hit = true;
+        gameState.score += target.points;
+        gameState.hits++;
+        chainCount++;
+        createExplosion(target.x, target.y, target, target.isSpecial);
+        scoreText(target.x, target.y - target.radius, '+' + target.points, true);
+        if (target.isSpecial) {
+          gameState.pendingChains++;
+          setTimeout(() => checkChainExplosion(target.x, target.y, target.explosionRadius), 400);
         }
-        
-        // 初期化開始をデバッグ
-        updateDebug('JavaScript開始');
-        
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        updateDebug('Canvas取得完了');
-        
-        // ゲーム状態
-        let gameState = {
-            level: 1,
-            score: 0,
-            shots: 12,
-            hits: 0,
-            angle: 45,
-            cannonX: 80,
-            cannonY: canvas.height - 50,
-            targets: [],
-            projectiles: [],
-            particles: [],
-            isAnimating: false,
-            gameEnded: false,
-            levelComplete: false,
-            angleKeyHoldTime: 0,
-            soundEnabled: false
-        };
-        
-        let keys = {};
-        updateDebug('ゲーム状態初期化完了');
-        
-        // 音響効果
-        function playSound(type) {
-            if (!gameState.soundEnabled) return;
-            
-            try {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                
-                if (type === 'fire') {
-                    // 発射音
-                    const bass = audioContext.createOscillator();
-                    const bassGain = audioContext.createGain();
-                    bass.connect(bassGain);
-                    bassGain.connect(audioContext.destination);
-                    bass.frequency.setValueAtTime(80, audioContext.currentTime);
-                    bass.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 0.3);
-                    bassGain.gain.setValueAtTime(0.4, audioContext.currentTime);
-                    bassGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-                    bass.start();
-                    bass.stop(audioContext.currentTime + 0.3);
-                } else if (type === 'explosion') {
-                    // 爆発音
-                    const explosion1 = audioContext.createOscillator();
-                    const explosion1Gain = audioContext.createGain();
-                    explosion1.connect(explosion1Gain);
-                    explosion1Gain.connect(audioContext.destination);
-                    explosion1.frequency.setValueAtTime(60, audioContext.currentTime);
-                    explosion1.frequency.exponentialRampToValueAtTime(20, audioContext.currentTime + 0.4);
-                    explosion1Gain.gain.setValueAtTime(0.5, audioContext.currentTime);
-                    explosion1Gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-                    explosion1.start();
-                    explosion1.stop(audioContext.currentTime + 0.4);
-                }
-            } catch (error) {
-                // エラーは無視
-            }
+      }
+    }
+  });
+  if (chainCount > 0) {
+    updateUI();
+    const remaining = gameState.targets.filter(t => !t.hit).length;
+    if (remaining === 0) setTimeout(() => showLevelComplete(), 500);
+  }
+}
+
+// 弾の動き (元のまま: 重力 0.3、地面か左右の壁で消える)
+function updateProjectiles() {
+  gameState.projectiles.forEach((projectile, index) => {
+    projectile.x += projectile.vx;
+    projectile.y += projectile.vy;
+    projectile.vy += 0.3;
+    projectile.trail.push({ x: projectile.x, y: projectile.y }); if (projectile.trail.length > 18) projectile.trail.shift();
+    if (projectile.y > GH - 30 || projectile.x < 0 || projectile.x > GW) {
+      if (projectile.y > GH - 30) { createParticles(projectile.x, GH - 31, 10, 95, 60, 45, 0.25); playSound('ground'); }
+      gameState.projectiles.splice(index, 1);
+      return;
+    }
+    gameState.targets.forEach(target => {
+      if (!target.hit) {
+        const dx = projectile.x - target.x, dy = projectile.y - target.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < target.radius) {
+          target.hit = true;
+          gameState.score += target.points;
+          gameState.hits++;
+          gameState.directHits++;
+          // 得点がちょうど 200 の倍数になったら弾 +5 (元のまま)
+          if (gameState.score > 0 && gameState.score % 200 === 0) {
+            gameState.shots += 5;
+            scoreText(target.x, target.y - target.radius - 26, 'AMMO +5', true);
+          }
+          createExplosion(target.x, target.y, target, target.isSpecial);
+          scoreText(target.x, target.y - target.radius, '+' + target.points, target.isSpecial);
+          if (target.isSpecial) {
+            gameState.pendingChains++;
+            setTimeout(() => checkChainExplosion(target.x, target.y, target.explosionRadius), 300);
+          }
+          gameState.projectiles.splice(index, 1);
+          updateUI();
+          const remaining = gameState.targets.filter(t => !t.hit).length;
+          if (remaining === 0) setTimeout(() => showLevelComplete(), 500);
         }
-        
-        // 星空生成
-        function createStars() {
-            updateDebug('星空生成開始');
-            const starsContainer = document.getElementById('stars');
-            for (let i = 0; i < 100; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.width = star.style.height = (Math.random() * 3 + 1) + 'px';
-                star.style.animationDelay = Math.random() * 2 + 's';
-                starsContainer.appendChild(star);
-            }
-            updateDebug('星空生成完了');
-        }
-        
-        // ターゲット生成
-        function generateTargets() {
-            updateDebug('ターゲット生成開始');
-            gameState.targets = [];
-            const targetCount = Math.min(6 + gameState.level, 12);
-            
-            for (let i = 0; i < targetCount; i++) {
-                const size = Math.max(10, 25 - gameState.level);
-                const isSpecial = Math.random() < 0.4;
-                
-                gameState.targets.push({
-                    x: 200 + Math.random() * 500,
-                    y: 50 + Math.random() * 300,
-                    radius: size + Math.random() * 10,
-                    color: isSpecial ? '#ff6b35' : `hsl(${Math.random() * 360}, 80%, 60%)`,
-                    points: Math.floor(10 + Math.random() * 20 + gameState.level * 5),
-                    hit: false,
-                    glow: Math.random() * Math.PI * 2,
-                    isSpecial: isSpecial,
-                    explosionRadius: isSpecial ? 120 : 0
-                });
-            }
-            updateDebug(`ターゲット${targetCount}個生成完了`);
-        }
-        
-        // ゲーム初期化
-        function initGame() {
-            updateDebug('ゲーム初期化開始');
-            gameState.level = 1;
-            gameState.score = 0;
-            gameState.shots = 12;
-            gameState.hits = 0;
-            gameState.angle = 45;
-            gameState.projectiles = [];
-            gameState.particles = [];
-            gameState.gameEnded = false;
-            gameState.levelComplete = false;
-            generateTargets();
-            updateUI();
-            updateDebug('ゲーム初期化完了');
-        }
-        
-        // UI更新
-        function updateUI() {
-            document.getElementById('levelDisplay').textContent = gameState.level;
-            document.getElementById('score').textContent = gameState.score;
-            document.getElementById('shots').textContent = gameState.shots;
-            document.getElementById('hits').textContent = gameState.hits;
-            document.getElementById('remaining').textContent = gameState.targets.filter(t => !t.hit).length;
-            document.getElementById('angleIndicator').textContent = `角度: ${Math.round(gameState.angle)}°`;
-        }
-        
-        // パーティクル生成
-        function createParticles(x, y, count = 8) {
-            for (let i = 0; i < count; i++) {
-                gameState.particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: (Math.random() - 0.5) * 10,
-                    life: 1,
-                    decay: 0.02
-                });
-            }
-        }
-        
-        // 砲台描画
-        function drawCannon() {
-            const angle = gameState.angle * Math.PI / 180;
-            const cannonLength = 50;
-            
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = '#00ff88';
-            
-            // 台座
-            const gradient = ctx.createLinearGradient(gameState.cannonX - 25, gameState.cannonY - 15, gameState.cannonX + 25, gameState.cannonY + 15);
-            gradient.addColorStop(0, '#4a5568');
-            gradient.addColorStop(0.5, '#2d3748');
-            gradient.addColorStop(1, '#1a202c');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(gameState.cannonX - 25, gameState.cannonY - 15, 50, 30);
-            
-            // 砲身
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = '#00ff88';
-            ctx.strokeStyle = '#00ff88';
-            ctx.lineWidth = 12;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(gameState.cannonX, gameState.cannonY);
-            ctx.lineTo(
-                gameState.cannonX + Math.cos(angle) * cannonLength,
-                gameState.cannonY - Math.sin(angle) * cannonLength
-            );
-            ctx.stroke();
-            
-            ctx.shadowBlur = 0;
-        }
-        
-        // ターゲット描画
-        function drawTargets() {
-            gameState.targets.forEach(target => {
-                if (!target.hit) {
-                    target.glow += 0.1;
-                    
-                    ctx.shadowBlur = target.isSpecial ? 20 + Math.sin(target.glow) * 8 : 15 + Math.sin(target.glow) * 5;
-                    ctx.shadowColor = target.color;
-                    
-                    // 外枠
-                    ctx.strokeStyle = target.color;
-                    ctx.lineWidth = target.isSpecial ? 4 : 3;
-                    ctx.beginPath();
-                    ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
-                    ctx.stroke();
-                    
-                    // 内側
-                    const gradient = ctx.createRadialGradient(target.x, target.y, 0, target.x, target.y, target.radius);
-                    
-                    if (target.isSpecial) {
-                        gradient.addColorStop(0, '#ff6b35dd');
-                        gradient.addColorStop(0.7, '#ff6b3566');
-                        gradient.addColorStop(1, '#ff6b3522');
-                    } else {
-                        const baseColor = target.color.replace('hsl(', '').replace(')', '').split(',');
-                        const h = baseColor[0];
-                        const s = baseColor[1].trim();
-                        const l = baseColor[2].trim();
-                        gradient.addColorStop(0, `hsla(${h}, ${s}, ${l}, 0.8)`);
-                        gradient.addColorStop(0.7, `hsla(${h}, ${s}, ${l}, 0.4)`);
-                        gradient.addColorStop(1, `hsla(${h}, ${s}, ${l}, 0.1)`);
-                    }
-                    
-                    ctx.fillStyle = gradient;
-                    ctx.beginPath();
-                    ctx.arc(target.x, target.y, target.radius - 2, 0, Math.PI * 2);
-                    ctx.fill();
-                    
-                    // ポイント表示
-                    ctx.shadowBlur = 5;
-                    ctx.shadowColor = '#000';
-                    ctx.fillStyle = 'white';
-                    ctx.font = 'bold 14px Orbitron';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(target.points, target.x, target.y + 5);
-                    
-                    // 特殊ターゲットマーク
-                    if (target.isSpecial) {
-                        ctx.fillStyle = '#fff';
-                        ctx.font = 'bold 12px Orbitron';
-                        ctx.fillText('💥', target.x, target.y - 10);
-                    }
-                }
-            });
-            ctx.shadowBlur = 0;
-        }
-        
-        // 弾丸描画
-        function drawProjectiles() {
-            gameState.projectiles.forEach(projectile => {
-                ctx.shadowBlur = 20;
-                ctx.shadowColor = '#ff4444';
-                
-                const gradient = ctx.createRadialGradient(projectile.x, projectile.y, 0, projectile.x, projectile.y, 8);
-                gradient.addColorStop(0, '#ffffff');
-                gradient.addColorStop(0.5, '#ff6b35');
-                gradient.addColorStop(1, '#ff4444');
-                ctx.fillStyle = gradient;
-                ctx.beginPath();
-                ctx.arc(projectile.x, projectile.y, 6, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            ctx.shadowBlur = 0;
-        }
-        
-        // パーティクル描画
-        function drawParticles() {
-            gameState.particles.forEach((particle, index) => {
-                if (particle.life <= 0) {
-                    gameState.particles.splice(index, 1);
-                    return;
-                }
-                
-                ctx.globalAlpha = particle.life;
-                ctx.fillStyle = '#00ff88';
-                ctx.beginPath();
-                ctx.arc(particle.x, particle.y, 2, 0, Math.PI * 2);
-                ctx.fill();
-                
-                particle.x += particle.vx;
-                particle.y += particle.vy;
-                particle.life -= particle.decay;
-            });
-            ctx.globalAlpha = 1;
-        }
-        
-        // 爆発エフェクト
-        function createExplosion(x, y) {
-            playSound('explosion');
-            
-            const explosion = document.createElement('div');
-            explosion.className = 'explosion';
-            
-            const canvasRect = canvas.getBoundingClientRect();
-            const scaleX = canvasRect.width / canvas.width;
-            const scaleY = canvasRect.height / canvas.height;
-            
-            const explosionX = canvasRect.left + (x * scaleX) - 20;
-            const explosionY = canvasRect.top + (y * scaleY) - 20;
-            
-            explosion.style.left = explosionX + 'px';
-            explosion.style.top = explosionY + 'px';
-            explosion.style.position = 'fixed';
-            explosion.style.zIndex = '1000';
-            document.body.appendChild(explosion);
-            
-            createParticles(x, y, 12);
-            
-            setTimeout(() => {
-                if (explosion.parentNode) {
-                    explosion.parentNode.removeChild(explosion);
-                }
-            }, 800);
-        }
-        
-        // 連鎖爆発チェック
-        function checkChainExplosion(x, y, radius) {
-            updateDebug(`連鎖爆発チェック: x=${x.toFixed(1)}, y=${y.toFixed(1)}, radius=${radius}`);
-            let chainCount = 0;
-            
-            gameState.targets.forEach((target, index) => {
-                if (!target.hit) {
-                    const dx = target.x - x;
-                    const dy = target.y - y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance < radius) {
-                        target.hit = true;
-                        gameState.score += target.points;
-                        gameState.hits++;
-                        chainCount++;
-                        
-                        updateDebug(`連鎖ヒット: ターゲット${index}`);
-                        createExplosion(target.x, target.y);
-                        
-                        if (target.isSpecial) {
-                            updateDebug(`特殊ターゲット連鎖: ターゲット${index}`);
-                            setTimeout(() => checkChainExplosion(target.x, target.y, target.explosionRadius), 400);
-                        }
-                    }
-                }
-            });
-            
-            if (chainCount > 0) {
-                updateDebug(`連鎖爆発完了: ${chainCount}個破壊`);
-                updateUI();
-                
-                const remaining = gameState.targets.filter(t => !t.hit).length;
-                if (remaining === 0) {
-                    setTimeout(() => showLevelComplete(), 500);
-                }
-            }
-        }
-        
-        // 弾丸の物理演算
-        function updateProjectiles() {
-            gameState.projectiles.forEach((projectile, index) => {
-                projectile.x += projectile.vx;
-                projectile.y += projectile.vy;
-                projectile.vy += 0.3; // 重力
-                
-                // 地面や壁に当たったら削除
-                if (projectile.y > canvas.height - 30 || 
-                    projectile.x < 0 || projectile.x > canvas.width) {
-                    gameState.projectiles.splice(index, 1);
-                    return;
-                }
-                
-                // ターゲットとの当たり判定
-                gameState.targets.forEach(target => {
-                    if (!target.hit) {
-                        const dx = projectile.x - target.x;
-                        const dy = projectile.y - target.y;
-                        const distance = Math.sqrt(dx * dx + dy * dy);
-                        
-                        if (distance < target.radius) {
-                            updateDebug(`ターゲットヒット! スコア: +${target.points}`);
-                            target.hit = true;
-                            gameState.score += target.points;
-                            gameState.hits++;
-                            
-                            // スコアに応じて弾数追加
-                            if (gameState.score > 0 && gameState.score % 200 === 0) {
-                                gameState.shots += 5;
-                                updateDebug('ボーナス弾薬: +5');
-                            }
-                            
-                            createExplosion(target.x, target.y);
-                            
-                            // 特殊ターゲットの連鎖爆発
-                            if (target.isSpecial) {
-                                updateDebug('特殊ターゲットヒット - 連鎖爆発開始');
-                                setTimeout(() => checkChainExplosion(target.x, target.y, target.explosionRadius), 300);
-                            }
-                            
-                            gameState.projectiles.splice(index, 1);
-                            updateUI();
-                            
-                            // レベルクリア判定
-                            const remaining = gameState.targets.filter(t => !t.hit).length;
-                            if (remaining === 0) {
-                                setTimeout(() => showLevelComplete(), 500);
-                            }
-                        }
-                    }
-                });
-            });
-        }
-        
-        // レベルクリア表示
-        function showLevelComplete() {
-            updateDebug(`レベル${gameState.level}クリア!`);
-            gameState.levelComplete = true;
-            const levelCompleteDiv = document.createElement('div');
-            levelCompleteDiv.className = 'level-complete';
-            levelCompleteDiv.innerHTML = `
-                <div>🎉 LEVEL ${gameState.level} COMPLETE! 🎉</div>
-                <div style="font-size: 0.8em; margin-top: 10px;">次のレベルへ進みます...</div>
-            `;
-            document.getElementById('gameBoard').appendChild(levelCompleteDiv);
-            
-            setTimeout(() => {
-                if (levelCompleteDiv.parentNode) {
-                    levelCompleteDiv.parentNode.removeChild(levelCompleteDiv);
-                }
-                nextLevel();
-            }, 2000);
-        }
-        
-        // 次のレベル
-        function nextLevel() {
-            updateDebug(`レベル${gameState.level + 1}開始`);
-            gameState.level++;
-            gameState.shots += 10;
-            gameState.levelComplete = false;
-            generateTargets();
-            updateUI();
-        }
-        
-        // ゲームオーバー表示
-        function showGameOver() {
-            updateDebug('ゲームオーバー表示');
-            
-            const accuracy = gameState.hits > 0 ? Math.round((gameState.hits / (15 - gameState.shots + gameState.hits)) * 100) : 0;
-            const efficiency = Math.round((gameState.score / Math.max(gameState.hits, 1)));
-            
-            let rank = 'TRAINEE';
-            let rankColor = '#888';
-            if (gameState.score >= 2000) { rank = 'LEGEND'; rankColor = '#ff6b35'; }
-            else if (gameState.score >= 1500) { rank = 'EXPERT'; rankColor = '#00ff88'; }
-            else if (gameState.score >= 1000) { rank = 'VETERAN'; rankColor = '#00ccff'; }
-            else if (gameState.score >= 500) { rank = 'SOLDIER'; rankColor = '#ffff00'; }
-            
-            const messages = [
-                "諦めずに再挑戦すれば、必ず上達します...",
-                "戦略を練り直して、再び戦場へ...",
-                "この経験が次の勝利への糧となるでしょう...",
-                "真の戦士は決して諦めません..."
-            ];
-            const message = messages[Math.floor(Math.random() * messages.length)];
-            
-            const gameOverDiv = document.createElement('div');
-            gameOverDiv.className = 'game-over';
-            gameOverDiv.innerHTML = `
-                <h1>MISSION FAILED</h1>
-                <div class="game-over-logo">Atsushi's QUANTUM ARTILLERY</div>
-                
-                <div class="game-over-stats">
-                    <div class="stat-line">
-                        <span class="stat-label">最終スコア</span>
-                        <span class="stat-value final-score">${gameState.score}</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">到達レベル</span>
-                        <span class="stat-value">${gameState.level}</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">命中数</span>
-                        <span class="stat-value">${gameState.hits}</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">命中率</span>
-                        <span class="stat-value">${accuracy}%</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">効率性</span>
-                        <span class="stat-value">${efficiency} pts/hit</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">階級</span>
-                        <span class="stat-value" style="color: ${rankColor}">${rank}</span>
-                    </div>
-                </div>
-                
-                <div class="game-over-message">${message}</div>
-                
-                <div class="game-over-buttons">
-                    <button class="game-over-button" onclick="restartGame()">
-                        🚀 もう一度プレイ
-                    </button>
-                    <button class="game-over-button secondary" onclick="quitGame()">
-                        🚪 ゲーム終了
-                    </button>
-                </div>
-                
-                <div style="margin-top: 20px; font-size: 0.8em; opacity: 0.6;">
-                    ESCキーでも終了できます
-                </div>
-            `;
-            
-            document.body.appendChild(gameOverDiv);
-        }
-        
-        // ゲームオーバー用関数
-        function restartGame() {
-            const gameOverDiv = document.querySelector('.game-over');
-            if (gameOverDiv) gameOverDiv.remove();
-            
-            const startOverlay = document.getElementById('startOverlay');
-            if (startOverlay) {
-                startOverlay.style.display = 'flex';
-            }
-            
-            initGame();
-        }
-        
-        function quitGame() {
-            if (confirm('ゲームを終了しますか？')) {
-                window.close();
-                
-                if (!window.closed) {
-                    document.body.innerHTML = `
-                        <div style="
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            height: 100vh;
-                            background: #000;
-                            color: #00ff88;
-                            font-family: 'Orbitron', monospace;
-                            font-size: 2em;
-                            text-align: center;
-                        ">
-                            <div>
-                                <h1>🎯 ゲーム終了 🎯</h1>
-                                <p style="font-size: 0.6em; margin-top: 20px;">
-                                    Atsushi's QUANTUM ARTILLERY<br>
-                                    お疲れ様でした！
-                                </p>
-                                <p style="font-size: 0.4em; margin-top: 30px; opacity: 0.7;">
-                                    ブラウザタブを閉じてください
-                                </p>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-        }
-        
-        // キーボードイベント
-        document.addEventListener('keydown', (e) => {
-            updateDebug(`キー押下: ${e.code}`);
-            keys[e.code] = true;
-            
-            // オープニング画面の状態をチェック
-            const startOverlay = document.getElementById('startOverlay');
-            const overlayDisplay = startOverlay ? startOverlay.style.display : 'null';
-            updateDebug(`オーバーレイ状態: ${overlayDisplay}`);
-            
-            // オープニング画面でスペースキーが押された場合
-            if (startOverlay) {
-                const isOverlayVisible = (overlayDisplay === '' || overlayDisplay === 'flex');
-                updateDebug(`オーバーレイ表示中: ${isOverlayVisible}`);
-                
-                if (isOverlayVisible && e.code === 'Space') {
-                    e.preventDefault();
-                    updateDebug('スペースキー検出 - ゲーム開始');
-                    startOverlay.style.display = 'none';
-                    updateDebug('オーバーレイ非表示完了');
-                    return;
-                }
-            }
-            
-            // ESCキーでゲーム終了
-            if (e.code === 'Escape') {
-                e.preventDefault();
-                updateDebug('ESCキー押下');
-                const gameOverScreen = document.querySelector('.game-over');
-                if (gameOverScreen) {
-                    quitGame();
-                } else {
-                    if (confirm('ゲームを終了しますか？')) {
-                        quitGame();
-                    }
-                }
-                return;
-            }
-            
-            // Sキーで音響効果オン/オフ
-            if (e.code === 'KeyS') {
-                e.preventDefault();
-                gameState.soundEnabled = !gameState.soundEnabled;
-                updateDebug(`音響効果: ${gameState.soundEnabled ? 'ON' : 'OFF'}`);
-                
-                if (gameState.soundEnabled) {
-                    playSound('fire');
-                }
-                return;
-            }
-            
-            // 通常のゲーム操作（オープニング画面が非表示の時のみ）
-            if (startOverlay && startOverlay.style.display === 'none') {
-                updateDebug('ゲーム操作モード');
-                if (e.code === 'Space' && !gameState.isAnimating && gameState.shots > 0 && !gameState.levelComplete) {
-                    e.preventDefault();
-                    updateDebug('発射!');
-                    fire();
-                }
-                
-                if (e.code === 'KeyR') {
-                    e.preventDefault();
-                    updateDebug('ゲームリセット');
-                    initGame();
-                }
-            }
-        });
-        
-        document.addEventListener('keyup', (e) => {
-            keys[e.code] = false;
-            
-            if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
-                gameState.angleKeyHoldTime = 0;
-            }
-        });
-        
-        // 角度調整
-        function updateAngle() {
-            const isLeftPressed = keys['ArrowLeft'];
-            const isRightPressed = keys['ArrowRight'];
-            
-            if (isLeftPressed || isRightPressed) {
-                gameState.angleKeyHoldTime += 16;
-                
-                let speed = Math.min(0.5 + (gameState.angleKeyHoldTime / 2000), 1.5);
-                
-                if (isLeftPressed) {
-                    gameState.angle = Math.min(90, gameState.angle + speed);
-                }
-                if (isRightPressed) {
-                    gameState.angle = Math.max(0, gameState.angle - speed);
-                }
-                updateUI();
-            } else {
-                gameState.angleKeyHoldTime = 0;
-            }
-        }
-        
-        // 発射処理
-        function fire() {
-            updateDebug(`発射: 角度${gameState.angle}°`);
-            const angle = gameState.angle * Math.PI / 180;
-            const power = 22;
-            
-            playSound('fire');
-            
-            gameState.projectiles.push({
-                x: gameState.cannonX,
-                y: gameState.cannonY,
-                vx: Math.cos(angle) * power,
-                vy: -Math.sin(angle) * power
-            });
-            
-            gameState.shots--;
-            updateUI();
-            
-            const muzzleX = gameState.cannonX + Math.cos(angle) * 50;
-            const muzzleY = gameState.cannonY - Math.sin(angle) * 50;
-            createParticles(muzzleX, muzzleY, 6);
-        }
-        
-        // ゲームループ
-        function gameLoop() {
-            // 背景をクリア
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // 地面を描画
-            const groundGradient = ctx.createLinearGradient(0, canvas.height - 30, 0, canvas.height);
-            groundGradient.addColorStop(0, '#2d5016');
-            groundGradient.addColorStop(1, '#1a3009');
-            ctx.fillStyle = groundGradient;
-            ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
-            
-            // 角度更新
-            updateAngle();
-            
-            // ゲーム要素を描画
-            drawCannon();
-            drawTargets();
-            drawProjectiles();
-            drawParticles();
-            
-            // 弾丸の更新
-            if (gameState.projectiles.length > 0) {
-                updateProjectiles();
-                gameState.isAnimating = true;
-            } else {
-                gameState.isAnimating = false;
-            }
-            
-            // ゲームオーバー判定
-            if (gameState.shots <= 0 && gameState.projectiles.length === 0 && !gameState.gameEnded && !gameState.levelComplete) {
-                const remainingTargets = gameState.targets.filter(t => !t.hit).length;
-                if (remainingTargets > 0) {
-                    gameState.gameEnded = true;
-                    setTimeout(() => {
-                        showGameOver();
-                    }, 1000);
-                }
-            }
-            
-            requestAnimationFrame(gameLoop);
-        }
-        
-        // ゲーム開始
-        updateDebug('星空生成開始');
-        createStars();
-        updateDebug('ゲーム初期化開始');
-        initGame();
-        updateDebug('ゲームループ開始');
-        gameLoop();
-        updateDebug('ゲーム開始完了!');
-    </script>
+      }
+    });
+  });
+}
+
+// ---------------------------------------------------------------- レベル・ゲームオーバー
+function showLevelComplete() {
+  if (gameState.levelComplete || gameState.gameEnded) return;
+  gameState.levelComplete = true;
+  playSound('level');
+  persist();
+  const div = document.createElement('div');
+  div.className = 'level-complete';
+  div.innerHTML = `<div>🎉 LEVEL ${gameState.level} COMPLETE! 🎉</div><div class="s">次のレベルへ進みます…　AMMO +10</div>`;
+  board.appendChild(div);
+  setTimeout(() => { div.remove(); nextLevel(); }, 2000);
+}
+function nextLevel() {
+  gameState.level++;
+  gameState.shots += 10;
+  gameState.levelComplete = false;
+  generateTargets();
+  updateUI();
+}
+function showGameOver() {
+  playSound('over');
+  persist();
+  const accuracy = gameState.shotsFired > 0 ? Math.min(100, Math.round(gameState.directHits / gameState.shotsFired * 100)) : 0;
+  const efficiency = Math.round(gameState.score / Math.max(gameState.hits, 1));
+  let rank = 'TRAINEE', rankColor = '#888';
+  if (gameState.score >= 2000) { rank = 'LEGEND'; rankColor = '#ff6b35'; }
+  else if (gameState.score >= 1500) { rank = 'EXPERT'; rankColor = '#00ff88'; }
+  else if (gameState.score >= 1000) { rank = 'VETERAN'; rankColor = '#00ccff'; }
+  else if (gameState.score >= 500) { rank = 'SOLDIER'; rankColor = '#ffff00'; }
+  const messages = ['諦めずに再挑戦すれば、必ず上達します...', '戦略を練り直して、再び戦場へ...', 'この経験が次の勝利への糧となるでしょう...', '真の戦士は決して諦めません...'];
+  const message = messages[Math.floor(Math.random() * messages.length)];
+  const div = document.createElement('div');
+  div.className = 'game-over overlay';
+  div.innerHTML = `
+    <h1>MISSION FAILED</h1>
+    <div class="game-over-logo">Atsushi's QUANTUM ARTILLERY</div>
+    <div class="game-over-stats">
+      <div class="stat-line"><span class="stat-label">最終スコア</span><span class="stat-value final-score">${gameState.score}</span></div>
+      <div class="stat-line"><span class="stat-label">ハイスコア</span><span class="stat-value ${gameState.newBest ? 'new-record' : ''}">${save.best}${gameState.newBest ? '  NEW RECORD!' : ''}</span></div>
+      <div class="stat-line"><span class="stat-label">到達レベル</span><span class="stat-value">${gameState.level}</span></div>
+      <div class="stat-line"><span class="stat-label">命中数</span><span class="stat-value">${gameState.hits}</span></div>
+      <div class="stat-line"><span class="stat-label">命中率</span><span class="stat-value">${accuracy}%</span></div>
+      <div class="stat-line"><span class="stat-label">効率性</span><span class="stat-value">${efficiency} pts/hit</span></div>
+      <div class="stat-line"><span class="stat-label">階級</span><span class="stat-value" style="color:${rankColor}">${rank}</span></div>
+    </div>
+    <div class="game-over-message">${message}</div>
+    <div class="game-over-buttons">
+      <button class="game-over-button" onclick="restartGame()">🚀 もう一度プレイ</button>
+      <button class="game-over-button secondary" onclick="askQuit()">🚪 ゲーム終了</button>
+    </div>
+    <div class="hint">Enter: もう一度　｜　ESC: 終了</div>`;
+  document.body.appendChild(div);
+}
+function restartGame() {
+  document.querySelectorAll('.game-over').forEach(e => e.remove());
+  gameState.newBest = false;
+  document.getElementById('startOverlay').style.display = 'flex';
+  initGame();
+}
+// 終了の確認は 1 回だけ (元の版は 2 回聞いていた)
+function askQuit() {
+  if (document.getElementById('quitAsk')) return;
+  const div = document.createElement('div');
+  div.id = 'quitAsk'; div.className = 'overlay'; div.style.zIndex = 3000;
+  div.innerHTML = `<div class="box">ゲームを終了しますか？
+    <div class="game-over-buttons"><button class="game-over-button" onclick="quitGame()">はい (Enter)</button>
+    <button class="game-over-button secondary" onclick="cancelQuit()">いいえ (ESC)</button></div></div>`;
+  document.body.appendChild(div);
+}
+function cancelQuit() { const q = document.getElementById('quitAsk'); if (q) q.remove(); }
+function quitGame() {
+  cancelQuit(); persist();
+  window.close();
+  if (!window.closed) {
+    document.body.innerHTML = `
+      <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#000;color:#00ff88;font-family:'Orbitron',monospace;font-size:2em;text-align:center;">
+        <div><h1>🎯 ゲーム終了 🎯</h1>
+          <p style="font-size:.6em;margin-top:20px;">Atsushi's QUANTUM ARTILLERY<br>お疲れ様でした！</p>
+          <p style="font-size:.4em;margin-top:30px;opacity:.7;">ブラウザタブを閉じてください</p>
+          <p style="font-size:.4em;margin-top:24px;"><a href="" style="color:#00ff88;">もう一度遊ぶ</a></p></div>
+      </div>`;
+  }
+}
+
+// ---------------------------------------------------------------- キー
+document.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
+  if (document.getElementById('quitAsk')) {
+    if (e.code === 'Enter' || e.code === 'KeyY') quitGame();
+    else if (e.code === 'Escape' || e.code === 'KeyN') cancelQuit();
+    return;
+  }
+  if (e.code === 'Escape') { askQuit(); return; }
+  if (e.code === 'KeyS') {
+    gameState.soundEnabled = !gameState.soundEnabled; save.sound = gameState.soundEnabled; persist();
+    updateUI();
+    if (gameState.soundEnabled) playSound('fire');
+    return;
+  }
+  if (document.querySelector('.game-over')) {
+    if (e.code === 'Enter' || e.code === 'Space') restartGame();
+    return;
+  }
+  const startOverlay = document.getElementById('startOverlay');
+  if (startOverlay.style.display !== 'none') {
+    if (e.code === 'Space' || e.code === 'Enter') { audio(); startOverlay.style.display = 'none'; }
+    return;
+  }
+  if (e.code === 'Space' && !e.repeat && !gameState.isAnimating && gameState.shots > 0 && !gameState.levelComplete && !gameState.gameEnded) fire();
+  if (e.code === 'KeyR') initGame();
+});
+document.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') gameState.angleKeyHoldTime = 0;
+});
+addEventListener('blur', () => { keys = {}; });
+
+// 角度 (元のまま: 押し続けると速くなる)
+function updateAngle() {
+  const isLeftPressed = keys['ArrowLeft'], isRightPressed = keys['ArrowRight'];
+  if (isLeftPressed || isRightPressed) {
+    gameState.angleKeyHoldTime += 16;
+    const speed = Math.min(0.5 + (gameState.angleKeyHoldTime / 2000), 1.5);
+    if (isLeftPressed) gameState.angle = Math.min(90, gameState.angle + speed);
+    if (isRightPressed) gameState.angle = Math.max(0, gameState.angle - speed);
+    updateUI();
+  } else gameState.angleKeyHoldTime = 0;
+}
+
+// 発射 (元のまま: 速さ 22)
+function fire() {
+  const angle = gameState.angle * Math.PI / 180;
+  const power = 22;
+  playSound('fire');
+  gameState.projectiles.push({ x: gameState.cannonX, y: gameState.cannonY, vx: Math.cos(angle) * power, vy: -Math.sin(angle) * power, trail: [] });
+  gameState.shots--;
+  gameState.shotsFired++;
+  gameState.recoil = 9; gameState.muzzle = 1;
+  updateUI();
+  const muzzleX = gameState.cannonX + Math.cos(angle) * 50, muzzleY = gameState.cannonY - Math.sin(angle) * 50;
+  createParticles(muzzleX, muzzleY, 6);
+  createParticles(muzzleX, muzzleY, 8, 35, 100, 65);
+}
+
+// ---------------------------------------------------------------- 1 コマ分の動き (1 秒に 60 回。画面の速さに関係なく元と同じ速さ)
+function step() {
+  updateAngle();
+  if (gameState.projectiles.length > 0) { updateProjectiles(); gameState.isAnimating = true; }
+  else gameState.isAnimating = false;
+  for (let i = gameState.particles.length - 1; i >= 0; i--) {
+    const p = gameState.particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += p.grav || 0; p.life -= p.decay;
+    if (p.grav) { p.vx *= 0.97; }
+    if (p.life <= 0) gameState.particles.splice(i, 1);
+  }
+  for (let i = gameState.blasts.length - 1; i >= 0; i--) { const b = gameState.blasts[i]; b.t += 1 / 60; if (b.t > (b.ring ? 0.7 : 0.8)) gameState.blasts.splice(i, 1); }
+  for (let i = gameState.texts.length - 1; i >= 0; i--) { const t = gameState.texts[i]; t.life -= 1 / 60; t.y -= 0.7; if (t.life <= 0) gameState.texts.splice(i, 1); }
+  for (const t of gameState.targets) t.glow += 0.1;
+  gameState.recoil *= 0.82; gameState.muzzle = Math.max(0, gameState.muzzle - 0.12); gameState.shake *= 0.86;
+  // ゲームオーバー判定 (連鎖爆発がまだ残っている間は待つ)
+  if (gameState.shots <= 0 && gameState.projectiles.length === 0 && !gameState.gameEnded && !gameState.levelComplete && gameState.pendingChains <= 0) {
+    const remainingTargets = gameState.targets.filter(t => !t.hit).length;
+    if (remainingTargets > 0) {
+      gameState.gameEnded = true;
+      setTimeout(() => {
+        if (gameState.targets.some(t => !t.hit)) showGameOver();
+        else { gameState.gameEnded = false; showLevelComplete(); }
+      }, 1000);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 描画
+function draw(now) {
+  const T = now / 1000;
+  ctx.setTransform(canvas.width / GW, 0, 0, canvas.height / GH, 0, 0);
+  ctx.save();
+  if (gameState.shake > 0.3) ctx.translate((Math.random() - 0.5) * gameState.shake, (Math.random() - 0.5) * gameState.shake);
+  ctx.drawImage(bg, -4, -4, GW + 8, GH + 8);
+  // 星のまたたき
+  for (const s of stars) { ctx.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(s.p + T * s.v)); ctx.fillStyle = '#e8fff6'; ctx.fillRect(s.x, s.y, s.s, s.s); }
+  ctx.globalAlpha = 1;
+  // オーロラ
+  ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 2; k++) {
+    ctx.beginPath();
+    for (let x = -20; x <= GW + 20; x += 20) {
+      const y = 70 + k * 46 + 22 * Math.sin(x * 0.007 + T * 0.25 + k * 2) + 9 * Math.sin(x * 0.021 - T * 0.4);
+      x === -20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = k ? 'rgba(0,180,255,.045)' : 'rgba(0,255,136,.055)'; ctx.lineWidth = 46; ctx.stroke();
+    ctx.strokeStyle = k ? 'rgba(0,180,255,.06)' : 'rgba(0,255,136,.07)'; ctx.lineWidth = 12; ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  drawTargets(T);
+  drawCannon();
+  drawProjectiles();
+  drawBlasts();
+  drawParticles();
+  drawTexts();
+  ctx.restore();
+}
+
+function drawCannon() {
+  const angle = gameState.angle * Math.PI / 180;
+  const cx = gameState.cannonX, cy = gameState.cannonY;
+  // 角度の目盛り
+  ctx.strokeStyle = 'rgba(0,255,136,.22)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 72, -Math.PI / 2, 0); ctx.stroke();
+  for (let d = 0; d <= 90; d += 15) {
+    const a = d * Math.PI / 180, r1 = d % 45 ? 68 : 64;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy - Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * 76, cy - Math.sin(a) * 76); ctx.stroke();
+  }
+  ctx.fillStyle = '#00ff88';
+  ctx.beginPath(); ctx.arc(cx + Math.cos(angle) * 72, cy - Math.sin(angle) * 72, 3.5, 0, Math.PI * 2); ctx.fill();
+  // 砲身 (撃つと少し下がる)
+  const len = 50 - gameState.recoil;
+  const ex = cx + Math.cos(angle) * len, ey = cy - Math.sin(angle) * len;
+  ctx.globalCompositeOperation = 'lighter'; blob(150, 100, 50, (cx + ex) / 2, (cy + ey) / 2, 46, 0.35); ctx.globalCompositeOperation = 'source-over';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0b5a3a'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = 'rgba(220,255,240,.75)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx - Math.sin(angle) * 2.5, cy - Math.cos(angle) * 2.5); ctx.lineTo(ex - Math.sin(angle) * 2.5, ey - Math.cos(angle) * 2.5); ctx.stroke();
+  ctx.fillStyle = '#c9ffe6'; ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, Math.PI * 2); ctx.fill();
+  // 台座
+  const g = ctx.createLinearGradient(cx - 30, cy - 18, cx + 30, cy + 20);
+  g.addColorStop(0, '#5b6b7c'); g.addColorStop(0.5, '#2d3748'); g.addColorStop(1, '#141a24');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, 19, Math.PI, 0); ctx.lineTo(cx + 30, cy + 20); ctx.lineTo(cx - 30, cy + 20); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,255,136,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#00ff88'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+  for (let i = -1; i <= 1; i++) { ctx.fillStyle = 'rgba(0,255,136,.55)'; ctx.fillRect(cx + i * 12 - 3, cy + 11, 6, 3); }
+  // 砲口の光
+  if (gameState.muzzle > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    blob(40, 100, 60, ex, ey, 40 * gameState.muzzle + 10, gameState.muzzle);
+    blob(55, 100, 85, ex, ey, 16, gameState.muzzle);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+function drawTargets(T) {
+  gameState.targets.forEach(target => {
+    if (target.hit) return;
+    const { x, y, radius: r } = target;
+    // にじむ光
+    ctx.globalCompositeOperation = 'lighter';
+    blob(target.h, target.s, target.l, x, y, r * 2.4, target.isSpecial ? 0.55 + Math.sin(target.glow) * 0.2 : 0.38 + Math.sin(target.glow) * 0.1);
+    ctx.globalCompositeOperation = 'source-over';
+    // 連鎖が届く範囲 (うっすら)
+    if (target.isSpecial) {
+      ctx.setLineDash([3, 9]); ctx.strokeStyle = 'rgba(255,107,53,.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, target.explosionRadius, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 外枠
+    ctx.strokeStyle = target.color; ctx.lineWidth = target.isSpecial ? 4 : 3;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    // 回る照準リング
+    ctx.save(); ctx.translate(x, y); ctx.rotate(T * (target.isSpecial ? 1.6 : 0.8) * (target.points % 2 ? 1 : -1));
+    ctx.strokeStyle = `hsla(${target.h},${target.s}%,75%,.6)`; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, r + 6, i * Math.PI / 2 + 0.25, i * Math.PI / 2 + 1.2); ctx.stroke(); }
+    ctx.restore();
+    // 内側
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gradient.addColorStop(0, `hsla(${target.h},${target.s}%,${target.l}%,.85)`);
+    gradient.addColorStop(0.7, `hsla(${target.h},${target.s}%,${target.l}%,.4)`);
+    gradient.addColorStop(1, `hsla(${target.h},${target.s}%,${target.l}%,.1)`);
+    ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(x, y, r - 2, 0, Math.PI * 2); ctx.fill();
+    // 点数
+    ctx.font = 'bold 14px Orbitron, monospace'; ctx.textAlign = 'center';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(target.points, x, y + 5);
+    ctx.fillStyle = 'white'; ctx.fillText(target.points, x, y + 5);
+    if (target.isSpecial) { ctx.font = '12px sans-serif'; ctx.fillText('💥', x, y - 10); }
+  });
+}
+
+function drawProjectiles() {
+  gameState.projectiles.forEach(p => {
+    // 尾
+    for (let i = 1; i < p.trail.length; i++) {
+      const a = i / p.trail.length;
+      ctx.strokeStyle = `rgba(255,${120 + a * 100 | 0},60,${a * 0.7})`; ctx.lineWidth = 1 + a * 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y); ctx.lineTo(p.trail[i].x, p.trail[i].y); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter'; blob(15, 100, 55, p.x, p.y, 26, 0.9); ctx.globalCompositeOperation = 'source-over';
+    const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8);
+    gradient.addColorStop(0, '#ffffff'); gradient.addColorStop(0.5, '#ff6b35'); gradient.addColorStop(1, '#ff4444');
+    ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function drawBlasts() {
+  ctx.globalCompositeOperation = 'lighter';
+  for (const b of gameState.blasts) {
+    if (b.ring) {   // 連鎖の範囲を示す輪
+      const k = b.t / 0.7, r = b.ring * (0.2 + 0.8 * Math.sqrt(k));
+      ctx.strokeStyle = `rgba(255,140,60,${(1 - k) * 0.7})`; ctx.lineWidth = 2 + (1 - k) * 6;
+      ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.stroke();
+      continue;
+    }
+    const k = b.t / 0.8, big = b.big ? 1.5 : 1;
+    const fr = (12 + 48 * Math.min(1, b.t / 0.3)) * big;
+    const fa = b.t < 0.15 ? 1 : Math.max(0, 1 - (b.t - 0.15) / 0.5);
+    blob(40, 100, 70, b.x, b.y, fr * 1.6, fa);
+    blob(b.h, b.s, 60, b.x, b.y, fr * 2.2, fa * 0.7);
+    if (b.t < 0.12) blob(60, 100, 95, b.x, b.y, fr * 0.8, 1 - b.t / 0.12);
+    ctx.strokeStyle = `hsla(${b.h},${b.s}%,75%,${(1 - k) * 0.8})`; ctx.lineWidth = 3 * (1 - k) + 0.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, (10 + 80 * Math.sqrt(k)) * big, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawParticles() {
+  ctx.globalCompositeOperation = 'lighter';
+  gameState.particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.h === undefined ? '#00ff88' : `hsl(${p.h},${p.s}%,${p.l}%)`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.grav ? 2.4 : 2, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawTexts() {
+  ctx.textAlign = 'center';
+  for (const t of gameState.texts) {
+    ctx.globalAlpha = Math.min(1, t.life * 2);
+    ctx.font = `900 ${t.special ? 20 : 17}px Orbitron, monospace`;
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(t.s, t.x, t.y);
+    ctx.fillStyle = t.special ? '#ffb07a' : '#eafff5'; ctx.fillText(t.s, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- ループ
+let last = performance.now(), acc = 0;
+function gameLoop(now) {
+  acc += Math.min(0.1, (now - last) / 1000); last = now;
+  while (acc >= 1 / 60) { step(); acc -= 1 / 60; }
+  draw(now);
+  requestAnimationFrame(gameLoop);
+}
+layout();
+initGame();
+requestAnimationFrame(gameLoop);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+window.__qa = { gameState, step, draw, fire, initGame, layout };
+</script>
 </body>
 </html>

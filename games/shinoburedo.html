@@ -138,6 +138,11 @@ h2 { font-size: calc(var(--fs) * 1.05); margin: 0 0 16px; font-weight: 600; lett
 #overlay .end .sub { font-size: calc(var(--fs) * 1.05); margin: 8px 0 22px; }
 #overlay .end .rec { font-family: var(--ui); font-size: calc(var(--fs) * 0.7); opacity: .8; line-height: 1.9; }
 #overlay .err { color: #ff9a8a; }
+#overlay .code { font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--fs) * 0.8); letter-spacing: .06em; line-height: 1.6;
+  background: rgba(255,255,255,.92); color: #111; border-radius: 10px; padding: 12px 16px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+#overlay textarea { display: block; width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--fs) * 0.75);
+  padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.92); color: #111; resize: vertical; }
+#title .btn.dim { opacity: .6; }
 #overlay .hint2 { font-size: .8em; opacity: .75; }
 #overlay .credits { font-size: calc(var(--fs) * 0.68); line-height: 1.8; }
 #toast { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(10,13,22,.9); border: 1px solid var(--line); border-radius: 12px; padding: 10px 22px; font-size: calc(var(--fs) * 0.7); opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 30; }
@@ -1218,6 +1223,131 @@ var Core = (function () {
     if (best) return best + '_bitter';
     return 'alone';
   }
+  // ------------------------------------------------------------- 合言葉
+  // 週のはじめの状態を、英数字の文字列にする (別の端末で続けるため)。
+  // 数をビットに詰めて、32 種類の文字 (まぎらわしい I O 0 1 は使わない) で書く。最後に検算の 16 ビット。
+  // 場面や旗の名前は一覧の番号で書くので、場面を足したら CODE_VER を上げる (古い合言葉は「版が違う」と出る)。
+  const CODE_VER = 1;
+  const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const CLUBS = [null, 'bungei', 'bijutsu', 'rikujo', 'kitaku'];
+  const ENDS = [null, 'alone'].concat(...HEROINES.map(h => [h + '_good', h + '_bitter']));
+  let codeDict = null;
+  function codeLists() {
+    if (codeDict) return codeDict;
+    const scenes = ORDER.map(sc => sc.id).filter(id => id.indexOf('x_') !== 0).sort();
+    const flags = {};
+    const done = new Set();
+    const walk = o => {
+      if (!o || typeof o !== 'object' || done.has(o)) return;
+      done.add(o);
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (o.t === 'eff' && (o.k === 'flag' || o.k === 'unflag') && o.id) flags[o.id] = true;
+      for (const k in o) if (k !== 'parent') walk(o[k]);
+    };
+    for (const sc of ORDER) walk(sc);
+    HEROINES.forEach(h => (Data.WATARU[h] && Data.WATARU[h].tips || []).forEach((t, i) => { flags[`wt_${h}_${i}`] = true; }));
+    codeDict = { scenes, flags: Object.keys(flags).sort(), books: Data.BOOKS.map(b => b.id) };
+    return codeDict;
+  }
+  function crc16(bits) {
+    let c = 0xffff;
+    for (let i = 0; i < bits.length; i++) {
+      const top = ((c >> 15) & 1) ^ bits[i];
+      c = (c << 1) & 0xffff;
+      if (top) c ^= 0x1021;
+    }
+    return c;
+  }
+  function toCode(st) {
+    const L = codeLists(), b = [];
+    const put = (v, n) => { v = Math.max(0, Math.min(Math.round(v), Math.pow(2, n) - 1)); for (let i = n - 1; i >= 0; i--) b.push(Math.floor(v / Math.pow(2, i)) % 2); };
+    const wk = v => (v < 0 ? 0 : v + 1);
+    const str = s => {
+      s = String(s || '').slice(0, 15); put(s.length, 4);
+      for (const ch of s) {
+        const c = ch.charCodeAt(0);
+        if (ch.length === 1 && c >= 0x3040 && c < 0x30a0) { put(0, 1); put(c - 0x3040, 7); }
+        else for (let k = 0; k < ch.length; k++) { put(1, 1); put(ch.charCodeAt(k), 16); }
+      }
+    };
+    put(CODE_VER, 4); put(L.scenes.length, 8); put(L.flags.length, 8);
+    put(st.week, 8);
+    str(st.name.sei); str(st.name.mei); str(st.name.seiYomi); str(st.name.meiYomi);
+    for (const k of STATS) put(st.stat[k], 11);
+    put(st.tired, 7); put(st.money, 21);
+    put(Math.max(0, CLUBS.indexOf(st.club)), 3);
+    for (const h of HEROINES) {
+      put(st.aff[h] * 10, 10); put(st.stage[h], 4); put(st.met[h] ? 1 : 0, 1); put(st.phone[h] ? 1 : 0, 1);
+      put(st.lonely[h] * 2, 8); put(wk(st.lastContact[h]), 8); put(st.dateCount[h], 8); put(wk(st.lastDate[h]), 8);
+      put(st.knowBd[h] ? 1 : 0, 1);
+    }
+    for (const id of L.scenes) put(st.seen[id] ? 1 : 0, 1);
+    for (const id of L.flags) put(st.flags[id] ? 1 : 0, 1);
+    const extra = Object.keys(st.flags).filter(f => st.flags[f] && L.flags.indexOf(f) < 0);   // 一覧にない旗 (ふつうは無い)
+    put(extra.length, 4); extra.slice(0, 15).forEach(f => str(f));
+    for (const id of L.books) { put(st.owned[id] ? 1 : 0, 1); put(st.read[id] ? 1 : 0, 1); }
+    put(st.ranks.length, 4); for (const r of st.ranks.slice(0, 15)) put(r, 8);
+    put(st.sick ? 1 : 0, 1); put(wk(st.askedWataru), 8); put(wk(st.heroineSceneWeek), 8);
+    put(Math.max(0, ENDS.indexOf(st.endingId)), 4);
+    put(Math.floor((st.rng >>> 0) / 65536), 16); put((st.rng >>> 0) % 65536, 16);
+    while (b.length % 5 !== 4) b.push(0);           // 検算 16 ビットを足すと 5 の倍数になるように
+    const c = crc16(b);
+    for (let i = 15; i >= 0; i--) b.push((c >> i) & 1);
+    let out = '';
+    for (let i = 0; i < b.length; i += 5) out += CODE_ABC[b[i] * 16 + b[i + 1] * 8 + b[i + 2] * 4 + b[i + 3] * 2 + b[i + 4]];
+    return out.replace(/(.{4})(?=.)/g, '$1-');
+  }
+  // 読めなければ { error: '…' }、読めれば { st }
+  function fromCode(text) {
+    const L = codeLists();
+    const t = String(text || '').toUpperCase().replace(/[０-９Ａ-Ｚａ-ｚ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)).toUpperCase()
+      .replace(/O/g, '').replace(/[^A-Z2-9]/g, '');
+    if (t.length < 20) return { error: '合言葉が短すぎます。最後まで入っているか、確かめてください。' };
+    const b = [];
+    for (const ch of t) {
+      const v = CODE_ABC.indexOf(ch);
+      if (v < 0) return { error: `「${ch}」は合言葉に使わない文字です。` };
+      for (let i = 4; i >= 0; i--) b.push((v >> i) & 1);
+    }
+    const body = b.slice(0, b.length - 16), sum = b.slice(b.length - 16).reduce((a, x) => a * 2 + x, 0);
+    if (crc16(body) !== sum) return { error: '合言葉が合いません。写しまちがいがないか、確かめてください。' };
+    let p = 0;
+    const get = n => { let v = 0; for (let i = 0; i < n; i++) { if (p >= body.length) throw new Error('short'); v = v * 2 + body[p++]; } return v; };
+    const unwk = (v, none) => (v === 0 ? none : v - 1);
+    const str = () => {
+      let n = get(4), s = '';
+      while (n-- > 0) s += get(1) ? String.fromCharCode(get(16)) : String.fromCharCode(0x3040 + get(7));
+      return s;
+    };
+    try {
+      if (get(4) !== CODE_VER || get(8) !== L.scenes.length || get(8) !== L.flags.length)
+        return { error: 'この合言葉は、ちがう版のゲームのものです。' };
+      const st = newState(null, 1);
+      st.week = get(8);
+      if (st.week > LAST_WEEK) return { error: '合言葉が合いません。' };
+      st.name = { sei: str(), mei: str(), seiYomi: str(), meiYomi: str() };
+      for (const k of STATS) st.stat[k] = get(11);
+      st.tired = get(7); st.money = get(21);
+      st.club = CLUBS[get(3)] || null;
+      for (const h of HEROINES) {
+        st.aff[h] = get(10) / 10; st.stage[h] = get(4); st.met[h] = !!get(1); st.phone[h] = !!get(1);
+        st.lonely[h] = get(8) / 2; st.lastContact[h] = unwk(get(8), -99); st.dateCount[h] = get(8); st.lastDate[h] = unwk(get(8), -99);
+        st.knowBd[h] = !!get(1);
+      }
+      st.seen = {}; for (const id of L.scenes) if (get(1)) st.seen[id] = true;
+      st.flags = {}; for (const id of L.flags) if (get(1)) st.flags[id] = true;
+      let ne = get(4); while (ne-- > 0) st.flags[str()] = true;
+      st.owned = {}; st.read = {};
+      for (const id of L.books) { if (get(1)) st.owned[id] = true; if (get(1)) st.read[id] = true; }
+      st.ranks = []; let nr = get(4); while (nr-- > 0) st.ranks.push(get(8));
+      st.sick = !!get(1); st.askedWataru = unwk(get(8), -1); st.heroineSceneWeek = unwk(get(8), -1);
+      st.endingId = ENDS[get(4)] || null;
+      st.rng = ((get(16) * 65536) + get(16)) >>> 0;
+      return { st };
+    } catch (e) {
+      return { error: '合言葉が合いません。' };
+    }
+  }
   // なぜ一番よい終わりに届かないか (試験と、日記のひとことに使う)
   function routeReport(st, h) {
     const req = { akari: ['bun', st.stat.bun], himari: ['undo', st.stat.undo], rin: ['bunri', st.stat.bun + st.stat.ri], tsumugi: ['gei', st.stat.gei] }[h];
@@ -1231,7 +1361,7 @@ var Core = (function () {
     startRun, advance, choiceOpts, choose, labelIndex,
     subst, nick, doWeekday, doRest, doOuting, prefOf, placeOpen, inviteChance, invite,
     dateTopicPhase, dateBook, dateGain, endWeek, examRank, decideEnding, routeReport, topHeroine, clubActive,
-    EXAM_WEEKS,
+    EXAM_WEEKS, toCode, fromCode,
   };
 })();
 
@@ -6326,7 +6456,37 @@ var Snd = (function () {
         const d = store.get('save.' + k);
         const label = k === 'auto' ? '自動' : k === 'auto2' ? '前回の自動' : '記録 ' + k;
         return `<button class="btn" data-act="${mode}-slot" data-v="${k}" ${mode === 'load' && !d ? 'disabled' : ''}>${label}　${d ? esc(d.label) : '—'}<small>${d ? esc(d.name) + '　' + fmtTime(d.time) : 'なし'}</small></button>`;
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      (mode === 'load'
+        ? '<button class="btn center" data-act="code-in" style="margin-top:16px">合言葉で続ける<small>別の端末で出した合言葉を入れる</small></button>'
+        : (snap ? '<button class="btn center" data-act="code-out" style="margin-top:16px">合言葉を出す<small>別の端末で、この週のはじめから続けるために</small></button>' : ''));
+  }
+  // 合言葉: 週のはじめの状態を文字にしたもの。別の端末の「つづきから」→「合言葉で続ける」に入れる
+  function codeOutHtml(copied) {
+    const s = JSON.parse(snap), code = Core.toCode(s);
+    return `${X}<h2>合言葉</h2>` +
+      `<p>${esc(weekLabel(s))}のはじめの状態です。</p>` +
+      `<div class="code" id="codeBox">${code}</div>` +
+      `<button class="btn primary center" data-act="code-copy" style="margin-top:12px">${copied ? 'コピーしました' : 'コピーする'}</button>` +
+      '<p class="muted" style="margin-top:14px">別の端末で使うときは、この文字をメールやメモで自分に送ってください。<br>' +
+      'その端末でゲームを開き、「つづきから」→「合言葉で続ける」に貼りつけると、この週のはじめから続きます。<br>' +
+      '大文字・小文字、「-」や空白はあってもなくてもかまいません。</p>';
+  }
+  function codeInHtml(err, val) {
+    return `${X}<h2>合言葉で続ける</h2>` +
+      '<p>別の端末で出した合言葉を、ここに貼りつけてください。</p>' +
+      `<textarea id="codeIn" rows="5" spellcheck="false" autocapitalize="characters" autocomplete="off">${esc(val || '')}</textarea>` +
+      (err ? `<p class="err">${esc(err)}</p>` : '') +
+      '<button class="btn primary center" data-act="code-load" style="margin-top:12px">この合言葉で続ける</button>';
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => copyOld(t));
+    return Promise.resolve(copyOld(t));
+  }
+  function copyOld(t) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); return ok;
   }
   function settingsHtml() {
     const g = (k, label, opts) => `<div><b>${label}</b><div class="row2">` + opts.map(([v, t]) =>
@@ -6352,7 +6512,7 @@ var Snd = (function () {
       '<p>祖母の本棚の本を読むと、物語の中で選べることが増えます。読んでいないときは、灰色の選択肢に「（『〜』を読んでいれば）」と出ます。</p>' +
       '<p>それぞれの人との大事な場面には、期限があります。見逃すと、その人とのいちばんよい終わりには届きません。仲よくなった人と長く会わずにいると、すれ違います。</p>' +
       '<p>疲れがたまると寝こみます。ときどき休んでください。</p></div>' +
-      '<h2 style="margin-top:20px">操作</h2><div>クリック・Enter・スペースで次へ。↑ キーかホイールを上に回すと読み返し。A でオート、S で早送り（Control を押しているあいだも早送り）。Esc でメニュー。選択肢は数字キーでも選べます。<br>保存は「その週のはじめ」を記録します。週のはじめには自動でも保存します。</div>' +
+      '<h2 style="margin-top:20px">操作</h2><div>クリック・Enter・スペースで次へ。↑ キーかホイールを上に回すと読み返し。A でオート、S で早送り（Control を押しているあいだも早送り）。Esc でメニュー。選択肢は数字キーでも選べます。<br>保存は「その週のはじめ」を記録します。週のはじめには自動でも保存します。<br>保存はこの端末のブラウザの中に残ります。別の端末で続けるときは、メニューの「合言葉を出す」で出た文字を、その端末の「つづきから」→「合言葉で続ける」に入れてください。</div>' +
       '<h2 style="margin-top:20px">引用した作品</h2><p class="muted">どれも著作権の切れた作品です。外国の作品の訳は、このゲームのために新しく作りました。</p>' + creditsHtml();
   }
   function albumHtml() {
@@ -6376,6 +6536,7 @@ var Snd = (function () {
     return `${X}<h2>メニュー</h2><div class="slots">` +
       '<button class="btn" data-act="m-save">保存<small>この週のはじめを記録</small></button>' +
       '<button class="btn" data-act="m-load">読みこみ</button>' +
+      '<button class="btn" data-act="code-out">合言葉を出す<small>別の端末で続ける</small></button>' +
       (screen === 'novel' ? '<button class="btn" data-act="m-log">読み返し</button>' : '<button class="btn" data-act="m-diary">日記</button>') +
       '<button class="btn" data-act="m-set">設定</button>' +
       '<button class="btn" data-act="m-help">遊び方</button>' +
@@ -6412,7 +6573,7 @@ var Snd = (function () {
     Art.weather('sakura');
     Snd.music('title');
     const any = ['auto', 'auto2', '1', '2', '3', '4', '5', '6'].some(k => store.get('save.' + k));
-    $('tLoad').disabled = !any;
+    $('tLoad').disabled = false; $('tLoad').classList.toggle('dim', !any);
   }
 
   // ------------------------------------------------------------- ボタン
@@ -6431,6 +6592,28 @@ var Snd = (function () {
         closeOv(); startGame(n); return;
       }
       case 't-load': openOv(slotsHtml('load')); return;
+      case 'code-out': if (snap) openOv(codeOutHtml()); return;
+      case 'code-copy': {
+        const code = Core.toCode(JSON.parse(snap));
+        copyText(code).then(ok => {
+          if (ok) { openOv(codeOutHtml(true)); toast('コピーしました'); }
+          else { const r = document.createRange(); r.selectNodeContents($('codeBox')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('選んだ文字を、⌘C（Ctrl+C）でコピーしてください', 3600); }
+        });
+        return;
+      }
+      case 'code-in': openOv(codeInHtml()); setTimeout(() => { const t = $('codeIn'); if (t) t.focus(); }, 50); return;
+      case 'code-load': {
+        const val = $('codeIn').value;
+        const r = Core.fromCode(val);
+        if (r.error) { openOv(codeInHtml(r.error, val)); return; }
+        const prev = store.get('save.auto');
+        if (prev) store.set('save.auto2', prev);
+        ovClose = null; closeOv();
+        loadGame({ state: JSON.stringify(r.st) });
+        writeSave('auto');
+        toast('合言葉から続けます');
+        return;
+      }
       case 't-album': openOv(albumHtml()); return;
       case 't-set': case 'm-set': openOv(settingsHtml()); return;
       case 't-help': case 'm-help': openOv(helpHtml()); return;

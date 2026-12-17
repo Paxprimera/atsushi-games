@@ -138,6 +138,8 @@ h2 { font-size: calc(var(--fs) * 1.05); margin: 0 0 16px; font-weight: 600; lett
 #overlay .end .sub { font-size: calc(var(--fs) * 1.05); margin: 8px 0 22px; }
 #overlay .end .rec { font-family: var(--ui); font-size: calc(var(--fs) * 0.7); opacity: .8; line-height: 1.9; }
 #overlay .err { color: #ff9a8a; }
+#overlay .logtop { text-align: center; opacity: .55; font-size: .8em; margin: 6px 0 14px; }
+#overlay .logkeys { font-size: .85em; margin: -4px 0 10px; }
 #overlay .code { font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--fs) * 0.8); letter-spacing: .06em; line-height: 1.6;
   background: rgba(255,255,255,.92); color: #111; border-radius: 10px; padding: 12px 16px; word-break: break-all; user-select: all; -webkit-user-select: all; }
 #overlay textarea { display: block; width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--fs) * 0.75);
@@ -6543,9 +6545,10 @@ var Snd = (function () {
       '<button class="btn" data-act="m-title">タイトルへ</button></div>';
   }
   function logHtml() {
-    return `${X}<h2>読み返し</h2><div class="log">` + log.map(e => `<p>${e.name ? `<b style="color:${e.color}">${esc(e.name)}</b>` : ''}${e.html}</p>`).join('') + '</div>';
+    return `${X}<h2>読み返し</h2><p class="muted logkeys">↑↓ キーで上下に動きます。いちばん下で ↓ か Enter を押すと、物語に戻ります。</p>` +
+      `<div class="log"><p class="logtop">${log.length >= 400 ? '— これより前の文は、残っていません —' : '— ここが、読み返せるいちばん前です —'}</p>` + log.map(e => `<p>${e.name ? `<b style="color:${e.color}">${esc(e.name)}</b>` : ''}${e.html}</p>`).join('') + '</div>';
   }
-  function openLog() { if (!log.length) return; openOv(logHtml()); const p = $('overlay').firstElementChild; p.scrollTop = p.scrollHeight; }
+  function openLog() { if (!log.length) { toast('まだ読み返す文がありません', 1600); return; } openOv(logHtml()); const p = $('overlay').firstElementChild; p.scrollTop = p.scrollHeight; }
 
   function endCard() {
     const id = st.endingId, sc = Core.SCENES['x_end_' + id];
@@ -6690,6 +6693,21 @@ var Snd = (function () {
       Snd.unlock();
       if (e.key === 'Control') { ctrlHeld = true; if (screen === 'novel' && waiting && !ovOpen()) advanceNow(); return; }
       if (ovOpen()) {
+        const p = $('overlay').firstElementChild;
+        if (p.querySelector('.log')) {                       // 読み返しの窓: ↑↓ で動かす
+          const atTop = p.scrollTop <= 2, atEnd = p.scrollTop + p.clientHeight >= p.scrollHeight - 4;
+          const stepH = Math.max(60, p.clientHeight * 0.45);
+          if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            if (atTop) toast('これより前の文は、ありません', 1600); else p.scrollTop -= stepH;
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (atEnd) closeOv(); else p.scrollTop += stepH;
+            return;
+          }
+        }
         if (e.key === 'Escape' && !$('overlay').firstElementChild.classList.contains('end')) closeOv();
         if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') act('start');
         return;

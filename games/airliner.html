@@ -1728,7 +1728,8 @@ function skipStops(){
   a.push({name:'降りはじめる所',s:r.sD-13000,sp:1},{name:'着陸の準備',s:r.sP-3000,sp:1},{name:'最終進入',s:r.L-14000,sp:1});
   a.sort((p,q)=>p.s-q.s);
   for(const q of a){const h=r.alt(q.s);q.sub=(h>=10000?(h/1000).toFixed(h%1000?1:0)*1000:Math.round(h/100)*100).toLocaleString('en-US')+' ft'+(q.name==='最終進入'?`・滑走路 ${r.arr.id} の手前 14 km`:q.s<r.sC-500?'・上昇中':q.s>r.sD?'・降下中':'・巡航中');}
-  return a.filter(q=>q.s>NAV.s+4000&&q.s<=r.L-13900&&!(q.name!=='最終進入'&&q.s>r.L-26000));
+  const t0=r.time(clamp(NAV.s,0,r.L));                         // すぐ先 (1 分たらず) の所は、選ばせない
+  return a.filter(q=>q.s>NAV.s+4000&&r.time(q.s)-t0>=45&&q.s<=r.L-13900&&!(q.name!=='最終進入'&&q.s>r.L-26000));
 }
 function openSkip(){
   if(SKIP.open||S.crashed||!NAV.r)return;if(S.landing&&S.onGround){toast('もう到着しています。次の飛行を選んでください');return;}

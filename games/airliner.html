@@ -36,15 +36,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-jp);over
 
 #top{position:absolute;top:12px;left:16px;right:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;pointer-events:none;z-index:5}
 #top>*{pointer-events:auto}
-.brand{display:flex;flex-direction:column;gap:2px;padding:6px 12px 6px 10px;background:var(--glass-2);border:1px solid var(--line);border-radius:8px;margin-right:4px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:6px 9px;background:var(--glass-2);border:1px solid var(--line);border-radius:8px}
 .brand small{font:400 9px/1 var(--f-num);color:var(--dim);letter-spacing:.2em;text-transform:uppercase}
 .brand b{font:700 14px/1.1 var(--f-jp);letter-spacing:.02em}
-.brand span{font:400 10px/1 var(--f-num);color:var(--cyan);letter-spacing:.12em;text-transform:uppercase}
+.brand span{font:400 10px/1 var(--f-num);color:var(--cyan);letter-spacing:.02em;text-transform:uppercase}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--glass-2)}
 .seg .btn{border:0;border-radius:0;border-right:1px solid var(--line);background:transparent}
 .seg .btn:last-child{border-right:0}
-.tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.btn{font:700 14px/1 var(--f-jp);color:var(--ink);background:var(--glass-2);border:1px solid var(--line);border-radius:7px;padding:9px 9px;cursor:pointer;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.btn{font:700 14px/1 var(--f-jp);color:var(--ink);background:var(--glass-2);border:1px solid var(--line);border-radius:7px;padding:9px 7.5px;cursor:pointer;white-space:nowrap}
 @media (any-pointer:fine) and (min-width:901px){#bTouch{display:none}}
 .btn:hover{border-color:#3d566c;background:rgba(18,28,40,.9)}
 .btn[aria-pressed="true"]{color:var(--cyan);border-color:var(--cyan)}
@@ -66,6 +66,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-jp);over
 #call.show{opacity:1}
 #toast{position:absolute;left:50%;bottom:calc(var(--panel-h) + 10px);transform:translateX(-50%);font:700 16px/1.4 var(--f-jp);color:var(--ink);background:rgba(4,8,12,.85);border:1px solid var(--line);border-left:3px solid var(--cyan);padding:9px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;max-width:calc(100% - 32px);text-align:center}
 #toast.show{opacity:1}
+@media (min-width:1000px){.helpon #toast{left:calc(50% - 223px);max-width:calc(100% - 478px)}}
 #pauseTag{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:700 18px/1 var(--f-jp);padding:14px 20px;background:rgba(0,0,0,.75);border:1px solid var(--amber);color:var(--amber);border-radius:8px;z-index:7}
 
 .card{position:absolute;right:16px;top:var(--top-h,64px);width:min(430px,calc(100% - 32px));max-height:calc(100% - var(--top-h,64px) - 24px);overflow:auto;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;z-index:7;box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -109,19 +110,26 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
 #atc .an{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:#a9bac8}
 #atcNow{font:700 17px/1.3 var(--f-jp);color:var(--amber)}
 #atcNext{margin-left:auto}
-/* ---- 早送り */
-#skip{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,4,7,.62);z-index:9;padding:16px}
+/* ---- 早送り・風の画面 */
+#skip,#wind{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,4,7,.62);z-index:9;padding:16px}
 .scard{width:min(1180px,100%);max-height:100%;overflow:auto;background:#0a1119;border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .scard h2{font:700 22px/1.3 var(--f-jp);margin:0}
-#skNote{margin:6px 0 12px;font-size:16px;line-height:1.6;color:#c4d0da;min-height:1.6em}
+.snote{margin:6px 0 12px;font-size:16px;line-height:1.6;color:#c4d0da;min-height:1.6em}
+.snote b{color:var(--amber)}
 .sb{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
-#skMap{display:block;width:100%;height:min(480px,58vh);border-radius:8px;background:#0d2233;cursor:pointer}
-#skList{display:flex;flex-direction:column;gap:6px;max-height:min(480px,58vh);overflow:auto}
-#skList button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;font:700 17px/1.3 var(--f-jp);color:var(--ink);background:#101c28;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
-#skList button small{font:400 14px/1.3 var(--f-jp);color:#a9bac8;grid-column:1/-1}
-#skList button em{font:700 16px/1.3 var(--f-jp);font-style:normal;color:var(--cyan)}
-#skList button:hover,#skList button:focus-visible{border-color:var(--cyan);background:#14283a;outline:none}
+#wind .sb{grid-template-columns:minmax(0,1fr) 372px}
+.smap{display:block;width:100%;height:min(480px,58vh);border-radius:8px;background:#0d2233}
+#skMap{cursor:pointer}#wpMap{background:none}
+.slist{display:flex;flex-direction:column;gap:6px;max-height:min(480px,58vh);overflow:auto}
+.slist button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;font:700 17px/1.3 var(--f-jp);color:var(--ink);background:#101c28;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.slist button small{font:400 14px/1.3 var(--f-jp);color:#a9bac8;grid-column:1/-1}
+.slist button em{font:700 16px/1.3 var(--f-jp);font-style:normal;color:var(--cyan)}
+.slist button:hover,.slist button:focus-visible{border-color:var(--cyan);background:#14283a;outline:none}
+.slist button[aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 4px 0 0 var(--amber)}
+#wpList button small{line-height:1.45}
+#wpList{max-height:none!important}
+.wl{font-style:normal}
 #skList button.sp{border-left:4px solid var(--amber)}
 .run #skList{display:none}.run #skClose{visibility:hidden}.run .sb{grid-template-columns:minmax(0,1fr)}
 
@@ -144,14 +152,15 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
   .more{display:none}
   .more.open{display:flex;flex-wrap:wrap;gap:6px;width:100%}
   .btn{padding:9px 9px;font-size:13px}
-  .sb{grid-template-columns:minmax(0,1fr)}
-  #skMap{height:min(260px,32vh)}
-  #skList{max-height:44vh}
+  .sb,#wind .sb{grid-template-columns:minmax(0,1fr)}
+  .smap{height:min(260px,32vh)}
+  .slist{max-height:44vh}
   #touch .tb{font-size:12px;padding:10px 7px}
 }
 @media (max-width:720px){
-  .brand{display:none}
-  .tools{margin-left:0}
+  .brand,.wl{display:none}
+  .tools{margin-left:0;gap:4px}
+  #bWind{padding:9px 6px}
   #atcUnit{font-size:13px}
   #toast{font-size:15px;width:max-content;max-width:calc(100% - 32px)}
   .touchon #toast{bottom:calc(var(--panel-h) + 172px)}
@@ -164,8 +173,15 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
   #warn .w{font-size:15px;padding:6px 10px}
   #call{font-size:26px}
   .scard{padding:14px}
+  .snote{font-size:14.5px;line-height:1.5}
 }
 @media (max-height:520px){#atcEn{display:none}#atc{width:min(350px,46%);padding:6px 10px 7px}#atcUnit{font-size:12.5px}#atcJa{font-size:14px}#atcNow{font-size:14px}#atc .an{margin-top:4px;padding-top:4px;font-size:12px}}
+/* 横に持ったスマートフォン: 知らせは計器の右のあいた所へ、風の画面は左右に並べる */
+@media (max-height:520px) and (min-width:640px){
+  #toast{left:auto;right:16px;bottom:16px;transform:none;width:max-content;max-width:calc(100% - var(--panel-w,330px) - 44px);font-size:15px}
+  #wind .sb{grid-template-columns:minmax(0,1fr) 320px}
+  #wpMap{height:236px}
+}
 @media (prefers-reduced-motion:reduce){#warn .red{animation:none}}
 </style></head><body>
 <div id="app">
@@ -188,6 +204,7 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
       <button class="btn" data-scn="cruise" aria-pressed="false">巡航</button>
       <button class="btn" data-scn="approach" aria-pressed="false">着陸進入</button>
     </div>
+    <button class="btn" id="bWind" title="風をえらぶと、使う滑走路と通り道が変わります"><i class="wl">風：</i><span id="wName">北風</span></button>
     <div class="tools">
       <button class="btn key" id="bSkip">早送り ▶▶</button>
       <button class="btn key" id="bAp" aria-pressed="false">自動操縦 OFF</button>
@@ -251,12 +268,15 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
     <h3>自分で着陸</h3>
     <ol>
       <li>「着陸進入」を選び、<kbd>F</kbd> でフラップを FULL に。</li>
-      <li>計器の紫のひし形（ILS）を中央に保ち、速さは 140 kt 前後（A/THR 中は <kbd>S</kbd> で目標を下げる）。</li>
+      <li>計器の紫のひし形（ILS など）を中央に保ち、速さは 140 kt 前後（A/THR 中は <kbd>S</kbd> で目標を下げる）。</li>
       <li>30 ft の声で <kbd>↓</kbd> を引く。接地したら <kbd>Space</kbd> と <kbd>V</kbd> で減速。</li>
       <li>うまくいかないときは <kbd>W</kbd> と <kbd>↓</kbd> で上がってやり直せる。管制がもう一度、着陸の道へ案内します。</li>
     </ol>
+    <h3>風と滑走路</h3>
+    <p class="note">飛行機は、風に向かって離陸・着陸します。だから、その日の風で、使う滑走路が決まります。上の<b>「風」</b>のボタンで、北風・南風などを選べます。「おまかせ」なら、飛ぶたびに、じっさいに近い割合で変わります。</p>
+    <p class="note">いまの風は、計器の地図の左上に出ます。緑の矢印は風が吹いていく向き、数字は「吹いてくる方位／速さ（ノット）」です。横風のときは、機首を少し風上へ向けたまま、まっすぐ進みます。操縦補助 ON なら、接地の前に機首を滑走路へ合わせてくれます。</p>
     <h3>通り道（航空路）とは</h3>
-    <p class="note">旅客機は、空にある目印の地点を順につないだ「通り道」を飛びます。このゲームでは、羽田と伊丹のあいだに、だいたいの通り道を1本ずつ決めてあります。早送りは、その線の上を先へ進めるだけなので、とばした間も、この線の上を通ったことになります。地図の黄色い線が、通ってきた跡です。</p>
+    <p class="note">旅客機は、空にある目印の地点を順につないだ「通り道」を飛びます。このゲームでは、羽田と伊丹のあいだに、だいたいの通り道を決めてあります。空港の近くの形は、風で変わります。早送りは、その線の上を先へ進めるだけなので、とばした間も、この線の上を通ったことになります。地図の黄色い線が、通ってきた跡です。</p>
     <p class="note">操縦補助 ON：操縦桿で上昇角と傾きを指示し、手を離すとその姿勢を保ちます。失速と傾きすぎを防ぎます。OFF にすると舵を直接動かし、トリムも自分で取ります。</p>
     <p><button class="btn" data-touch aria-pressed="false">画面にボタンを出して操作する（タッチ操作）</button></p>
     <label><input type="checkbox" id="invert"> 上下を反転する（<kbd>↑</kbd> で機首上げ）</label>
@@ -283,8 +303,16 @@ kbd{font:700 13px/1 var(--f-num);display:inline-block;min-width:1.6em;text-align
   <div id="skip" hidden>
     <div class="scard" role="dialog" aria-modal="true" aria-labelledby="skTitle">
       <div class="sh"><h2 id="skTitle">早送り — どこまで進みますか</h2><button class="x" id="skClose">やめる</button></div>
-      <p id="skNote">水色の線が、この便の通り道です。選んだ所まで、線の上を進みます。</p>
-      <div class="sb"><canvas id="skMap" aria-label="通り道の地図"></canvas><div id="skList"></div></div>
+      <p class="snote" id="skNote">水色の線が、この便の通り道です。選んだ所まで、線の上を進みます。</p>
+      <div class="sb"><canvas class="smap" id="skMap" aria-label="通り道の地図"></canvas><div class="slist" id="skList"></div></div>
+    </div>
+  </div>
+
+  <div id="wind" hidden>
+    <div class="scard" role="dialog" aria-modal="true" aria-labelledby="wpTitle">
+      <div class="sh"><h2 id="wpTitle">風と滑走路</h2><button class="x" id="wpClose">閉じる</button></div>
+      <p class="snote">飛行機は、<b>風に向かって</b>離陸・着陸します。だから、風が変わると、使う滑走路も通り道も変わります。<br>風を選ぶと、いまの飛行をやめて、その風で最初から飛びます。</p>
+      <div class="sb"><canvas class="smap" id="wpMap" aria-label="羽田と伊丹の、離陸の道 (緑) と着陸の道 (水色)"></canvas><div class="slist" id="wpList"></div></div>
     </div>
   </div>
 
@@ -456,7 +484,8 @@ const AIRPORTS={
       [2,700,-150,260,90,26,0xb4b8bc],[2,1050,-150,260,90,26,0xa9aeb3]],
     // 駐機 [枠, s0, s1, 右, 間隔, 機首の向き (右=+1 / 左=-1)]
     park:[[0,1190,2280,-505,78,-1],[0,1220,2300,-1128,78,1],[0,1000,1960,790,84,1]],
-    ga:1},
+    wdi:[[0,300,105],[0,2700,105],[1,300,-105],[1,3060,-105],[2,300,-105],[2,2200,-105],[3,300,-95],[3,2200,-95]],      // 吹き流し [枠, s, 右] (場所は だいたい)
+    ga:{'34L':1,'34R':1,'04':1,'05':1,'16L':-1,'16R':-1,'22':-1,'23':-1}},      // 着陸をやり直すとき、どちらへ回るか (右=+1 / 左=-1)。 海の側へ
   ITM:{ja:'伊丹',en:'OSAKA',icao:'RJOO',lat:34.7850,lon:135.4390,
     twr:['Osaka Tower','伊丹の管制塔','118.1'],gnd:['Osaka Ground','伊丹の地上管制','121.7'],dep:['Kansai Departure','関西の出発管制','119.5'],app:['Kansai Approach','関西の進入管制','124.7'],
     rwy:[{id:['14R','32L'],a:[34.79132,135.42885],b:[34.77219,135.45192],w:60},{id:['14L','32R'],a:[34.79533,135.42867],b:[34.78367,135.44283],w:45}],
@@ -467,14 +496,17 @@ const AIRPORTS={
     bldg:[[0,840,-745,330,62,26,0xdde1e4],[0,470,-722,390,40,18,0xc9ced3],[0,1225,-722,420,40,18,0xc9ced3],[0,860,-845,280,60,20,0xa7abb0],[0,1490,-760,12,12,58,0xe6e8ea],[0,1490,-760,24,24,10,0x27394a,58],
       [0,1800,-600,280,48,14,0xb4b8bc],[0,2100,-600,160,80,30,0xb7bcc2],[0,2300,-585,160,80,30,0xaeb4ba]],
     park:[[0,300,1460,-655,80,1]],
-    ga:-1}
+    wdi:[[0,250,-95],[0,1385,-95],[0,2430,-95]],
+    // 逆向き (14R) に降りるときだけ光る灯 [枠, s, 右]: 滑走路の西側に9つ (回りこみの目印)、滑走路の手前に2つ、端の両わき。 場所は AIP の図から
+    flash:{'14R':[[0,275,70],[0,300,70],[0,330,70],[0,450,70],[0,600,70],[0,750,70],[0,900,70],[0,1050,70],[0,1200,70],[0,-570,0],[0,-944,0],[0,-100,-34],[0,-100,34]]},
+    ga:{'32L':-1,'32R':-1,'14L':1,'14R':1}}                                   // ジェット機は 必ず空港の西側を回る (AIP)
 };
 /* 滑走路の「降りる向き」ごとに1つ: 端 x,z・向き u・右 r・長さ */
 const RWYS=[];
 for(const k in AIRPORTS){const A=AIRPORTS[k];A.k=k;A.o=GEO.xz(A.lat,A.lon);
   A.fr=A.rwy.map((r,i)=>{const a=GEO.xz(r.a[0],r.a[1]),b=GEO.xz(r.b[0],r.b[1]),len=Math.hypot(b.x-a.x,b.z-a.z),e=[];
     for(const [p,q,id] of[[a,b,r.id[0]],[b,a,r.id[1]]]){const ux=(q.x-p.x)/len,uz=(q.z-p.z)/len;
-      e.push({ap:k,id,i,x:p.x,z:p.z,ux,uz,rx:-uz,rz:ux,hdg:Math.atan2(ux,-uz),len,w:r.w,ils:A.ils.includes(id)});}
+      e.push({ap:k,id,i,x:p.x,z:p.z,ux,uz,rx:-uz,rz:ux,hdg:Math.atan2(ux,-uz),len,w:r.w,ils:A.ils.includes(id),ga:A.ga[id]||1});}
     RWYS.push(e[0],e[1]);return e[0];});
   A.at=(i,s,o)=>{const e=A.fr[i];return{x:e.x+e.ux*s+e.rx*o,z:e.z+e.uz*s+e.rz*o};};
   const quad=(i,s0,s1,o0,o1)=>{const p=[];for(const [s,o] of[[s0,o0],[s1,o0],[s1,o1],[s0,o1]]){const c=A.at(i,s,o);p.push(c.x,c.z);}return p;};
@@ -493,21 +525,75 @@ function runwayUnder(x,z,psi,pad){let best=null,bd=9;for(const e of RWYS){const 
 function nearestRunway(x,z,psi){let best=null,bd=1e18;for(const e of RWYS){if(Math.abs(wrapPi(psi-e.hdg))>1.6)continue;const l=rwLocal(e,x,z),ds=l.s<0?-l.s:l.s>e.len?l.s-e.len:0,d=ds*ds+l.o*l.o;if(d<bd){bd=d;best=e;}}return best;}
 function onPaved(x,z){for(const k in AIRPORTS){const A=AIRPORTS[k];if(Math.abs(x-A.o.x)>6000||Math.abs(z-A.o.z)>6000)continue;for(const r of A.paved)if(inRing(r,x,z))return true;}return false;}
 
+/* ================= 風 =================
+   風の型 (WINDS) を1つ選ぶと、両方の空港の地上の風・上空の風・使う滑走路が、まとめて決まる。 通り道 (25_routes.js) も、この滑走路から作る。
+   w = [吹いてくる方の磁方位, 速さ kt] (管制が言うのと同じ書き方)。 up = 高さ 7500 m の風。 pct = 「おまかせ」で出る割合。
+   割合のもと: 羽田の北風と南風は 年平均で およそ 6:4、都心ルートの着陸は 全体の約 8% (国土交通省 2025年度)。 伊丹の逆向きは 約 2% (関西エアポート 2018年)。
+   使う滑走路のもと: 国土交通省の羽田の経路図、航空路誌 (AIP) の伊丹の図 */
+const WINDS={
+  N:{ja:'北風',pct:60,up:[275,70],at:{HND:{w:[350,12],dep:'05',arr:'34L'},ITM:{w:[335,8],dep:'32L',arr:'32L'}}},
+  S:{ja:'南風',pct:30,up:[240,35],at:{HND:{w:[200,15],dep:'16R',arr:'22'},ITM:{w:[230,5],dep:'32L',arr:'32L'}}},
+  T:{ja:'南風・都心ルート',sh:'南風・都心',pct:8,up:[240,35],at:{HND:{w:[190,13],dep:'22',arr:'16L'},ITM:{w:[230,5],dep:'32L',arr:'32L'}}},
+  G:{ja:'強い南風',pct:2,up:[220,55],at:{HND:{w:[200,22],dep:'16R',arr:'22'},ITM:{w:[165,20],dep:'14R',arr:'14R'}}}
+};
+const WIND={sel:'auto',k:'N',at:{},up:{x:0,z:0}};             // sel: 選んだもの (auto = おまかせ)、k: いま吹いている型
+// 「dir から kt」の風 → 空気の動く速さ (m/s)。 dir は その場所の磁方位
+function windVec(dir,kt,x,z){const a=dir*D2R-GEO.conv(x,z)-MAGVAR,v=kt/MS2KT;return{dir,kt,x:-Math.sin(a)*v,z:Math.cos(a)*v};}
+// rnd を渡すと、向き ±10°・速さ ±2 kt くらい、そのつど変わる
+function windSet(k,rnd){
+  const W=WINDS[k],j=a=>rnd?(rnd()*2-1)*a:0,A=k=>AIRPORTS[k].o;WIND.k=k;WIND.at={};
+  for(const ap in W.at){const [d,v]=W.at[ap].w;WIND.at[ap]=windVec(((Math.round((d+j(10))/10)*10+359)%360)+1,Math.max(3,Math.round(v+j(2.4))),A(ap).x,A(ap).z);}
+  WIND.up=windVec(W.up[0]+j(12),W.up[1]*(1+j(0.2)),GO.x,GO.z);
+}
+function windPick(r){let q=r*100;for(const k in WINDS){q-=WINDS[k].pct;if(q<0)return k;}return'N';}
+/* x,z・高さ h (m) の風を out に入れる。 地上では近い空港の風。 600 m までは上がるほど少しずつ強くなり、その上は 7500 m の風 (たいてい西風) へ移っていく */
+function windAt(x,z,h,out){
+  let gx=0,gz=0,s=0;for(const k in WIND.at){const o=AIRPORTS[k].o,w=1/((x-o.x)*(x-o.x)+(z-o.z)*(z-o.z)+1e6),a=WIND.at[k];gx+=a.x*w;gz+=a.z*w;s+=w;}
+  if(s){gx/=s;gz/=s;}
+  const k=Math.pow(clamp(h,10,600)/10,0.13),f=clamp((h-600)/6900,0,1);
+  out.x=lerp(gx*k,WIND.up.x,f);out.z=lerp(gz*k,WIND.up.z,f);return out;
+}
+// 進む向き c (地図の方位) から見た風: along = 追い風が +、cross = 右へ押すのが +
+const windRel=(w,c)=>{const ux=Math.sin(c),uz=-Math.cos(c);return{along:w.x*ux+w.z*uz,cross:w.x*-uz+w.z*ux};};
+// 対気速度 tas で c の向きへ進むときの、地面に対する速さ
+function gsOf(tas,c,x,z,h){const q=windRel(windAt(x,z,h,_wt),c);return Math.sqrt(Math.max(tas*tas-q.cross*q.cross,1))+q.along;}
+const _wt={x:0,z:0};
+const DIR16=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const dirJa=d=>DIR16[Math.round(pos2pi(d*D2R-MAGVAR)*R2D/22.5)%16];                       // 日本語の「北北西の風」は、天気予報と同じく 真北から数える
+const windEn=ap=>{const w=WIND.at[ap];return`wind {hdg:${String(w.dir).padStart(3,'0')}} at {sp:${w.kt}}`;};
+const windJa=(ap,u)=>{const w=WIND.at[ap];return`${dirJa(w.dir)}の風 ${w.kt} ${u||'ノット'}`;};
+windSet('N');
+
 /* ================= 通り道 (航空路) =================
-   旅客機は、空の地点 (fix) を順につないだ「通り道」を飛ぶ。 場所は だいたいで、地名で書く (本物の航空路の地点の名前・座標ではない)。
-   fix の書き方:  [名前, 緯度, 経度, 曲がる半径 km(省略可)]
-                  [名前, {out:km}, 半径]  … 離陸した滑走路の延長線の上 (反対の端から km)
-                  [名前, {faf:NM}]        … 降りる滑走路の延長線の上 (手前の端から NM)。 最終進入の始まり
-   cruise = 巡航高度 ft (西行きは偶数・東行きは奇数の千 ft)、plat = 最終進入の前に下りておく高さ ft */
+   旅客機は、空の地点 (fix) を順につないだ「通り道」を飛ぶ。 1本の通り道 = 出発の形 (dep) + 途中 (mid) + 到着の形 (arr)。
+   dep と arr は滑走路ごとにある。 どれを使うかは風で決まる (24_wind.js の WINDS)。
+   場所は だいたいで、地名で書く (本物の航空路の地点の名前ではない)。 形のもと: 羽田 = 国土交通省の経路図、伊丹 = 航空路誌 (AIP) の図。
+   fix の書き方:  [名前, 緯度, 経度, 曲がる半径 km(省略すると 20)]            名前が '' のものは、曲がり角だけ (地図に名前を出さない)
+                  [名前, {out:km}, 半径]    … 離陸した滑走路の延長線の上 (反対の端から km)
+                  [名前, {faf:NM}, 半径]    … 降りる滑走路の延長線の上 (手前の端から NM)
+                  [名前, {c:[km,km]}, 半径] … 降りる滑走路から見た場所 (端から奥へ, 中心線から右へ)
+   cruise = 巡航高度 ft (西行きは偶数・東行きは奇数の千 ft)、plat = 最終進入の前に下りておく高さ ft、app = 「着陸進入」を始める所 (手前 km、省略すると 14)
+   ldaTo = 斜めに入って、滑走路のすぐ手前で曲がる (羽田 22)。 circle = その滑走路の ILS で近づき、低く回りこんで逆向きに降りる (伊丹 14R)、low = 回りこむ高さ ft */
 const ROUTES={
-  'HND-ITM':{dep:['HND','16R'],arr:['ITM','32L'],cruise:24000,plat:4000,fix:[['東京湾',{out:8},4.5],['浦賀水道',35.24,139.77,6],['相模湾',35.13,139.40,10],['沼津',35.08,138.82],['静岡',34.96,138.40],['浜松',34.78,137.75],
-    ['三河湾',34.75,137.05],['津',34.70,136.55],['名張',34.60,136.10],['橿原',34.52,135.81,5],['八尾',{faf:13},5]]},
-  'ITM-HND':{dep:['ITM','32L'],arr:['HND','34L'],cruise:25000,plat:3000,fix:[['宝塚',{out:3.5},2.7],['西宮',34.69,135.34,3.5],['堺の沖',34.57,135.385,4.5],['橿原',34.50,135.80,9],['名張',34.60,136.12],['津',34.67,136.55],
-    ['伊良湖',34.62,137.05],['浜松の沖',34.60,137.70],['御前崎',34.60,138.23],['石廊崎',34.62,138.85],['大島の北',34.82,139.38],['館山',35.00,139.83,8],['鹿野山',35.22,139.97,6],['木更津',{faf:10},5]]}
+  'HND-ITM':{from:'HND',to:'ITM',cruise:24000,
+    dep:{'05':[['',{out:4.5},3.6],['千葉の沖',35.53,139.98,5],['木更津の沖',35.38,139.90,7],['浦賀水道',35.24,139.77,8],['相模湾',35.13,139.40,14]],
+      '16R':[['東京湾',{out:11.5},4.6],['',35.395,139.79,4.6],['横浜',35.43,139.64,9],['茅ヶ崎の沖',35.27,139.36,14]],
+      '22':[['',{out:1.8},2.8],['横浜の沖',35.44,139.775,6],['浦賀水道',35.24,139.77,8],['相模湾',35.13,139.40,14]]},
+    mid:[['沼津',35.08,138.82],['静岡',34.96,138.40],['浜松',34.78,137.75],['三河湾',34.75,137.05],['津',34.66,136.53],['宇陀',34.486,136.081,13],['桜井',34.537,135.900,10]],
+    arr:{'32L':{plat:3500,fix:[['王寺',34.592,135.699,8],['柏原',{faf:14.2},5]]},
+      '14R':{plat:3500,circle:'32L',low:1500,fix:[['王寺',34.592,135.699,8],['柏原',{c:[29.3,0]},5],['新大阪',{c:[8,0]},2.6],['尼崎',{c:[3.4,4.6]},2.6],['宝塚',{c:[-5.2,4.6]},2.3],['川西',{c:[-5.2,0]},2.3]]}}},
+  'ITM-HND':{from:'ITM',to:'HND',cruise:25000,
+    dep:{'32L':[['',{out:2.02},2.7],['武庫川',34.7867,135.3745,2.7],['',34.7436,135.3860,2.7],['枚方',34.796,135.62,9]],
+      '14R':[['大阪の北',{out:2.6},3.2],['枚方',34.796,135.62,9]]},
+    mid:[['伊賀',34.767,136.032],['知多半島',34.831,136.948],['浜松の沖',34.66,137.70],['御前崎',34.60,138.23],['石廊崎',34.62,138.85],['大島の北',34.82,139.38]],
+    arr:{'34L':{plat:3000,fix:[['館山',35.00,139.83,10],['鹿野山',35.22,139.97,7],['木更津',{faf:10},5]]},
+      '22':{plat:4000,ldaTo:1,fix:[['館山',35.00,139.83,15],['鹿野山',35.24,139.97,14],['市原',35.45,140.10,10],['千葉',35.612,140.14,4.5],['ゲートブリッジ',{faf:2.8},3]]},
+      '16L':{plat:4000,app:20,fix:[['館山',35.00,139.83,18],['鹿野山',35.24,139.97,18],['市原',35.44,140.10,16],['千葉',35.62,140.08,14],['松戸',35.76,139.96,10],['草加',35.835,139.81,8],['戸田',35.825,139.665,4],['和光',{faf:15},4],['新宿',{faf:8.2}]]}}}
 };
 const GSANG=3*D2R,AIM=300,T3=Math.tan(GSANG),FT=1/M2FT;      // 降りる角度、接地の目標 (端から m)
 
-/* 折れ線の角を丸めて、細かい点の列にする。 at(s) = 道のりが s の点 {x,z,c:向き,k:曲がり (右が +)}、proj = いちばん近い所 */
+/* 折れ線の角を丸めて、細かい点の列にする。 at(s) = 道のりが s の点 {x,z,c:向き,k:曲がり (右が +)}
+   proj = いちばん近い所 {s,o:右へのずれ}。 s0 = 前の位置 (その前後だけ探す)、trk = いま進んでいる向き (逆向きの線を選ばないため) */
 function buildPath(P){
   const Q=[],add=(x,z,c,k)=>{const l=Q[Q.length-1];if(l&&Math.hypot(x-l.x,z-l.z)<1)return;Q.push({x,z,c,k,s:l?l.s+Math.hypot(x-l.x,z-l.z):0});};
   const line=(ax,az,bx,bz,c)=>{const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/1000));for(let i=0;i<=n;i++)add(lerp(ax,bx,i/n),lerp(az,bz,i/n),c,0);};
@@ -517,79 +603,95 @@ function buildPath(P){
     if(i===n-1){line(cx,cz,p.x,p.z,c1);p.i=Q.length-1;break;}
     const b=P[i+1],c2=Math.atan2(b.x-p.x,-(b.z-p.z)),d=wrapPi(c2-c1),h=Math.tan(Math.abs(d)/2);
     const l1=Math.hypot(p.x-cx,p.z-cz),l2=Math.hypot(b.x-p.x,b.z-p.z)*(i===n-2?0.9:0.55);
-    const t=Math.min((p.R||12000)*h,l1*0.98,l2),R=h>1e-4?t/h:1e9;
+    const t=Math.min((p.R||20000)*h,l1*0.98,l2),R=h>1e-4?t/h:1e9;
     const ax=p.x-Math.sin(c1)*t,az=p.z+Math.cos(c1)*t;line(cx,cz,ax,az,c1);
     const m=Math.max(2,Math.ceil(Math.abs(d)/(2.5*D2R))),sg=Math.sign(d)||1,ox=ax+Math.cos(c1)*R*sg,oz=az+Math.sin(c1)*R*sg,i0=Q.length;
     if(Math.abs(d)>1e-3)for(let j=1;j<=m;j++){const c=c1+d*j/m;add(ox-Math.cos(c)*R*sg,oz-Math.sin(c)*R*sg,c,sg/R);}
-    p.i=Math.floor((i0+Q.length-1)/2);cx=p.x+Math.sin(c2)*t;cz=p.z-Math.cos(c2)*t;
+    p.i=Math.floor((i0+Q.length-1)/2);p.i1=Q.length-1;cx=p.x+Math.sin(c2)*t;cz=p.z-Math.cos(c2)*t;
   }
   const L=Q[Q.length-1].s;
   const idx=s=>{let a=0,b=Q.length-2;while(a<b){const m=(a+b+1)>>1;if(Q[m].s<=s)a=m;else b=m-1;}return a;};
   return{Q,L,idx,
     at(s){const i=idx(s),a=Q[i],b=Q[i+1],f=(s-a.s)/(b.s-a.s),g=clamp(f,0,1);return{x:lerp(a.x,b.x,f),z:lerp(a.z,b.z,f),c:a.c+wrapPi(b.c-a.c)*g,k:s<0||s>L?0:g<0.5?a.k:b.k};},
-    proj(x,z,s0){let i0=0,i1=Q.length-2;if(s0!=null){i0=Math.max(0,idx(s0-8000)-1);i1=Math.min(i1,idx(s0+20000)+1);}
+    proj(x,z,s0,trk){let i0=0,i1=Q.length-2;const near=s0!=null,e0=near&&s0<4000,e1=near&&s0>L-4000;if(near){i0=Math.max(0,idx(s0-8000)-1);i1=Math.min(i1,idx(s0+20000)+1);}      // 線の先へのばすのは、端の近くにいるときだけ
       let bd=1e30,bs=0,bo=0;for(let i=i0;i<=i1;i++){const a=Q[i],b=Q[i+1],ux=b.x-a.x,uz=b.z-a.z,l=b.s-a.s,dx=x-a.x,dz=z-a.z;let f=(dx*ux+dz*uz)/(l*l);
-        const g=(i===0&&f<0)||(i===Q.length-2&&f>1)?f:clamp(f,0,1),ex=dx-ux*g,ez=dz-uz*g,d=ex*ex+ez*ez;if(d<bd){bd=d;bs=a.s+l*g;bo=(dx*-uz+dz*ux)/l;if(f!==g)bo=Math.sign(bo||1)*Math.sqrt(d);}}
+        const g=(i===0&&f<0&&e0)||(i===Q.length-2&&f>1&&e1)?f:clamp(f,0,1),ex=dx-ux*g,ez=dz-uz*g;let d=ex*ex+ez*ez;const d0=d;if(trk!=null&&Math.abs(wrapPi(a.c-trk))>1.9)d+=2.5e7;
+        if(d<bd){bd=d;bs=a.s+l*g;bo=(dx*-uz+dz*ux)/l;if(f!==g)bo=Math.sign(bo||1)*Math.sqrt(d0);}}
       return{s:bs,o:bo};}};
 }
 /* 高さの予定: nodes = [[道のり m, 高さ ft], …] */
 function profFn(N){return s=>{if(s<=N[0][0])return N[0][1];for(let i=1;i<N.length;i++)if(s<=N[i][0]){const a=N[i-1],b=N[i];return lerp(a[1],b[1],(s-a[0])/(b[0]-a[0]));}return N[N.length-1][1];};}
 function tasOf(ias,ft){return ias/MS2KT/Math.sqrt(rho(ft*FT)/1.225);}
-function finishRoute(r,P,N){
+/* 道のりの目印 (m):  sP 着陸の準備 (水平に飛んで減速) / sGS 降り始め / sG 最後の 3° の降り始め (ふつうは sGS と同じ) / sApp 「着陸進入」の始まり / sGear ギア /
+                     sTurn・turn 最後の曲がりの始まりと向き / sFin 最後のまっすぐに入った所 / dFull 残りがこれより短いとフラップ FULL / vt 速さの上限 [[そこから先, kt], …]
+                     sBr・sBase 回りこみの 始まり・最後の右旋回   pg [s0,s1,名前] = ILS のかわりに、通り道からのずれを計器に出す間 */
+function finishRoute(r,P,q,N){
   r.P=P;r.path=buildPath(P);r.L=r.path.L;for(const p of P)p.s=r.path.Q[p.i].s;
-  const L=r.L,a=r.arr;
-  r.sG=L-(r.plat*FT/T3-AIM);                                   // ここから 3° で降りる
-  r.sP=r.sG-11000;                                             // 着陸の準備 (水平に飛んで減速)
+  const L=r.L,a=r.arr,down=ft=>ft*FT/T3-AIM,fr=(s,o)=>r.path.proj(a.x+a.ux*s+a.rx*o,a.z+a.uz*s+a.rz*o,null).s,Q=r.path.Q,l=P[P.length-2];
+  r.plat=q.plat;r.circle=q.circle||null;r.low=q.low||null;r.sFin=Q[l.i1!=null?l.i1:l.i].s;r.sTurn=2*l.s-r.sFin;r.turn=r.path.at(l.s).k>0?'右':'左';
+  r.sG=L-down(q.low||q.plat);r.sGS=r.sG;r.sP=r.sG-11000;r.sApp=L-(r.ga?8300:(q.app||14)*1000);r.sGear=r.sG-300;r.dFull=15000;r.dOff=9000;
+  r.vt=[[r.sP,205],[r.sG-5500,180],[r.sG,160],[L-9500,140]];
+  if(q.low){                                                   // 低く回りこむ
+    r.sBase=P[P.length-3].s-1800;r.dFull=6500;r.dOff=4500;
+    if(r.ga){r.sP=r.sG-9000;r.sApp=r.sBase-1500;r.sGear=r.sG-5000;r.vt=[[r.sP,150],[r.sG+1500,145],[L-5000,140]];r.pg=[0,L,'PATH '];}
+    else{r.sGS=fr(a.len+down(q.plat),0);r.sLow=fr(a.len+down(q.low),0);r.sP=r.sGS-11000;r.sApp=fr(14000,0);r.sBr=P[P.length-5].s-1000;r.sGear=r.sBr-5500;
+      r.vt=[[r.sP,205],[r.sGS-5500,180],[r.sGS,170],[r.sBr-5000,150],[r.sG+1500,145],[L-5000,140]];r.pg=[r.sBr-200,L,'PATH '];}
+  }else if(q.ldaTo&&!r.ga)r.pg=[L-40000,r.sFin,'LDA '];
   if(!N){const c=r.cruise;let s=1400;N=[[s,0]];
     for(const [h,g] of[[1500,7],[4000,4],[10000,5],[c,3.3]]){const h0=N[N.length-1][1];s+=(h-h0)*FT/Math.tan(g*D2R);N.push([s,h]);}
     r.sC=s;r.s10b=r.sP-(10000-r.plat)*FT/T3;r.s10a=r.s10b-8000;r.sD=r.s10a-(c-10000)*FT/T3;
-    N.push([r.sD,c],[r.s10a,10000],[r.s10b,10000],[r.sP,r.plat]);}
-  else{r.sC=r.sD=r.s10a=r.s10b=N[N.length-1][0];if(N[N.length-1][0]<r.sP)N.push([r.sP,r.plat]);}
-  N.push([r.sG,r.plat],[L+AIM,0]);r.N=N;r.alt=profFn(N);
+    N.push([r.sD,c],[r.s10a,10000],[r.s10b,10000],[r.sP,r.plat]);if(q.low)N.push([r.sGS,r.plat],[r.sLow,q.low]);}
+  else{r.sC=r.sD=r.s10a=r.s10b=N[N.length-1][0];if(N[N.length-1][0]<r.sP)N.push([r.sP,q.low||r.plat]);}
+  N.push([r.sG,q.low||r.plat],[L+AIM,0]);r.N=N;r.alt=profFn(N);
   // その高さを通る道のり (上り / 下り)
   r.sUp=h=>{for(let i=1;i<N.length;i++)if(N[i][1]>=h)return lerp(N[i-1][0],N[i][0],(h-N[i-1][1])/((N[i][1]-N[i-1][1])||1));return r.sC;};
   r.sDn=h=>{for(let i=N.length-1;i>0;i--)if(N[i-1][1]>=h&&N[i][1]<=h)return lerp(N[i-1][0],N[i][0],(N[i-1][1]-h)/((N[i-1][1]-N[i][1])||1));return r.sD;};
-  // 時間: 予定どおりに飛んだときの、出発からの秒
-  const Q=r.path.Q,T=[0];for(let i=1;i<Q.length;i++){const sm=(Q[i].s+Q[i-1].s)/2,ds=Q[i].s-Q[i-1].s,al=r.alt(sm);T.push(T[i-1]+ds/(sm<1600&&!r.ga?45:tasOf(mgSpeed(r,sm,al),al)));}
+  // 曲がる所の速さの上限 kt: 傾き 22° で曲がれる速さ (地面に対する速さなので、追い風の分は引く)。 手前の 2.5 km から守る
+  const c0=Q.map(p=>{const k=Math.abs(p.k);if(k<1e-6)return 999;const ft=r.alt(p.s),w=windRel(windAt(p.x,p.z,ft*FT,_wt),p.c);return(Math.sqrt(G*Math.tan(22*D2R)/k)-Math.max(w.along,0))*MS2KT*Math.sqrt(rho(ft*FT)/1.225);});
+  const cap=c0.map((v,i)=>{for(let j=i+1;j<Q.length&&Q[j].s<Q[i].s+2500;j++)v=Math.min(v,c0[j]);return v;});r.cap=s=>cap[r.path.idx(s)];
+  // 時間: 予定どおりに飛んだときの、出発からの秒 (向かい風なら長く、追い風なら短くなる)
+  const T=[0];for(let i=1;i<Q.length;i++){const sm=(Q[i].s+Q[i-1].s)/2,ds=Q[i].s-Q[i-1].s,al=r.alt(sm);T.push(T[i-1]+ds/(sm<1600&&!r.ga?45:Math.max(40,gsOf(tasOf(mgSpeed(r,sm,al),al),Q[i].c,Q[i].x,Q[i].z,al*FT))));}
   r.time=s=>{const i=r.path.idx(clamp(s,0,L)),a0=Q[i],b=Q[i+1];return lerp(T[i],T[i+1],clamp((s-a0.s)/(b.s-a0.s),0,1));};
   return r;
 }
-function makeRoute(id){
-  const d=ROUTES[id],dep=rwyEnd(...d.dep),arr=rwyEnd(...d.arr),P=[{x:dep.x,z:dep.z,name:AIRPORTS[dep.ap].ja}];
-  for(const f of d.fix){let c,R=f[3];
-    if(typeof f[1]==='object'){R=f[2];const o=f[1];if(o.out!=null){const q=dep.len+o.out*1000;c={x:dep.x+dep.ux*q,z:dep.z+dep.uz*q};}else c={x:arr.x-arr.ux*o.faf*NM,z:arr.z-arr.uz*o.faf*NM};}
+// k = 風の型 (省略すると、いまの風)
+function makeRoute(id,k){
+  const d=ROUTES[id],W=WINDS[k||WIND.k].at,dep=rwyEnd(d.from,W[d.from].dep),arr=rwyEnd(d.to,W[d.to].arr),q=d.arr[arr.id],P=[{x:dep.x,z:dep.z,name:AIRPORTS[dep.ap].ja}];
+  for(const f of[...d.dep[dep.id],...d.mid,...q.fix]){let c,R=f[3];
+    if(typeof f[1]==='object'){R=f[2];const o=f[1];if(o.out!=null){const n=dep.len+o.out*1000;c={x:dep.x+dep.ux*n,z:dep.z+dep.uz*n};}else{const [s,t]=o.c||[-o.faf*NM/1000,0];c={x:arr.x+(arr.ux*s+arr.rx*t)*1000,z:arr.z+(arr.uz*s+arr.rz*t)*1000};}}
     else c=GEO.xz(f[1],f[2]);
     P.push({x:c.x,z:c.z,R:R?R*1000:0,name:f[0]});}
   P.push({x:arr.x,z:arr.z,name:AIRPORTS[arr.ap].ja});
-  return finishRoute({id,dep,arr,A:AIRPORTS[dep.ap],B:AIRPORTS[arr.ap],cruise:d.cruise,plat:d.plat},P);
+  return finishRoute({id,dep,arr,A:AIRPORTS[dep.ap],B:AIRPORTS[arr.ap],cruise:d.cruise},P,q);
 }
-/* 着陸のやり直し: いまの場所から、滑走路の先 → 横 → 後ろ へ回って、もう一度 最終進入に入る ひと回り */
+/* 着陸のやり直し: いまの場所から、滑走路の先 → 横 → 後ろ へ回って、もう一度 最終進入に入る ひと回り (伊丹 14R は、低く小さく回る) */
 function makeCircuit(r0,x,z,ft){
-  const a=r0.arr,B=r0.B,sd=B.ga,at=(s,o)=>({x:a.x+a.ux*s+a.rx*o,z:a.z+a.uz*s+a.rz*o}),l=rwLocal(a,x,z),out=Math.max(a.len+5500,l.s+4500),back=-(r0.plat*FT/T3+9500);
-  const c=[[out,0,'まっすぐ上昇'],[out,sd*9000,'横へ'],[back,sd*9000,'後ろへ'],[back,0,'最終進入へ']];
-  const P=[{x,z,name:'やり直し'}];for(const [s,o,name] of c)P.push(Object.assign(at(s,o),{R:3600,name}));P.push({x:a.x,z:a.z,name:B.ja});
-  const up=Math.max(1,(r0.plat-ft)*FT/Math.tan(5*D2R));
-  return finishRoute({id:r0.id,ga:true,dep:r0.dep,arr:a,A:r0.A,B,cruise:r0.plat,plat:r0.plat},P,[[0,ft],[up,r0.plat]]);
+  const a=r0.arr,B=r0.B,low=r0.low,sd=a.ga,at=(s,o)=>({x:a.x+a.ux*s+a.rx*o,z:a.z+a.uz*s+a.rz*o}),l=rwLocal(a,x,z),plat=low||Math.min(r0.plat,3500);
+  const out=low?Math.max(a.len+2400,l.s+3200):Math.max(a.len+5500,l.s+4500),w=sd*(low?4600:9000),back=low?-5200:-(plat*FT/T3+9500);
+  const c=[[out,0,'まっすぐ上昇'],[out,w,'横へ'],[back,w,'後ろへ'],[back,0,'最終進入へ']];
+  const P=[{x,z,name:'やり直し'}];for(const [s,o,name] of c)P.push(Object.assign(at(s,o),{R:low?2300:3600,name}));P.push({x:a.x,z:a.z,name:B.ja});
+  const up=Math.max(1,(plat-ft)*FT/Math.tan(5*D2R));
+  return finishRoute({id:r0.id,ga:true,dep:r0.dep,arr:a,A:r0.A,B,cruise:plat},P,{plat,low},[[0,ft],[up,plat]]);
 }
 /* ちょうどよい速さ (kt)。 自動操縦と、早送りの時計の両方が使う */
 function mgSpeed(r,s,ft){
-  const d=r.L-s;
-  if(r.ga&&s<r.sP)return ft<1500?165:200;
-  let v=s<r.L/2?(ft<1500?165:ft<4000?210:ft<10000?250:290):(s>r.s10a||ft<9900?250:290);
-  if(s>r.sP)v=Math.min(v,s<r.sG-5500?205:s<r.sG?180:d>9500?160:140);
-  return v;
+  let v=r.ga?(ft<1500?165:200):s<r.L/2?(ft<1500?165:ft<4000?210:ft<10000?250:290):(s>r.s10a||ft<9900?250:290);
+  for(const [a,k] of r.vt)if(s>=a)v=Math.min(v,k);
+  return Math.min(v,r.cap(s));
 }
 // その場所にふさわしいフラップとギア
-function cfgAt(r,s){const v=mgSpeed(r,s,r.alt(s));return s>r.sP?{flap:v>=205?1:v>=180?2:v>=160?3:4,gear:s>r.sG-300}:{flap:r.ga?1:0,gear:false};}
+function cfgAt(r,s){const v=mgSpeed(r,s,r.alt(s));return s>r.sP?{flap:v>=205?1:v>=180?2:v>=160||r.L-s>r.dFull?3:4,gear:s>r.sGear}:{flap:r.ga||v<200?1:0,gear:false};}
 
 /* ================= 飛び方 (Flight model) =================
-   1/120 秒ずつ進める。 画面 (DOM) には触れない。 操作は CT から読む (CT = 人の INP か、自動操縦の APC) */
+   1/120 秒ずつ進める。 画面 (DOM) には触れない。 操作は CT から読む (CT = 人の INP か、自動操縦の APC)
+   風 (24_wind.js): S.vel は地面に対する速さ。 翼が感じるのは「空気に対する速さ」_va = S.vel − 風。
+     空気に対する値: D.V D.qbar D.ias D.iasKt D.alpha D.beta D.mach      地面に対する値: D.Vk D.gs D.track D.gamma D.alphaK D.betaK */
 function resetState(){
   Object.assign(S,{pos:new V3(),vel:new V3(),q:new THREE.Quaternion(),p:0,qr:0,r:0,
     thrLever:0,n1:[0,0],flap:2,flapPos:2,gearDown:true,gearPos:1,sbLever:0,sbPos:0,gspl:false,trim:AC.TO_TRIM,
     brake:0,parking:false,rev:false,revPos:0,onGround:true,crashed:false,landing:false,paused:false,
     athr:false,retard:false,flare:false,flTau:3,flV:4,spdTgt:150,athrBase:0,accKt:0,prevIas:0,elev:0,ail:0,rud:0,gammaT:0,phiT:0,gInt:0,pHeld:false,rHeld:false,
-    aProt:false,afloor:false,stallRoll:0,stallT:0,stallTarget:0,airT:0,wasAir:false,td:null,resultShown:false,
+    aProt:false,afloor:false,stallRoll:0,stallT:0,stallTarget:0,airT:0,gT:9,hdgH:null,wasAir:false,td:null,resultShown:false,
     lawMode:'DIRECT',lastRA:99999,lastIas:0,tailStrike:false,t:0,scn:'takeoff',ap:false,ldg:null});
   CT=INP;Object.assign(APC,{pitch:0,roll:0,yaw:0,thr:0,brake:0,trim:0,thrAbs:null});
 }
@@ -598,37 +700,42 @@ function setupTakeoff(e,s){
   resetState();S.scn='takeoff';
   S.pos.set(e.x+e.ux*s,GEAR_H,e.z+e.uz*s);S.q.setFromEuler(new THREE.Euler(0,-e.hdg,0,'YXZ'));S.parking=true;S.onGround=true;
 }
-// 空中から始める。 o = {x,z,alt:車輪の高さ m,psi:地図の方位,ias:kt,g:上昇角°,flap,gear}
+// 空中から始める。 o = {x,z,alt:車輪の高さ m,psi:進む向き (地図の方位),ias:kt,g:上昇角°,flap,gear}。 横風のときは、流されない分だけ機首を風上へ向けておく
 function airStart(scn,o){
   resetState();S.scn=scn;
   const g=o.g*D2R,flap=o.flap,gear=o.gear;
   S.pos.set(o.x,o.alt+GEAR_H,o.z);
   S.flap=flap;S.flapPos=flap;S.gearDown=gear;S.gearPos=gear?1:0;
   const r=rho(S.pos.y),V=o.ias/MS2KT/Math.sqrt(r/1.225),qbar=.5*r*V*V;
+  const w=windRel(windAt(o.x,o.z,o.alt,_w),o.psi);let ga=g,gs=V;                       // ga = 空気に対する上昇角
+  for(let i=0;i<3;i++){const vh=V*Math.cos(ga);gs=Math.sqrt(Math.max(vh*vh-w.cross*w.cross,1))+w.along;ga=Math.asin(clamp(gs*Math.tan(g)/V,-1,1));}
   const CL=AC.mass*G*Math.cos(g)/(qbar*AC.S);
   const a=(CL-AC.CL0-interp(AC.flapCL,flap))/AC.CLa;
   const CD=AC.CD0+AC.K*CL*CL+interp(AC.flapCD,flap)+(gear?AC.gearCD:0);
-  const T=qbar*AC.S*CD+AC.mass*G*Math.sin(g);
+  const T=qbar*AC.S*CD+AC.mass*G*Math.sin(ga);
   const Tav=AC.Tmax*Math.pow(r/1.225,0.8)*(1-0.32*V/sos(S.pos.y));
   const n=clamp((T/Tav-AC.idle)/(1-AC.idle),0,1);
   S.thrLever=n;S.n1=[n,n];S.athrBase=n;
-  S.q.setFromEuler(new THREE.Euler(a+g,-o.psi,0,'YXZ'));
-  S.vel.set(V*Math.cos(g)*Math.sin(o.psi),V*Math.sin(g),-V*Math.cos(g)*Math.cos(o.psi));
+  S.q.setFromEuler(new THREE.Euler(a+ga,-(o.psi-Math.asin(clamp(w.cross/V,-1,1))),0,'YXZ'));
+  S.vel.set(gs*Math.sin(o.psi),gs*Math.tan(g),-gs*Math.cos(o.psi));
   S.trim=(a-AC.ALPHA0)/AC.GE;S.gammaT=g;S.onGround=false;S.wasAir=true;S.airT=20;
   S.spdTgt=Math.round(o.ias);S.prevIas=o.ias;S.lastRA=o.alt*M2FT;
 }
 
-const _f=new V3(),_u=new V3(),_r=new V3(),_qi=new THREE.Quaternion(),_vb=new V3(),_e=new THREE.Euler(0,0,0,'YXZ');
+const _f=new V3(),_u=new V3(),_r=new V3(),_qi=new THREE.Quaternion(),_vb=new V3(),_va=new V3(),_w={x:0,z:0},_e=new THREE.Euler(0,0,0,'YXZ');
 function derive(){
   _f.set(0,0,-1).applyQuaternion(S.q);_u.set(0,1,0).applyQuaternion(S.q);_r.set(1,0,0).applyQuaternion(S.q);
   _e.setFromQuaternion(S.q,'YXZ');
   D.theta=_e.x;D.phi=-_e.z;D.yaw=_e.y;D.psi=pos2pi(-_e.y);
-  const V=S.vel.length();D.V=V;
-  _qi.copy(S.q).invert();_vb.copy(S.vel).applyQuaternion(_qi);
+  const K=S.vel.length(),q=S.onGround?clamp((Math.hypot(S.vel.x,S.vel.z)-5)/20,0,1):1,wf=q*q*(3-2*q);D.Vk=K;      // 地上でゆっくりの間は、風を感じない (止まっている機体が風で動かないように)
+  windAt(S.pos.x,S.pos.z,S.pos.y-GEAR_H,_w);_va.set(S.vel.x-_w.x*wf,S.vel.y,S.vel.z-_w.z*wf);
+  const V=_va.length();D.V=V;_qi.copy(S.q).invert();
+  _vb.copy(S.vel).applyQuaternion(_qi);D.alphaK=K>2?Math.atan2(-_vb.y,-_vb.z):0;D.betaK=K>2?Math.asin(clamp(_vb.x/K,-1,1)):0;
+  _vb.copy(_va).applyQuaternion(_qi);
   D.alpha=V>2?Math.atan2(-_vb.y,-_vb.z):0;
   D.beta=V>2?Math.asin(clamp(_vb.x/V,-1,1)):0;
   D.h=S.pos.y;D.rho=rho(D.h);D.qbar=.5*D.rho*V*V;D.ias=V*Math.sqrt(D.rho/1.225);D.iasKt=D.ias*MS2KT;
-  D.gamma=V>2?Math.asin(clamp(S.vel.y/V,-1,1)):0;
+  D.gamma=K>2?Math.asin(clamp(S.vel.y/K,-1,1)):0;
   D.gs=Math.hypot(S.vel.x,S.vel.z);
   D.track=D.gs>3?pos2pi(Math.atan2(S.vel.x,-S.vel.z)):D.psi;
   D.mach=V/sos(D.h);
@@ -648,7 +755,8 @@ function ilsOf(e){
 }
 function ils(){
   if(S.ldg&&S.ldg.ils){const r=ilsOf(S.ldg);if(r)return r;}
-  let b=null;for(const e of RWYS)if(e.ils){const r=ilsOf(e);if(r&&(!b||r.off<b.off))b=r;}return b;
+  // 予定とちがう滑走路は、そこへ向かって近づいているときだけ
+  let b=null;for(const e of RWYS)if(e.ils){const r=ilsOf(e);if(r&&r.dist>0&&Math.abs(r.loc)<8&&Math.abs(wrapPi(D.psi-e.hdg))<0.8&&(!b||r.off<b.off))b=r;}return b;
 }
 
 function systems(dt){
@@ -688,15 +796,20 @@ function systems(dt){
    auto-trim, alpha protection, bank limit 33° (67° max). MANUAL/DIRECT: stick = surface deflection.
    自動操縦 (S.ap) は ASSIST の「手を離したとき」の目標 S.gammaT / S.phiT を書きかえて飛ばす。 */
 function flareStart(){S.flare=true;S.flV=Math.max(-S.vel.y,1);S.flTau=clamp(D.agl/Math.max(S.flV-0.6,0.5),1.2,3.2);}
+// 機首を d (rad) だけ回して、そこに止めるための方向舵。 bf = 風見の効き (空中 1、地上は小さい)
+function yawHold(d,bf){const w=clamp(1.1*D.V/120,0.08,2.4);return(1.5*(1.2*d-S.r)+0.8*w*S.r-w*w*bf*D.beta)/(0.17*w*w);}
 function law(dt){
   const I=CT,asst=S.assist||S.ap;
   if(!asst||S.onGround||D.V<40){
-    S.elev=I.pitch;S.ail=I.roll;S.rud=I.yaw;S.aProt=false;S.flare=false;
+    S.elev=I.pitch;S.ail=I.roll;S.rud=I.yaw;S.aProt=false;S.flare=false;S.hdgH=S.onGround&&S.assist&&!S.ap&&Math.abs(I.yaw)<0.03&&D.gs>3?S.hdgH:null;
     if(asst){
       if(S.onGround){S.trim=moveTo(S.trim,AC.TO_TRIM,0.15*dt);
         // path the aircraft will fly if the stick is released right after lift-off: current pitch minus the 1 g alpha
         const a1=clamp((AC.mass*G/Math.max(D.qbar*AC.S,1)-AC.CL0-D.dCLf)/AC.CLa,0,10*D2R);
-        S.gammaT=clamp(D.theta-a1,0,15*D2R);}
+        S.gammaT=clamp(D.theta-a1,0,15*D2R);
+        // 地上で舵に触れていなければ、そのときの向きを保つ (接地した直後は、滑走路の向き)。 横風に押されても、まっすぐ走る
+        if(S.assist&&!S.ap&&Math.abs(I.yaw)<0.03&&D.gs>3){if(S.hdgH==null){const e=S.gT<3?runwayUnder(S.pos.x,S.pos.z,D.psi,0):null;S.hdgH=e&&Math.abs(wrapPi(e.hdg-D.psi))<15*D2R?e.hdg:D.psi;}
+          if(D.V>30)S.rud=clamp(yawHold(wrapPi(S.hdgH-D.psi),0.15),-1,1);}}
       else S.gammaT=D.gamma;
       S.phiT=0;S.gInt=0;S.pHeld=false;S.rHeld=false;S.lawMode='DIRECT';}
     else S.lawMode='MANUAL';
@@ -712,7 +825,7 @@ function law(dt){
   let gd;
   if(S.flare){
     const vc=-Math.min(Math.max(D.agl,0)/S.flTau+0.6,S.flV)*(1-0.25*clamp(I.pitch,-1,1));
-    gd=clamp(((vc-S.vel.y)/0.9-S.vel.y/S.flTau)/D.V,-3*D2R,5*D2R);
+    gd=clamp(((vc-S.vel.y)/0.9-S.vel.y/S.flTau)/D.Vk,-3*D2R,5*D2R);
     S.gammaT=D.gamma;S.gInt=0;S.pHeld=false;
   }
   else if(Math.abs(I.pitch)>0.03){gd=I.pitch*4*D2R;S.pHeld=true;S.gInt=0;}
@@ -727,7 +840,7 @@ function law(dt){
   if(D.theta>25*D2R)gd=Math.min(gd,(30*D2R-D.theta)*0.8);
   if(D.theta<-12*D2R)gd=Math.max(gd,(-15*D2R-D.theta)*0.8);
   const cphi=Math.max(Math.cos(D.phi),0.35);
-  const n=clamp(Math.cos(D.gamma)/cphi+D.V*gd/G,-0.3,2.5);
+  const n=clamp(Math.cos(D.gamma)/cphi+D.Vk*gd/G,-0.3,2.5);
   const qS=Math.max(D.qbar*AC.S,1);
   const ge=S.flare?1+0.10*Math.pow(1-clamp(D.agl/AC.span,0,1),2):1;       // 地面効果で増える揚力の分を差し引く
   let aCmd=(n*AC.mass*G/qS/ge-AC.CL0-D.dCLf-AC.sbCL*S.sbPos)/AC.CLa;
@@ -738,17 +851,21 @@ function law(dt){
   const tot=clamp((aEq-AC.ALPHA0)/AC.GE,-1.4,1.4);
   S.trim=clamp(S.trim+(tot-S.trim)*Math.min(1,0.5*dt),-1,1);
   S.elev=clamp(tot-S.trim,-1,1);
+  // 横風の着陸: 風上を向いていた機首を、接地の直前に滑走路の向きへ合わせる。 その間に流されないよう、風上へ少し傾ける
+  const vs=D.V/120;let rud=I.yaw+4*D.beta,slip=0;
+  if(S.gearDown&&D.raFt<28&&S.airT>5&&Math.abs(I.yaw)<0.03){const e=runwayUnder(S.pos.x,S.pos.z,D.psi,60),d=e?wrapPi(e.hdg-D.psi):9;
+    if(Math.abs(d)<15*D2R){rud=yawHold(d,1);slip=clamp(Math.atan(0.9*qS*D.beta/(AC.mass*G)),-4*D2R,4*D2R);}}
   const pMax=15*D2R;let pc;
   if(Math.abs(I.roll)>0.03){pc=I.roll*pMax;S.rHeld=true;}
   else{
     if(S.rHeld){S.phiT=Math.abs(D.phi)<4*D2R?0:D.phi;S.rHeld=false;}
     if(Math.abs(S.phiT)>33*D2R)S.phiT=Math.sign(S.phiT)*33*D2R;
-    pc=clamp(1.0*(S.phiT-D.phi),-10*D2R,10*D2R);
+    pc=clamp(1.0*(S.phiT+slip-D.phi),-10*D2R,10*D2R);
   }
   if(Math.abs(D.phi)>66*D2R&&pc*D.phi>0)pc=0;
-  const vs=D.V/120,pss=clamp(0.42*vs,0.02,0.7);
+  const pss=clamp(0.42*vs,0.02,0.7);
   S.ail=clamp((pc+vs*D.beta-S.stallRoll+1.5*(pc-S.p))/pss,-1,1);
-  S.rud=clamp(I.yaw+4*D.beta,-1,1);
+  S.rud=clamp(rud,-1,1);
 }
 
 const _F=new V3(),_vd=new V3(),_ld=new V3(),_ax=new V3(),_dq=new THREE.Quaternion(),_t=new V3();
@@ -768,7 +885,7 @@ function step(dt){
   if(a>D.aStall)CD+=1.3*(Math.sin(a)**2-Math.sin(D.aStall)**2);
   _F.set(0,0,0);let L=0;
   if(V>0.5){
-    _vd.copy(S.vel).multiplyScalar(1/V);
+    _vd.copy(_va).multiplyScalar(1/V);
     _ld.crossVectors(_r,_vd);const ll=_ld.length();
     if(ll>1e-4){_ld.multiplyScalar(1/ll);L=qS*CL;_F.addScaledVector(_ld,L);}
     _F.addScaledVector(_vd,-qS*CD);
@@ -790,7 +907,7 @@ function step(dt){
   const pss=clamp(0.42*vs,0,0.7),tau=clamp(0.7/Math.max(vs,0.15),0.3,4);
   const pd=(pss*S.ail-1.0*vs*D.beta+S.stallRoll-S.p)/tau;
   const wy=clamp(1.1*vs,0.08,2.4);
-  const rd=wy*wy*(D.beta+0.17*S.rud)-2*0.4*wy*S.r;
+  const rd=wy*wy*((S.onGround?0.15:1)*D.beta+0.17*S.rud)-2*0.4*wy*S.r;                 // 地上では車輪が踏んばるので、横風で首を振られにくい
   S.qr+=qd*dt;S.p+=pd*dt;S.r+=rd*dt;
   const wx=S.qr,wyb=-S.r,wz=-S.p,wl=Math.sqrt(wx*wx+wyb*wyb+wz*wz);
   if(wl>1e-9){_ax.set(wx/wl,wyb/wl,wz/wl);_dq.setFromAxisAngle(_ax,wl*dt);S.q.multiply(_dq).normalize();}
@@ -811,7 +928,7 @@ function onTouchdown(){
   if(S.athr)S.athr=false;
   S.retard=false;S.flare=false;
   if(S.thrLever<0.3)S.thrLever=0;
-  S.airT=0;
+  S.airT=0;S.gT=0;
   EV.touchdown(info);
 }
 function ground(dt,L){
@@ -842,12 +959,15 @@ function ground(dt,L){
     const brk=Math.max(S.brake,S.parking?1:0);
     const dec=G*Nf*((hard?0.015:0.06)+0.42*brk);
     if(Math.abs(vf)<=dec*dt)vf=0;else vf-=Math.sign(vf)*dec*dt;
-    vl*=Math.exp(-dt*(0.5+8*Nf));
+    // sl = 機首と進む向きのずれ。 斜めを向いて接地すると (cas)、しばらくは車輪がすべり、進む向きへ機首がならう (主脚が重心より後ろにあるため)
+    S.gT+=dt;const nose=th<0.8*D2R,sl=Math.atan2(vl,Math.max(Math.abs(vf),1)),cas=S.gT<2?clamp((Math.abs(sl)*R2D-0.4)/1.6,0,1):0;
+    vl*=Math.exp(-dt*lerp(0.5+8*Nf,0.3+Nf,cas));
     S.vel.x=hx*vf+rx*vl;S.vel.z=hz*vf+rz*vl;
-    if(th<0.8*D2R){
-      const sp=Math.abs(vf);
-      S.r=lerp(S.r,CT.yaw*steerMax(sp)*(vf<0?-1:1),1-Math.exp(-dt*6));
-    }
+    if(cas>0)S.r+=cas*(12*sl-7*S.r)*dt;
+    if(nose){
+      const sp=Math.abs(vf),st=CT.yaw*steerMax(sp)*(vf<0?-1:1)+(S.hdgH==null?0:clamp(1.2*wrapPi(S.hdgH-D.psi),-0.05,0.05));
+      S.r=lerp(S.r,st,(1-cas)*(1-Math.exp(-dt*6)));
+    }else S.r*=Math.exp(-dt*2*Nf);
     if(S.wasAir&&D.gs<1)S.wasAir=false;                                 // 止まったら、次の離陸のために戻す
   } else if(S.onGround&&mainY>gH+0.12){S.onGround=false;S.tailStrike=false;EV.liftoff();}
 }
@@ -859,9 +979,17 @@ const NAV={r:null,s:0,o:0,clock:0,trk:[],_t:0};
 function navSet(r,s){NAV.r=r;NAV.s=s||0;NAV.o=0;S.ldg=r?r.arr:null;}
 function navUpdate(){
   const r=NAV.r;if(!r)return;
-  let p=r.path.proj(S.pos.x,S.pos.z,NAV.s);
+  let p=r.path.proj(S.pos.x,S.pos.z,NAV.s,D.gs>30?D.track:null);
   if(Math.abs(p.o)>25000){const q=r.path.proj(S.pos.x,S.pos.z,null);if(Math.abs(q.o)<Math.abs(p.o)*0.6)p=q;}     // 大きく外れたら、全体から探し直す
   NAV.s=p.s;NAV.o=p.o;
+}
+/* 計器に出す「着陸の案内」 = 中心からのずれ。 ふつうは ILS。
+   曲がって入る所 (羽田 22 の斜めの電波、伊丹 14R の回りこみ) では、通り道からのずれを、同じひし形で出す */
+function guide(){
+  if(S.onGround&&!S.landing)return null;                          // 離陸の前は、出さない
+  const r=NAV.r,g=r&&r.pg;if(!g||S.onGround||NAV.s<g[0]||NAV.s>g[1]||NAV.s>=r.L||Math.abs(NAV.o)>6000)return ils();
+  const d=Math.max(r.L-NAV.s+AIM,1200);
+  return{name:g[2]+r.arr.id,loc:Math.atan2(NAV.o,d*0.6+2500)*R2D,gs:Math.atan2((D.altFt-r.alt(NAV.s))*FT,d)*R2D,dist:d,off:Math.abs(NAV.o),rwy:r.arr,crs:r.path.at(NAV.s).c};
 }
 function trkAdd(x,z){const t=NAV.trk,l=t.length;if(!l||Math.hypot(x-t[l-2],z-t[l-1])>400){t.push(x,z);if(l>8000)t.splice(0,2000);}}
 
@@ -873,7 +1001,7 @@ function apOn(){
   S.ap=true;CT=APC;Object.assign(APC,{pitch:0,roll:0,yaw:0,thr:0,brake:0,trim:0,thrAbs:null});
   S.pHeld=S.rHeld=false;S.gInt=0;
   if(!S.onGround){S.gammaT=D.gamma;S.phiT=clamp(D.phi,-25*D2R,25*D2R);if(!S.athr){S.athr=true;S.athrBase=S.thrLever;S.spdTgt=Math.round(D.iasKt);}
-    if(NAV.s>NAV.r.L-1500||(NAV.s>NAV.r.L-9000&&Math.abs(NAV.o)>400))goAround();}           // もう降りられない位置なら、回りなおす
+    if(NAV.s>NAV.r.L-1500||(NAV.s>NAV.r.L-NAV.r.dOff&&Math.abs(NAV.o)>400))goAround();}           // もう降りられない位置なら、回りなおす
   return true;
 }
 function apOff(){if(!S.ap)return;S.ap=false;CT=INP;S.sbLever=0;S.gammaT=D.gamma;S.phiT=Math.abs(D.phi)<4*D2R?0:clamp(D.phi,-33*D2R,33*D2R);S.gInt=0;if(S.parking===false&&S.onGround)S.thrLever=APC.thrAbs!=null?APC.thrAbs:S.thrLever;EV.apOff();}
@@ -903,30 +1031,30 @@ function apStep(dt){
   // ---- 空中
   APC.brake=0;APC.yaw=0;
   if(APC.thrAbs!==null){APC.thrAbs=null;S.athr=true;S.athrBase=S.thrLever;S.spdTgt=165;S.gammaT=Math.max(D.gamma,2*D2R);S.phiT=0;}
-  const s=NAV.s,V=Math.max(D.V,60),d=r.L-s,late=s>r.sP-3000||S.landing;
+  const s=NAV.s,V=Math.max(D.gs,60),d=r.L-s,late=s>r.sP-3000||S.landing;                    // V = 地面に対する速さ (曲がり方も 先の見通しも、これで決まる)
   // フラップとギア
   if(!late){if(S.gearDown&&D.vsFpm>300&&D.raFt>60){S.gearDown=false;EV.toast('自動操縦：ギア アップ');}
-    if(D.vsFpm>-200){const k=D.iasKt,f=S.flap,n=f===4&&D.raFt>150?3:f===3&&k>155?2:f===2&&k>190?1:f===1&&k>213&&!r.ga?0:f;if(n!==f){S.flap=n;EV.toast('自動操縦：フラップ '+AC.flapName[n]);}}}
+    if(D.vsFpm>-200){const k=D.iasKt,f=S.flap,n=f===4&&D.raFt>150?3:f===3&&k>155?2:f===2&&k>184?1:f===1&&k>(S.spdTgt>=209?205:999)&&!r.ga?0:f;if(n!==f){S.flap=n;EV.toast('自動操縦：フラップ '+AC.flapName[n]);}}}
   else{const k=D.iasKt,f=S.flap;let n=f;
-    if(f<1&&k<223)n=1;else if(f<2&&k<196)n=2;else if(f<3&&k<181&&S.gearPos>0.9)n=3;else if(f<4&&k<173&&S.gearPos>0.99&&d<15000)n=4;
+    if(f<1&&k<223)n=1;else if(f<2&&k<196)n=2;else if(f<3&&k<181&&S.gearPos>0.9)n=3;else if(f<4&&k<173&&S.gearPos>0.99&&d<r.dFull)n=4;
     if(n!==f){S.flap=n;EV.toast('自動操縦：フラップ '+AC.flapName[n]);}
-    if(!S.gearDown&&s>r.sG-900){S.gearDown=true;EV.toast('自動操縦：ギア ダウン');}}
+    if(!S.gearDown&&s>r.sGear-600){S.gearDown=true;EV.toast('自動操縦：ギア ダウン');}}
   // 速さ
   let v=mgSpeed(r,s,ft);if(S.flap>0)v=Math.min(v,AC.vfe[S.flap]-7);                            // フラップを出している間の上限を守る
   S.spdTgt=moveTo(S.spdTgt,Math.max(v,vsKt()*1.2),(v>S.spdTgt?3:6)*dt);
   // 左右
-  const p=r.path.at(s+V*1.6),fin=s>r.sG-2000,want=p.c-clamp(Math.atan(NAV.o/(V*(fin?9:14))),-50*D2R,50*D2R),e=wrapPi(want-D.track);
+  const p=r.path.at(s+V*1.6),fin=s>r.sGS-2000,want=p.c-clamp(Math.atan(NAV.o/(V*(fin?9:14))),-50*D2R,50*D2R),e=wrapPi(want-D.track);
   const lim=(D.raFt<80?4:D.raFt<500?12:27)*D2R;
   S.phiT=clamp(Math.atan(V*V*p.k/G)+V/(G*4.5)*e,-lim,lim);
   // 上下
   const s1=s+V*2.5,h1=r.alt(s1),sl=Math.atan((r.alt(s1+200)-r.alt(s1-200))*FT/400),err=(h1-(ft+D.vsFpm/60*2.5))*FT;
   let g=sl+clamp(err/(V*7),-4*D2R,6*D2R);
-  if(sl<0&&(s>r.sG||ft>r.plat-200))g=Math.min(g,0.3*D2R);        // 降りる途中で予定より低いときは、上がらずに水平で待つ
+  if(sl<0&&(s>r.sGS||ft>r.plat-200))g=Math.min(g,0.3*D2R);        // 降りる途中で予定より低いときは、上がらずに水平で待つ
   const c=ATC.capAlt();                                          // 管制の許可した高さで止まる
   if(c!=null&&!ATC.app){const q=(c-ft)*FT/(V*6);g=ATC.dir<0?Math.max(g,q):Math.min(g,q);}
   g=clamp(g,-6*D2R,8*D2R);
   if(S.thrLever>0.97&&D.iasKt<S.spdTgt-6)g=Math.min(g,Math.max(1*D2R,g-(S.spdTgt-6-D.iasKt)*0.25*D2R));
-  const ov=D.iasKt-S.spdTgt;S.sbLever=s>=r.sD&&S.flap<3&&!r.ga?(ov>11?0.5:ov<3?0:S.sbLever):0;   // 降りる途中で速くなりすぎたら、スピードブレーキ
+  const ov=D.iasKt-S.spdTgt;S.sbLever=s>=r.sD&&S.flap<(s>r.sGS?4:3)&&!r.ga?(ov>11?0.5:ov<3?0:S.sbLever):0;   // 降りる途中で速くなりすぎたら、スピードブレーキ
   if(!S.flare)S.gammaT=moveTo(S.gammaT,g,2.5*D2R*dt);
   if(S.gearDown&&s>r.L-1500&&D.raFt<46&&!S.flare){flareStart();}
 }
@@ -939,6 +1067,7 @@ function jumpTo(s,scn){
 
 /* ================= 管制 (ATC) =================
    筋書きは「通り道」から自動で作る。 管制の人の声 → 副操縦士の復唱 (自動) の順。 画面と音は EV.radio(m) の先でやる。
+   風は、管制が「離陸してよい」「着陸してよい」と言うときに いっしょに知らせる (24_wind.js の windEn / windJa)。
    m = {who:'atc'|'me', unit:いま話している相手の名前, en:画面の英語, sp:読み上げる英語, ja:日本語} */
 const CS={en:'ATSUSHI AIR 101',sp:'Atsushi Air one zero one'};
 const DIG=['zero','one','two','three','four','five','six','seven','eight','niner'];
@@ -967,11 +1096,13 @@ const ATC={on:true,q:[],t:0,free:0,ev:[],i:0,unit:null,alt:null,dir:1,to:false,a
   },
   // ---- 筋書き。 at = 早送りしたとき「もう済んだ」とみなす道のり、go = 出番の条件
   script(r){
-    const A=r.A,B=r.B,dr=r.dep.id,ar=r.arr.id,CTL=['Tokyo Control','東京コントロール（航空路の管制）'],mid=B.k==='HND'?5000:6000,me=this,now=()=>Math.max(100,Math.round(D.altFt/100)*100);
+    const A=r.A,B=r.B,dr=r.dep.id,ar=r.arr.id,ci=r.circle,lda=r.pg&&r.pg[2]==='LDA ',sd=r.arr.ga>0?['right','右']:['left','左'],
+      apE=ci?`ILS runway {rw:${ci}} approach, circle to runway {rw:${ar}}`:lda?`LDA runway {rw:${ar}} approach`:`ILS runway {rw:${ar}} approach`,       // 進入の種類
+      apJ=ci?`滑走路 ${ci} の ILS で近づき、回りこんで ${ar} に`:lda?`斜めの電波 (LDA) で、滑走路 ${ar} へ`:`滑走路 ${ar} へ ILS で`,CTL=['Tokyo Control','東京コントロール（航空路の管制）'],mid=B.k==='HND'?5000:6000,me=this,now=()=>Math.max(100,Math.round(D.altFt/100)*100);
     const E=[],to=(u,f)=>{me.atc(`{cs}, contact ${u[0]}${f?' {fq:'+u[2]+'}':''}. Good day.`,`${u[1]}と話してください。${f?'周波数 '+u[2]+'。':''}`);me.me(`${f?'{fq:'+u[2]+'}':u[0]}, {cs}. Good day.`,'了解。ありがとうございました。');me.sw(u);};
     if(!r.ga){
       E.push({id:'to',at:0,go:()=>S.onGround&&me.t>2.5,un:A.twr,run(){
-        me.atc(`{cs}, ${A.twr[0]}, wind calm, runway {rw:${dr}}, cleared for takeoff.`,`風はほとんどありません。滑走路 ${dr}、離陸してよろしい。`,()=>{me.to=true;});
+        me.atc(`{cs}, ${A.twr[0]}, ${windEn(A.k)}, runway {rw:${dr}}, cleared for takeoff.`,`${windJa(A.k)}。滑走路 ${dr}、離陸してよろしい。`,()=>{me.to=true;});
         me.me(`Runway {rw:${dr}}, cleared for takeoff, {cs}.`,`滑走路 ${dr}、離陸します。`);}});
       E.push({id:'dep',at:4000,go:()=>!S.onGround&&D.raFt>900,un:A.dep,alt:13000,run(){
         me.to=true;to(A.dep,1);me.me(`${A.dep[0]}, {cs}, passing {alt:${now()}}.`,`こちら {cs}、いま {alt:${now()}} を通過中です。`);
@@ -983,22 +1114,30 @@ const ATC={on:true,q:[],t:0,free:0,ev:[],i:0,unit:null,alt:null,dir:1,to:false,a
         me.atc('{cs}, descend and maintain {alt:13000}.','{alt:13000} まで降りてください。',()=>me.set(13000));me.me('Descend and maintain {alt:13000}, {cs}.','{alt:13000} まで降ります。');}});
       E.push({id:'app',at:r.sDn(17000),go:()=>NAV.s>r.sDn(17000),un:B.app,alt:mid,run(){
         to(B.app,1);me.me(`${B.app[0]}, {cs}, descending {alt:13000}.`,'こちら {cs}、{alt:13000} へ降下中です。');
-        me.atc(`{cs}, ${B.app[0]}, radar contact. Descend and maintain {alt:${mid}}. Expect ILS runway {rw:${ar}}.`,`レーダーで見えています。{alt:${mid}} まで降りてください。滑走路 ${ar} へ ILS で降りる予定です。`,()=>me.set(mid));
-        me.me(`Descend and maintain {alt:${mid}}, ILS runway {rw:${ar}}, {cs}.`,`{alt:${mid}} まで降ります。滑走路 ${ar} の ILS、了解。`);}});
-    }else{
+        me.atc(`{cs}, ${B.app[0]}, radar contact. Descend and maintain {alt:${mid}}. Expect ${apE}.`,`レーダーで見えています。{alt:${mid}} まで降りてください。${apJ}降りる予定です。`,()=>me.set(mid));
+        me.me(`Descend and maintain {alt:${mid}}, runway {rw:${ar}}, {cs}.`,`{alt:${mid}} まで降ります。滑走路 ${ar}、了解。`);}});
+    }else if(!r.low){
       const P=r.P,tn=(i,fin)=>{const c1=r.path.Q[Math.max(P[i].i-14,0)].c,q=r.path.at(P[i].s+6000),d=wrapPi(q.c-c1);
-        return{s:P[i].s-3600-1800,t:B.ga>0?'right':'left',tj:B.ga>0?'右':'左',h:hdg3((q.c+GEO.conv(q.x,q.z)+MAGVAR)*R2D)};};
+        return{s:P[i].s-P[i].R*1.5,t:sd[0],tj:sd[1],h:hdg3((q.c+GEO.conv(q.x,q.z)+MAGVAR)*R2D)};};
       for(let i=2;i<=3;i++){const w=tn(i-1);E.push({id:'v'+i,at:w.s,go:()=>NAV.s>w.s,un:B.app,run(){
         me.atc(`{cs}, turn ${w.t} heading {hdg:${w.h}}.`,`${w.tj}へ曲がって、方位 ${w.h}° へ向かってください。`);me.me(`${w.t[0].toUpperCase()+w.t.slice(1)} heading {hdg:${w.h}}, {cs}.`,`${w.tj}へ、方位 ${w.h}°。`);}});}
     }
-    E.push({id:'cla',at:r.sP-14000,go:()=>NAV.s>r.sP-(r.ga?9000:14000),un:B.app,alt:r.plat,run(){
-      me.atc(`{cs}, ${r.ga?`turn ${B.ga>0?'right':'left'} to intercept the localizer, maintain`:'descend and maintain'} {alt:${r.plat}}, cleared ILS runway {rw:${ar}} approach.`,`${r.ga?'':'{alt:'+r.plat+'} まで降りて、'}滑走路 ${ar} へ ILS で進入してよろしい。`,()=>{me.set(r.plat);me.app=true;});
-      me.me(`Cleared ILS runway {rw:${ar}} approach, {cs}.`,`滑走路 ${ar} へ、ILS で進入します。`);}});
-    E.push({id:'twr',at:r.L-6000,go:()=>NAV.s>r.sG+2500&&Math.abs(NAV.o)<500,un:B.twr,run(){
-      me.app=true;to(B.twr,1);me.me(`${B.twr[0]}, {cs}, ILS runway {rw:${ar}}.`,`こちら {cs}、滑走路 ${ar} へ進入中です。`);
-      me.atc(`{cs}, ${B.twr[0]}, wind calm, runway {rw:${ar}}, cleared to land.`,`風はほとんどありません。滑走路 ${ar}、着陸してよろしい。`,()=>{me.land=true;});me.me(`Runway {rw:${ar}}, cleared to land, {cs}.`,`滑走路 ${ar}、着陸します。`);}});
+    const lo=r.low&&r.ga;                                       // 伊丹 14R のやり直し: ILS なしで、目で見て回る
+    E.push({id:'cla',at:lo?r.sP:r.sP-14000,go:()=>NAV.s>(lo?r.sP:r.sP-(r.ga?9000:14000)),un:B.app,alt:r.low&&r.ga?r.low:r.plat,run(){
+      if(lo)me.atc(`{cs}, cleared visual approach runway {rw:${ar}}.`,`目で見ながら、滑走路 ${ar} へ進入してよろしい。`,()=>{me.app=true;});
+      else me.atc(`{cs}, ${r.ga?`turn ${sd[0]} to intercept the localizer, maintain`:'descend and maintain'} {alt:${r.plat}}, cleared ${r.ga?`ILS runway {rw:${ar}} approach`:apE}.`,`${r.ga?'':'{alt:'+r.plat+'} まで降りて、'}${r.ga?`滑走路 ${ar} へ ILS で`:apJ}進入してよろしい。`,()=>{me.set(r.plat);me.app=true;});
+      me.me(`Cleared ${lo?'visual':r.ga?'ILS':ci?`ILS {rw:${ci}}, circle to`:lda?'LDA':'ILS'} runway {rw:${ar}}${ci&&!r.ga?'':' approach'}, {cs}.`,`滑走路 ${ar} へ進入します。`);}});
+    const land=()=>me.atc(`{cs}, ${B.twr[0]}, ${windEn(B.k)}, runway {rw:${ar}}, cleared to land.`,`${windJa(B.k)}。滑走路 ${ar}、着陸してよろしい。`,()=>{me.land=true;}),ok=()=>me.me(`Runway {rw:${ar}}, cleared to land, {cs}.`,`滑走路 ${ar}、着陸します。`);
+    if(r.low){                                                  // 回りこむとき: 管制塔に「回ってよい」と言われ、最後の右旋回で「着陸してよい」
+      E.push({id:'cir',at:r.ga?r.sG-7000:r.sBr-3000,go:()=>NAV.s>(r.ga?r.sG-7000:r.sGS+2500)&&Math.abs(NAV.o)<1500,un:B.twr,run(){
+        me.app=true;to(B.twr,1);me.me(`${B.twr[0]}, {cs}, ${r.ga?`downwind runway {rw:${ar}}`:`ILS runway {rw:${ci}}, circling to runway {rw:${ar}}`}.`,`こちら {cs}、${r.ga?'空港の横を通っています':'回りこんで着陸します'}。滑走路 ${ar}。`);
+        me.atc(`{cs}, ${B.twr[0]}, circle west of the airport, runway {rw:${ar}}, continue approach. Report right base.`,`空港の西側を回ってください。滑走路 ${ar}、そのまま進入を。最後の右旋回に入ったら、知らせてください。`);me.me('Circle west, report right base, {cs}.','西側を回ります。右旋回で知らせます。');}});
+      E.push({id:'twr',at:r.sBase+4000,go:()=>NAV.s>r.sBase+700&&Math.abs(NAV.o)<1500,un:B.twr,run(){me.app=true;me.me(`{cs}, right base, runway {rw:${ar}}.`,`最後の右旋回に入りました。`);land();ok();}});
+    }else E.push({id:'twr',at:r.L-6000,go:()=>NAV.s>r.sG+2500&&Math.abs(NAV.o)<500,un:B.twr,run(){
+      me.app=true;to(B.twr,1);me.me(`${B.twr[0]}, {cs}, ${lda?'LDA':'ILS'} runway {rw:${ar}}.`,`こちら {cs}、滑走路 ${ar} へ進入中です。`);land();ok();}});
     E.push({id:'gnd',at:1e12,go:()=>S.onGround&&S.landing&&D.gs<26,un:B.gnd,run(){
-      me.done=true;me.atc(`{cs}, turn right when able, contact ${B.gnd[0]} {fq:${B.gnd[2]}}.`,`右へ出て、${B.gnd[1]}と話してください。周波数 ${B.gnd[2]}。`);me.me(`{fq:${B.gnd[2]}}, {cs}.`,'了解。');me.sw(B.gnd);
+      const e=S.td.rwy,q=B.apron[0],c=B.at(q[0],(q[1]+q[2])/2,(q[3]+q[4])/2),rt=rwLocal(e,c.x,c.z).o>0;                 // ターミナルのある側へ出る
+      me.done=true;me.atc(`{cs}, turn ${rt?'right':'left'} when able, contact ${B.gnd[0]} {fq:${B.gnd[2]}}.`,`${rt?'右':'左'}へ出て、${B.gnd[1]}と話してください。周波数 ${B.gnd[2]}。`);me.me(`{fq:${B.gnd[2]}}, {cs}.`,'了解。');me.sw(B.gnd);
       me.me(`${B.gnd[0]}, {cs}, on the ground.`,'こちら {cs}、着陸しました。');me.atc(`{cs}, ${B.gnd[0]}, taxi to spot {sp:${B.spot}}. Welcome to ${B.k==='HND'?'Tokyo':'Osaka'}.`,`${B.spot} 番の駐機場へ進んでください。ようこそ。`);me.me(`Spot {sp:${B.spot}}, {cs}.`,`${B.spot} 番へ向かいます。`);}});
     return E;
   },
@@ -1016,6 +1155,7 @@ const ATC={on:true,q:[],t:0,free:0,ev:[],i:0,unit:null,alt:null,dir:1,to:false,a
   goAround(){
     const r=NAV.r,B=r.B;this.q=[];this.ev=this.script(r);this.i=0;this.land=this.app=this.done=false;this.set(r.plat);this.gaT=0;this.cool=this.t+40;if(!this.on)return;
     this.unit=B.twr;this.me(`${B.twr[0]}, {cs}, going around.`,'着陸をやり直します。');
+    if(r.low){this.atc(`{cs}, roger. Make right traffic runway {rw:${r.arr.id}}, climb and maintain {alt:${r.plat}}.`,`了解。{alt:${r.plat}} まで上がり、右回りにもう一度、滑走路 ${r.arr.id} へ向かってください。`);this.me(`Right traffic runway {rw:${r.arr.id}}, {alt:${r.plat}}, {cs}.`,`右回りで、{alt:${r.plat}} まで上がります。`);return;}
     this.atc(`{cs}, roger. Fly runway heading, climb and maintain {alt:${r.plat}}, contact ${B.app[0]} {fq:${B.app[2]}}.`,`了解。まっすぐ飛んで {alt:${r.plat}} まで上がり、${B.app[1]}と話してください。`);
     this.me(`Runway heading, {alt:${r.plat}}, {cs}.`,`まっすぐ、{alt:${r.plat}} まで上がります。`);this.sw(B.app);
     this.atc(`{cs}, ${B.app[0]}, radar contact. Vectors to ILS runway {rw:${r.arr.id}}.`,`レーダーで見えています。もう一度、滑走路 ${r.arr.id} まで案内します。`);
@@ -1035,13 +1175,13 @@ const ATC={on:true,q:[],t:0,free:0,ev:[],i:0,unit:null,alt:null,dir:1,to:false,a
     // 着陸のやり直しに気づく
     const past=s>r.L+400&&D.raFt>60&&S.airT>5,climb=(this.land||d<9000)&&d<12000&&D.raFt<2500&&D.vsFpm>500&&S.thrLever>0.55&&!r.ga&&s>r.sG||(r.ga&&s>r.sG&&D.vsFpm>500&&S.thrLever>0.55);
     this.gaT=past||climb?this.gaT+dt:0;if(this.gaT>(past?2:4)){this.gaT=0;goAround();return;}
-    if(d<9000&&d>1500&&Math.abs(NAV.o)>1500&&this.app){this.app=false;this.atc('{cs}, you are off the final approach course. Go around.','着陸のコースから外れています。やり直してください。');goAround();return;}
+    if(d<r.dOff&&d>1500&&Math.abs(NAV.o)>1500&&this.app){this.app=false;this.atc('{cs}, you are off the final approach course. Go around.','着陸のコースから外れています。やり直してください。');goAround();return;}
     if(this.t<this.cool||!this.alt)return;
     // 高さ
     if(Math.abs(ft-this.alt)<250)this.lvl=true;
-    const up=ft>this.alt+450&&(this.lvl||this.dir>0),dn=ft<this.alt-450&&(this.lvl||this.dir<0)&&!(this.app&&s>r.sG-3000);
+    const up=ft>this.alt+450&&(this.lvl||this.dir>0),dn=ft<this.alt-450&&(this.lvl||this.dir<0)&&!(this.app&&s>r.sGS-3000);
     this.altT=up||dn?this.altT+dt:0;
-    if(this.altT>7&&!(this.app&&up&&s>r.sG)){this.altT=0;this.cool=this.t+45;this.atc(`{cs}, check altitude. ${dn?'Climb':'Descend'} and maintain {alt:${this.alt}}.`,`高さを確かめてください。{alt:${this.alt}} まで${dn?'上がって':'降りて'}ください。`);this.me(`${dn?'Climb':'Descend'} and maintain {alt:${this.alt}}, {cs}.`,`{alt:${this.alt}} まで${dn?'上がります':'降ります'}。`);return;}
+    if(this.altT>7&&!(this.app&&up&&s>r.sGS)){this.altT=0;this.cool=this.t+45;this.atc(`{cs}, check altitude. ${dn?'Climb':'Descend'} and maintain {alt:${this.alt}}.`,`高さを確かめてください。{alt:${this.alt}} まで${dn?'上がって':'降りて'}ください。`);this.me(`${dn?'Climb':'Descend'} and maintain {alt:${this.alt}}, {cs}.`,`{alt:${this.alt}} まで${dn?'上がります':'降ります'}。`);return;}
     // 通り道からのずれ (9 km)
     this.offT=Math.abs(NAV.o)>9000&&D.raFt>1500?this.offT+dt:0;
     if(this.offT>10){this.offT=0;this.cool=this.t+60;const q=r.path.at(Math.min(s+16000,r.L-3000)),c=Math.atan2(q.x-S.pos.x,-(q.z-S.pos.z)),h=hdg3((c+D.mag)*R2D),rt=wrapPi(c-D.psi)>0;
@@ -1053,9 +1193,12 @@ const ATC={on:true,q:[],t:0,free:0,ev:[],i:0,unit:null,alt:null,dir:1,to:false,a
     if(this.done)return'着陸おつかれさまでした';
     if(S.onGround&&S.landing)return'まっすぐ減速して、止まる';
     if(S.onGround)return this.to?`滑走路 ${r.dep.id} — 離陸してよい`:'離陸の許可を待っています';
-    if(this.land)return`滑走路 ${r.arr.id} — 着陸してよい`;
-    if(this.app)return`滑走路 ${r.arr.id} — ILS で進入してよい`;
-    if(this.alt==null)return'まっすぐ上昇';
+    if(this.land)return`滑走路 ${r.arr.id} — 着陸してよい${r.low?NAV.s<r.sFin-800?'。右へ回りながら降りる':'':r.pg&&NAV.s<r.sFin-300?NAV.s>r.sTurn-1200?`。${r.turn}へ曲がって、滑走路の正面へ`:`。最後に${r.turn}へ曲がる`:''}`;
+    if(this.app&&r.low&&!S.onGround){const s=NAV.s,L=altJa(r.low);if(r.ga)return s<r.sBase?`${L} を保って、右回りに回る`:'右へ大きく回りながら降りる';
+      if(s>r.sGS-1500)return s<r.sLow?`滑走路 ${r.circle} の ILS で ${L} まで降りる`:s<r.sBr-1500?`${L} を保つ。もうすぐ左へ`:s<r.sBr+2200?`左へ曲がって、空港の西側へ`:s<r.sBase-1200?`${L} のまま、空港を右に見て進む`:s<r.sFin-1000?'右へ大きく回りながら降りる':`滑走路 ${r.arr.id} の正面へ`;}
+    if(this.app&&r.pg&&NAV.s>r.sTurn-3000&&NAV.s<r.sFin)return`もうすぐ${r.turn}へ曲がり、滑走路 ${r.arr.id} の正面へ`;
+    if(this.app)return`滑走路 ${r.arr.id} — ${r.circle&&!r.ga?`${r.circle} の ILS から回りこむ`:r.pg?'斜めの電波 (LDA) で進入してよい':'ILS で進入してよい'}`;
+    if(this.alt==null){let k=0,q=NAV.s;while(!k&&q<NAV.s+9000){q+=250;k=r.path.at(q).k;}const t=k>0?'右':'左';return!k?'まっすぐ上昇':q<NAV.s+900?`${t}へ曲がりながら上昇`:`まっすぐ上昇。このあと${t}へ`;}
     const d=D.altFt-this.alt;return altJa(this.alt)+(d<-300?' まで上昇':d>300?' まで降下':' を保つ');
   }
 };
@@ -1217,6 +1360,12 @@ function runwayTex(ids,len,w){return cvs(256,4096,(x,W,H)=>{
     for(const [d,k] of full?[[150,3],[450,2],[600,2],[750,1],[900,1]]:[[150,1],[450,1]])for(let q=0;q<k;q++){x.fillRect(c-9-1.8-q*3.3,Z(n,d,22.5),1.8,22.5);x.fillRect(c+9+q*3.3,Z(n,d,22.5),1.8,22.5);}}
 });}
 
+// ---- 吹き流し。 +Z へのびる筒 (オレンジと白)
+const sockGeo=(()=>{const q=new THREE.CylinderGeometry(0.5,1,6.5,10,5,true).toNonIndexed(),p=q.attributes.position,c=[],a=new THREE.Color(0xff6a1a),b=new THREE.Color(0xf4f4f0);
+  for(let i=0;i<p.count;i+=3){const y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,k=Math.floor((y+3.25)/1.3)%2?b:a;for(let j=0;j<3;j++)c.push(k.r,k.g,k.b);}
+  q.setAttribute('color',new THREE.Float32BufferAttribute(c,3));q.translate(0,3.25,0);q.rotateX(Math.PI/2);q.computeVertexNormals();return q;})();
+const sockMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,emissive:0x2a1408});
+
 function buildAirport(A){
   const g=new THREE.Group(),o=A.o;g.position.set(o.x,0,o.z);scene.add(g);A.grp=g;
   const col=c=>new THREE.MeshLambertMaterial({color:c}),L=(rings,c,ord)=>rings.length&&layer(g,flatGeo(rings,o),col(c),ord),at=(i,s,r)=>{const p=A.at(i,s,r);return{x:p.x-o.x,z:p.z-o.z};},yaw=i=>-A.fr[i].hdg;
@@ -1228,6 +1377,7 @@ function buildAirport(A){
     geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0, 0,1, 1,1, 1,0],2));layer(g,geo,new THREE.MeshLambertMaterial({map:runwayTex(r.id,e.len,e.w)}),-3);});
   // 建物。 白っぽく大きいもの (ターミナル) には窓の帯をつける
   const B=[];for(const [i,s,r,l,w,h,c,b] of A.bldg){const p=at(i,s,r);B.push({x:p.x,y:b||0,z:p.z,yaw:yaw(i),w,h,l,c});if(!b&&c>=0xc00000&&w>=36&&l>200)for(const f of[0.28,0.62])B.push({x:p.x,y:h*f,z:p.z,yaw:yaw(i),w:w+0.8,h:h*0.17,l:l+0.8,c:0x2c3d4e});}
+  A.socks=(A.wdi||[]).map(([i,s,r])=>{const p=at(i,s,r),m=new THREE.Mesh(sockGeo,sockMat);B.push({x:p.x,z:p.z,w:0.4,h:8.4,l:0.4,c:0xe9ecee});m.position.set(p.x,8,p.z);m.rotation.order='YXZ';m.visible=false;g.add(m);return m;});
   // 駐機中の飛行機と、乗り降りの橋
   const spots=[];A.park.forEach(([i,s0,s1,r,gap,d])=>{for(let s=s0;s<=s1;s+=gap){const p=at(i,s,r),h=A.fr[i].hdg+d*Math.PI/2;spots.push({x:p.x,z:p.z,h});
     const fx=Math.sin(h),fz=-Math.cos(h),rx=-fz,rz=fx;for(const [a,b,w,l,y,ht] of[[31,-3.4,3,28,3.2,3],[18.6,-3.2,4.2,4.4,2.6,3.8],[42,-3.4,2,2,0,3.2]])B.push({x:p.x+fx*a+rx*b,y,z:p.z+fz*a+rz*b,yaw:-h,w,h:ht,l,c:0xd5d9dc});}});
@@ -1244,6 +1394,7 @@ function buildAirport(A){
       const pm=new THREE.PointsMaterial({size:4*DPR,sizeAttenuation:false,vertexColors:true}),pt=new THREE.Points(pg,pm);pt.frustumCulled=false;pt.visible=false;g.add(pt);(A.papi=A.papi||[]).push({e:rwyEnd(A.k,id),pt,pg,pm});});
     for(let q=-h+1;q<=h-1;q+=3)en.push(v(i,e.len+2.5,q,0.6),v(i,-2.5,q,0.6));});
   for(const [i,s0,o0,s1,o1,w] of A.taxi){const al=Math.abs(s1-s0)>=Math.abs(o1-o0),n=Math.floor((al?Math.abs(s1-s0):Math.abs(o1-o0))/60);for(let j=0;j<=n;j++)for(const q of[-w/2-1,w/2+1])tx.push(al?v(i,Math.min(s0,s1)+j*60,o0+q,0.4):v(i,s0+q,Math.min(o0,o1)+j*60,0.4));}
+  A.fl={};for(const id in A.flash||{}){const p=A.fl[id]=new THREE.Points(new THREE.BufferGeometry().setFromPoints(A.flash[id].map(([i,s,r])=>v(i,s,r,1.2))),new THREE.PointsMaterial({color:0xffffff,size:6*DPR,sizeAttenuation:false}));p.frustumCulled=false;p.visible=false;g.add(p);}
   addPts(g,edge,0xfff3d6,2.6);addPts(g,th,0x3dff7a,3);addPts(g,en,0xff3b3b,2.6,true);addPts(g,ap,0xfff7e8,3);addPts(g,tx,0x4d7dff,2.2,true);
   return g;
 }
@@ -1261,6 +1412,9 @@ const PAPI_TH=[3.5,3.1667,2.8333,2.5];
 function updateAirports(){
   for(const k in AIRPORTS){const A=AIRPORTS[k],d=Math.hypot(camera.position.x-A.o.x,camera.position.z-A.o.z);A.grp.visible=d<90000;if(!A.grp.visible)continue;
     A.night.visible=S.dusk;
+    // 吹き流し: 15 kt で ほぼ水平。 風が弱いほど、たれる
+    const tt=performance.now()/1000,w=WIND.at[k],near=d<7000;A.socks.forEach((m,i)=>{m.visible=near;if(near){m.rotation.y=Math.atan2(w.x,w.z)+Math.sin(tt*1.7+i*2)*0.05;m.rotation.x=lerp(80,5,clamp(w.kt/15,0,1))*D2R+Math.sin(tt*3.1+i)*0.05;}});
+    for(const id in A.fl){A.fl[id].visible=WINDS[WIND.k].at[k].arr===id&&d<22000&&tt%1<0.3;A.fl[id].material.size=DPR*(S.dusk?4.6:3.8)*clamp(3000/Math.max(d,1),0.5,1);}
     const f=clamp(2600/Math.max(d,1),0.34,1);A.night.material.size=DPR*clamp(9000/Math.max(d,1),0.55,1.5);
     for(const q of A.papi){const l=rwLocal(q.e,S.pos.x,S.pos.z),on=l.s<AIM&&l.s>-22000&&Math.abs(l.o)<Math.max(400,-l.s*0.35)&&Math.abs(wrapPi(D.psi-q.e.hdg))<1.2;q.pt.visible=on;if(!on)continue;q.pm.size=DPR*(S.dusk?5.5:4)*clamp(5500/Math.max(-l.s,1),0.5,1);
       const c=q.pg.attributes.color,p=q.pg.attributes.position,eye=S.pos.y-GEAR_H+6;for(let i=0;i<4;i++){const ang=Math.atan2(eye-0.7,Math.hypot(S.pos.x-A.o.x-p.getX(i),S.pos.z-A.o.z-p.getZ(i)))*R2D,w=ang>PAPI_TH[i];c.setXYZ(i,1,w?1:0.12,w?0.95:0.1);}c.needsUpdate=true;}
@@ -1458,7 +1612,7 @@ function layout(){
   size(pfd,s,s);size(nd,s,s);const ew=wide?Math.round(s*1.4):s;size(ecam,ew,Math.round(ew/1.4));
   nd.hidden=!wide&&VIEW.alt!=='nd';ecam.hidden=!wide&&VIEW.alt!=='ecam';
   const ph=s+32;document.documentElement.style.setProperty('--panel-h',ph+'px');
-  topH();
+  document.documentElement.style.setProperty('--panel-w',$('panel').offsetWidth+'px');topH();
   renderer.setSize(W,H,false);
   VIEW.off=Math.round(ph*($('panel').offsetWidth<W*0.5?0.2:0.7));   // 計器が画面のまん中にかぶるときは、飛行機を上へ寄せる
   setProj();
@@ -1484,26 +1638,29 @@ function syncButtons(){
   on('bAssist',S.assist,S.assist?'操縦補助 ON':'操縦補助 OFF');$('bAssist').classList.toggle('on-amber',!S.assist);
   on('bAthr',S.athr,S.athr?'A/THR ON':'A/THR OFF');on('bSound',S.sound,S.sound?'音 ON':'音 OFF');on('bAtc',ATC.on,ATC.on?'管制 ON':'管制 OFF');
   on('bAp',S.ap,S.ap?'自動操縦 ON':'自動操縦 OFF');on('bView',null,'視点：'+VIEW.names[S.view]);
+  on('wName',null,WINDS[WIND.k].sh||WINDS[WIND.k].ja);
   document.querySelectorAll('.seg [data-scn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scn===S.scn));
   document.querySelectorAll('.seg [data-route]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.route===SCN.route));
 }
 
-/* 始め方: takeoff = 滑走路から、cruise = 富士山のあたり (自動操縦つき)、approach = 最終進入 7.6 NM (手動) */
-function startScenario(name){
+/* 始め方: takeoff = 滑走路から、cruise = 富士山のあたり (自動操縦つき)、approach = 最終進入 (手動)。 keep = いまの風のまま */
+function startScenario(name,keep){
+  if(!keep)windSet(WIND.sel==='auto'?windPick(Math.random()):WIND.sel,Math.random);
   const r=makeRoute(SCN.route),A=r.A,B=r.B;closeSkip();RAD.reset();
   NAV.trk=[];NAV.clock=0;navSet(r,0);ATC.begin(r);
-  if(name==='takeoff'){setupTakeoff(r.dep,40);S.ldg=r.arr;derive();toast(`${A.ja}・滑走路 ${r.dep.id}。${TK()?'自動で飛ばすなら「自動操縦」、自分で離陸するなら「推力」を上へ':'自動で飛ばすなら A、自分で離陸するなら W'}`);}
+  if(name==='takeoff'){setupTakeoff(r.dep,40);S.ldg=r.arr;derive();toast(`${A.ja}・滑走路 ${r.dep.id}・${windJa(r.dep.ap)}。${TK()?'自動で飛ばすなら「自動操縦」、自分で離陸するなら「推力」を上へ':'自動で飛ばすなら A、自分で離陸するなら W'}`);}
   else{
-    const s=name==='approach'?r.L-14000:(r.P.find(p=>p.name==='静岡'||p.name==='石廊崎').s-(r.id==='HND-ITM'?46000:30000));
+    const s=name==='approach'?r.sApp:(r.P.find(p=>p.name==='静岡'||p.name==='石廊崎').s-(r.id==='HND-ITM'?46000:30000));
     for(let q=0;q<s;q+=1500){const p=r.path.at(q);NAV.trk.push(p.x,p.z);}
     NAV.clock=r.time(s);jumpTo(s,name);ATC.jump(s);
     if(name==='approach'){S.flap=S.flapPos=3;S.gearDown=true;S.gearPos=1;const p=r.path.at(s);airStart(name,{x:p.x,z:p.z,alt:r.alt(s)*FT,psi:p.c,ias:150,g:-3,flap:3,gear:true});S.ldg=r.arr;S.athr=true;derive();
-      toast(`${B.ja}・滑走路 ${r.arr.id} へ最終進入。${TK()?'フラップ':'F でフラップ'} FULL、速さは 140 kt へ`);}
+      const how=r.low?`いつもと逆向きです。まず ${r.circle} の ILS で ${r.low.toLocaleString('en-US')} ft まで降り、空港の西を回って着陸します`:(TK()?'フラップ':'F でフラップ')+' FULL、速さは 140 kt へ'+(r.pg?'。最後に左へ曲がって滑走路に入ります':'');
+      toast(`${B.ja}・滑走路 ${r.arr.id} へ・${windJa(r.arr.ap)}。${how}`);}
     else{apOn();toast(`巡航 ${r.cruise.toLocaleString('en-US')} ft。自動操縦で${B.ja}へ向かっています${r.id==='HND-ITM'?'。右手に富士山（客室窓の視点で見えます）':TK()?'':'。N で早送り'}`);}
   }
   cam.init=false;$('modal').hidden=true;$('pauseTag').hidden=true;syncButtons();
 }
-function setRoute(id){SCN.route=id;startScenario('takeoff');}
+function setRoute(id,keep){SCN.route=id;startScenario('takeoff',keep);}
 
 // ---- 動作
 function flaps(dir){if(S.crashed)return;const n=clamp(S.flap+dir,0,4);if(n!==S.flap){S.flap=n;toast('フラップ '+AC.flapName[n]);}}
@@ -1519,7 +1676,7 @@ function toggleAtc(){ATC.on=!ATC.on;if(ATC.on){ATC.begin(NAV.r);if(!S.onGround)A
 function cycleView(){S.view=(S.view+1)%4;cam.init=false;setProj();syncButtons();$('frame').toggleAttribute('hidden',S.view!==1);}   // SVG は .hidden では消えない
 function togglePause(){if(S.crashed)return;S.paused=!S.paused;$('pauseTag').hidden=!S.paused;}
 let helpAuto=false;                                                  // はじめに自動で開いた「操作方法」は、走り出したら自動で閉じる
-function toggleHelp(force){helpAuto=false;const h=$('help');const show=force!=null?force:h.hidden;h.hidden=!show;$('bHelp').setAttribute('aria-pressed',show);}
+function toggleHelp(force){helpAuto=false;const h=$('help');const show=force!=null?force:h.hidden;h.hidden=!show;app.classList.toggle('helpon',show);$('bHelp').setAttribute('aria-pressed',show);}
 function toggleSound(){S.sound=!S.sound;if(S.sound){audioInit();RAD.unlock();}else RAD.stop();if(AUD.C){if(S.sound)AUD.C.resume();else AUD.C.suspend();}syncButtons();}
 
 // ---- キーボード
@@ -1527,8 +1684,8 @@ const keys=new Set();
 window.addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
   const c=e.code;
-  if(SKIP.open){if(c==='Escape'||c==='KeyN'){e.preventDefault();if(!SKIP.run)closeSkip();}
-    else if(c==='ArrowDown'||c==='ArrowUp'){e.preventDefault();const a=[...$('skList').children],i=a.indexOf(document.activeElement),b=a[clamp(i+(c==='ArrowDown'?1:-1),0,a.length-1)];if(b)b.focus();}
+  if(BUSY()){if(c==='Escape'||(c==='KeyN'&&SKIP.open)){e.preventDefault();if(WP.open)closeWind();else if(!SKIP.run)closeSkip();}
+    else if(c==='ArrowDown'||c==='ArrowUp'){e.preventDefault();const a=[...$(WP.open?'wpList':'skList').children],i=a.indexOf(document.activeElement),b=a[clamp(i+(c==='ArrowDown'?1:-1),0,a.length-1)];if(b)b.focus();}
     return;}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c))e.preventDefault();
   keys.add(c);if(e.repeat)return;
@@ -1541,11 +1698,11 @@ window.addEventListener('blur',()=>keys.clear());
 
 // ---- ボタン
 const click=(id,f)=>{$(id).onclick=e=>{f();e.currentTarget.blur();};};
-document.querySelectorAll('[data-scn]').forEach(b=>b.addEventListener('click',e=>{startScenario(b.dataset.scn);e.currentTarget.blur();}));
+document.querySelectorAll('[data-scn]').forEach(b=>b.addEventListener('click',e=>{startScenario(b.dataset.scn,!!b.closest('#modal'));e.currentTarget.blur();}));     // 着陸の記録の画面からは、同じ風でもう一度
 document.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',e=>{setRoute(b.dataset.route);e.currentTarget.blur();}));
 click('bView',cycleView);click('bAssist',toggleAssist);click('bAthr',toggleAthr);click('bTime',()=>{S.dusk=!S.dusk;applyTime();});click('bSound',toggleSound);click('bHelp',()=>toggleHelp());
-click('bAp',toggleAp);click('bSkip',()=>openSkip());click('bAtc',toggleAtc);click('atcAgain',()=>RAD.again());click('helpClose',()=>toggleHelp(false));click('mClose',()=>{$('modal').hidden=true;});
-click('mTurn',()=>setRoute(SCN.route==='HND-ITM'?'ITM-HND':'HND-ITM'));
+click('bAp',toggleAp);click('bSkip',()=>openSkip());click('bWind',openWind);click('bAtc',toggleAtc);click('atcAgain',()=>RAD.again());click('helpClose',()=>toggleHelp(false));click('mClose',()=>{$('modal').hidden=true;});
+click('mTurn',()=>setRoute(SCN.route==='HND-ITM'?'ITM-HND':'HND-ITM',true));
 click('bMenu',()=>{const m=$('more'),o=m.classList.toggle('open');$('bMenu').setAttribute('aria-pressed',o);layout();});
 $('invert').onchange=e=>{S.invert=e.target.checked;};
 function setTouch(on){$('touch').hidden=!on;app.classList.toggle('touchon',on);document.querySelectorAll('[data-touch]').forEach(b=>b.setAttribute('aria-pressed',on));}
@@ -1651,8 +1808,9 @@ function checkLanding(){
   $('mTurn').textContent=SCN.route==='HND-ITM'?'折り返して羽田へ':'折り返して伊丹へ';
   $('mSub').textContent=t.auto?`自動操縦の着陸でした（${feel}）。次は「もう一度着陸」で、自分で降りてみませんか。`:`${feel}。得点 ${sc} / 100。`;
   const cls=(ok,warn)=>ok?'good':warn?'warnc':'bad';
+  const w=windRel(WIND.at[e.ap],e.hdg),wa=Math.round(w.along*MS2KT),wc=Math.round(w.cross*MS2KT);
   $('mStats').innerHTML=
-    (t.onRwy?`<dt>滑走路</dt><dd>${A.ja} ${e.id}</dd>`:'')+
+    (t.onRwy?`<dt>滑走路</dt><dd>${A.ja} ${e.id}</dd><dt>滑走路から見た風</dt><dd>${wa>0?'追い風':'向かい風'} ${Math.abs(wa)} kt${wc?`・${wc>0?'左':'右'}から ${Math.abs(wc)} kt`:''}</dd>`:'')+
     `<dt>飛行時間（早送りの分もふくむ）</dt><dd>${hm(NAV.clock)}</dd>`+
     `<dt>接地時の降下率</dt><dd class="${cls(vs<300,vs<600)}">${Math.round(t.vs)} fpm</dd>`+
     (t.onRwy?`<dt>接地点（進入端から）</dt><dd class="${cls(dist>=250&&dist<=650,dist>=100&&dist<=900)}">${Math.round(dist)} m</dd>`+
@@ -1673,22 +1831,25 @@ const mapPath=rings=>{const P=new Path2D();for(const r of rings){const p=r.p,n=p
 const mapLand=mapPath(LAND.concat(PADS)),mapLake=mapPath(LAKES);
 const PLACES=[['東京',35.69,139.75],['横浜',35.45,139.63],['富士山',35.3606,138.7274,1],['名古屋',35.17,136.90],['大阪',34.69,135.50],['京都',35.01,135.76],['奈良',34.68,135.81],['神戸',34.69,135.19],['琵琶湖',35.28,136.10,2],['淡路島',34.42,134.83,2],['伊豆大島',34.735,139.395,2],['千葉',35.60,140.11],['和歌山',34.23,135.17],['甲府',35.66,138.57]]
   .map(p=>Object.assign(GEO.xz(p[1],p[2]),{name:p[0],kind:p[3]||0}));
-/* v = {x,z:中心, k:1 m あたりの点, w,h, fs:文字の大きさ, all:地名も出す} */
-function drawMap(g,v){
-  const {w,h,k}=v,X=x=>w/2+(x-v.x)*k,Y=z=>h/2+(z-v.z)*k,r=NAV.r,used=[],T=g.getTransform();
-  g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle=MP.sea;g.fillRect(0,0,w,h);
+/* v = {x,z:中心, k:1 m あたりの点, w,h, fs:文字の大きさ, pad:上下のあける幅, keep:文字を置かない所 [x,y,幅,高さの半分]} */
+// 土台: 海・陸・湖・滑走路
+function mapBase(g,v){
+  const {w,h,k}=v,X=x=>w/2+(x-v.x)*k,Y=z=>h/2+(z-v.z)*k;g.fillStyle=MP.sea;g.fillRect(0,0,w,h);
   g.save();g.translate(X(GO.x),Y(GO.z));g.scale(k*1000,k*1000);g.lineJoin='round';g.lineWidth=2.2/(k*1000);g.strokeStyle=MP.edge;g.stroke(mapLand);g.fillStyle=MP.land;g.fill(mapLand);g.fillStyle=MP.sea;g.fill(mapLake);g.restore();
-  const label=(t,x,y,c,fs,dx,dy,al)=>{g.font='700 '+fs+'px '+FJ;const tw=g.measureText(t).width,lx=al==='c'?x-tw/2:al==='r'?x-dx-tw:x+dx,ly=y+dy;if(lx<2||lx+tw>w-2||ly<fs*0.6+(v.pad||0)||ly>h-fs*0.6-(v.pad||0))return false;
-    for(const u of used)if(lx<u[0]+u[2]&&lx+tw>u[0]&&Math.abs(ly-u[1])<fs)return false;used.push([lx-3,ly,tw+6]);g.textAlign='left';g.textBaseline='middle';g.lineWidth=fs*0.24;g.lineJoin='round';g.strokeStyle='rgba(6,14,20,.85)';g.strokeText(t,lx,ly);g.fillStyle=c;g.fillText(t,lx,ly);return true;};
-  const fs=v.fs;
-  // 滑走路
   for(const e of RWYS)if(e.id===AIRPORTS[e.ap].rwy[e.i].id[0]){const x=X(e.x),y=Y(e.z),x2=X(e.x+e.ux*e.len),y2=Y(e.z+e.uz*e.len);if(Math.max(x,x2)<-50||Math.min(x,x2)>w+50||Math.max(y,y2)<-50||Math.min(y,y2)>h+50)continue;
     g.strokeStyle='#fff';g.lineWidth=Math.max(2,Math.min(5,e.w*k*4));g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();}
+  return{X,Y};
+}
+// 文字: 前に書いた文字と重なるとき・はみ出すときは、書かずに false を返す
+function mapLabels(g,v){const used=v.keep?[v.keep]:[];return(t,x,y,c,fs,dx,dy,al)=>{g.font='700 '+fs+'px '+FJ;const tw=g.measureText(t).width,lx=al==='c'?x-tw/2:al==='r'?x-dx-tw:x+dx,ly=y+dy;if(lx<2||lx+tw>v.w-2||ly<fs*0.6+(v.pad||0)||ly>v.h-fs*0.6-(v.pad||0))return false;
+  for(const u of used)if(lx<u[0]+u[2]&&lx+tw>u[0]&&Math.abs(ly-u[1])<(u[3]||fs))return false;used.push([lx-3,ly,tw+6]);g.textAlign='left';g.textBaseline='middle';g.lineWidth=fs*0.24;g.lineJoin='round';g.strokeStyle='rgba(6,14,20,.85)';g.strokeText(t,lx,ly);g.fillStyle=c;g.fillText(t,lx,ly);return true;};}
+function drawMap(g,v){
+  const {w,h,k,fs}=v,r=NAV.r;g.save();g.beginPath();g.rect(0,0,w,h);g.clip();const{X,Y}=mapBase(g,v),label=mapLabels(g,v);
   // 通り道: これから (水色) と、通ってきた跡 (黄)
   if(r){const Q=r.path.Q;g.strokeStyle=MP.route;g.lineWidth=v.big?3.5:2.4;g.lineJoin='round';g.beginPath();let on=false;for(let i=0;i<Q.length;i++){g[on?'lineTo':'moveTo'](X(Q[i].x),Y(Q[i].z));on=true;}g.stroke();}
   {const t=NAV.trk;g.strokeStyle=MP.trk;g.lineWidth=v.big?4.5:3;g.beginPath();for(let i=0;i<t.length;i+=2)g[i?'lineTo':'moveTo'](X(t[i]),Y(t[i+1]));if(v.px!=null)g.lineTo(X(v.px),Y(v.pz));g.stroke();}
   for(const key in AIRPORTS){const A=AIRPORTS[key];if(!label(A.ja,X(A.o.x),Y(A.o.z),'#fff',fs*1.12,fs*0.8,-fs*0.7))label(A.ja,X(A.o.x),Y(A.o.z),'#fff',fs*1.12,fs*0.8,fs*0.9,'r');}
-  if(r)for(let i=1;i<r.P.length-1;i++){const p=r.P[i],q=r.path.at(p.s),x=X(q.x),y=Y(q.z),past=p.s<(v.s!=null?v.s:NAV.s);if(x<-20||x>w+20||y<-20||y>h+20)continue;
+  if(r)for(let i=1;i<r.P.length-1;i++){const p=r.P[i];if(!p.name)continue;const q=r.path.at(p.s),x=X(q.x),y=Y(q.z),past=p.s<(v.s!=null?v.s:NAV.s);if(x<-20||x>w+20||y<-20||y>h+20)continue;
     g.fillStyle=past?MP.trk:MP.route;g.beginPath();g.moveTo(x,y-fs*0.42);g.lineTo(x+fs*0.42,y);g.lineTo(x,y+fs*0.42);g.lineTo(x-fs*0.42,y);g.closePath();g.fill();
     if(!r.ga||v.big)label(p.name,x,y,past?'#e9d592':'#a9ecf5',fs,0,fs*1.15,'c')||label(p.name,x,y,past?'#e9d592':'#a9ecf5',fs,0,-fs*1.15,'c');}
   for(const p of PLACES){const x=X(p.x),y=Y(p.z);if(x<0||x>w||y<0||y>h)continue;
@@ -1700,41 +1861,46 @@ function drawMap(g,v){
   g.restore();return{X,Y};
 }
 /* ---- 計器の地図 (ND)。 上が北 */
-const ND={z:0,w:60000};                                         // z: 0 = 自動、1〜4 = 広さを固定
+const _wnd={x:0,z:0},ND={z:0,w:60000};                                         // z: 0 = 自動、1〜4 = 広さを固定
 const NDW=[0,25000,70000,180000,460000];
 nd.addEventListener('click',()=>{if(app.clientWidth<900){VIEW.alt='ecam';layout();return;}ND.z=(ND.z+1)%5;toast(ND.z?`地図の広さ ${NDW[ND.z]/1000} km`:'地図の広さ 自動');});
 ecam.addEventListener('click',()=>{if(app.clientWidth<900){VIEW.alt='nd';layout();}});
-function nextFix(){const r=NAV.r;if(!r)return null;for(let i=1;i<r.P.length;i++)if(r.P[i].s>NAV.s+200)return{name:i===r.P.length-1?`${r.B.ja}・滑走路 ${r.arr.id}`:r.P[i].name,d:r.P[i].s-NAV.s};return null;}
+function nextFix(){const r=NAV.r;if(!r)return null;for(let i=1;i<r.P.length;i++)if(r.P[i].s>NAV.s+200&&r.P[i].name)return{name:i===r.P.length-1?`${r.B.ja}・滑走路 ${r.arr.id}`:r.P[i].name,d:r.P[i].s-NAV.s};return null;}
 function drawND(dt){
   if(nd.hidden||!nd.width)return;const g=nctx,U=300/nd.width;g.setTransform(1/U,0,0,1/U,0,0);
-  const r=NAV.r,far=r?Math.min(NAV.s,Math.max(0,r.L-NAV.s)):0,want=ND.z?NDW[ND.z]:S.onGround&&S.landing?9000:D.altFt<2000&&far<7000?15000:D.altFt<4500&&far<16000?26000:D.altFt<11000?70000:180000;
+  const r=NAV.r,far=r?Math.min(NAV.s,Math.max(0,r.L-NAV.s)):0,want=ND.z?NDW[ND.z]:S.onGround&&S.landing?9000:D.altFt<2000&&far<7000&&!(r&&r.low&&NAV.s<r.sFin)?15000:D.altFt<4500&&far<(r&&r.low?30000:16000)?26000:D.altFt<11000?70000:180000;
   ND.w=ND.w*Math.pow(want/ND.w,Math.min(1,dt*3));const k=300/ND.w,sh=ND.w*0.17;
-  drawMap(g,{x:S.pos.x+Math.sin(D.track)*sh,z:S.pos.z-Math.cos(D.track)*sh,k,w:300,h:300,fs:13,pad:25});
+  drawMap(g,{x:S.pos.x+Math.sin(D.track)*sh,z:S.pos.z-Math.cos(D.track)*sh,k,w:300,h:300,fs:13,pad:25,keep:[0,42,100,22]});
   // 上: 次の地点、下: 残り
   g.fillStyle='rgba(5,10,15,.80)';g.fillRect(0,0,300,24);g.fillRect(0,276,300,24);g.textBaseline='middle';g.font='700 13px '+FJ;
   const n=nextFix(),V=Math.max(D.gs,60),tm=s=>{const m=s/V/60;return m<1?'1分以内':Math.round(m)+'分';};
   g.textAlign='left';g.fillStyle='#a9ecf5';g.fillText(S.onGround&&S.landing&&S.ldg?`${AIRPORTS[S.ldg.ap].ja}に着陸`:n?'次 '+n.name:'',8,12.5);g.textAlign='right';g.fillStyle='#fff';if(n&&!(S.onGround&&S.landing))g.fillText(`${(n.d/1000).toFixed(n.d<20000?1:0)} km・${S.onGround?'—':tm(n.d)}`,292,12.5);
   g.textAlign='left';g.fillStyle='#cfdae2';g.fillText('飛行 '+hm(NAV.clock),8,288.5);g.textAlign='right';if(r&&!(S.onGround&&S.landing)){const rest=Math.max(0,r.L-NAV.s);g.fillText(`残り ${Math.round(rest/1000)} km・${hm(r.time(r.L)-r.time(clamp(NAV.s,0,r.L)))}`,292,288.5);}
+  // 風: いまの場所と高さの風。 矢印は吹いていく向き、数字は 吹いてくる方位 / 速さ kt
+  {const w=windAt(S.pos.x,S.pos.z,Math.max(S.pos.y-GEAR_H,10),_wnd),kt=Math.hypot(w.x,w.z)*MS2KT,to=Math.atan2(w.x,-w.z),from=Math.round(pos2pi(to+Math.PI+D.mag)*R2D/5)*5%360||360;
+    g.save();g.translate(18,42);g.fillStyle='rgba(5,10,15,.72)';rr(g,-14,-14,92,28,6);g.fill();if(kt>=2){g.rotate(to);g.strokeStyle=g.fillStyle='#7dff9a';g.lineWidth=2.6;ln(g,0,9,0,-3);g.beginPath();g.moveTo(0,-11);g.lineTo(5.5,-2);g.lineTo(-5.5,-2);g.closePath();g.fill();}
+    g.restore();g.fillStyle='#7dff9a';g.font='700 12px '+FN;g.textAlign='left';g.fillText(kt<2?'風なし':`${String(from).padStart(3,'0')}/${Math.round(kt)}`,34,42.5);}
   // 北の印と縮尺
   g.fillStyle='#fff';g.font='700 11px '+FN;g.textAlign='center';g.fillText('N',286,50);g.beginPath();g.moveTo(286,30);g.lineTo(290.5,42);g.lineTo(281.5,42);g.closePath();g.fill();
   const sc=ND.w>120000?50000:ND.w>45000?20000:ND.w>12000?5000:2000;g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(8,268);g.lineTo(8,271);g.lineTo(8+sc*k,271);g.lineTo(8+sc*k,268);g.stroke();g.textAlign='left';g.font='700 10px '+FN;g.fillText(sc/1000+' km',12+sc*k,268);
 }
 
 /* ================= 早送り ================= */
-const SKIP={open:false,run:null,stops:[],v:null,hover:-1};
+const SKIP={open:false,run:null,stops:[],v:null,hover:-1},skCard=$('skip').firstElementChild;
+const BUSY=()=>SKIP.open||WP.open;                               // 大きな画面を開いている間は、飛行を止めておく
 function skipStops(){
-  const r=NAV.r,a=[];if(r.ga){a.push({name:'最終進入',sub:`滑走路 ${r.arr.id} の手前 8 km`,s:r.L-8300,sp:1});return a.filter(q=>q.s>NAV.s+1500);}
-  for(let i=1;i<r.P.length-1;i++)a.push({name:r.P[i].name,s:r.P[i].s});
-  a.push({name:'降りはじめる所',s:r.sD-13000,sp:1},{name:'着陸の準備',s:r.sP-3000,sp:1},{name:'最終進入',s:r.L-14000,sp:1});
+  const r=NAV.r,a=[];if(r.ga){a.push({name:'最終進入',sub:`滑走路 ${r.arr.id} の手前 ${Math.round((r.L-r.sApp)/1000)} km`,s:r.sApp,sp:1});return a.filter(q=>q.s>NAV.s+1500);}
+  for(let i=1;i<r.P.length-1;i++)if(r.P[i].name)a.push({name:r.P[i].name,s:r.P[i].s});
+  a.push({name:'降りはじめる所',s:r.sD-13000,sp:1},{name:'着陸の準備',s:r.sP-3000,sp:1},{name:'最終進入',s:r.sApp,sp:1});
   a.sort((p,q)=>p.s-q.s);
-  for(const q of a){const h=r.alt(q.s);q.sub=(h>=10000?(h/1000).toFixed(h%1000?1:0)*1000:Math.round(h/100)*100).toLocaleString('en-US')+' ft'+(q.name==='最終進入'?`・滑走路 ${r.arr.id} の手前 14 km`:q.s<r.sC-500?'・上昇中':q.s>r.sD?'・降下中':'・巡航中');}
+  for(const q of a){const h=r.alt(q.s);q.sub=(h>=10000?(h/1000).toFixed(h%1000?1:0)*1000:Math.round(h/100)*100).toLocaleString('en-US')+' ft'+(q.name==='最終進入'?(r.low?`・${r.arr.id} へ回りこむ手前 6 km`:`・滑走路 ${r.arr.id} の手前 ${Math.round((r.L-r.sApp)/1000)} km`):q.s<r.sC-500?'・上昇中':q.s>r.sD?'・降下中':'・巡航中');}
   const t0=r.time(clamp(NAV.s,0,r.L));                         // すぐ先 (1 分たらず) の所は、選ばせない
-  return a.filter(q=>q.s>NAV.s+4000&&r.time(q.s)-t0>=45&&q.s<=r.L-13900&&!(q.name!=='最終進入'&&q.s>r.L-26000));
+  return a.filter(q=>q.s>NAV.s+4000&&r.time(q.s)-t0>=45&&q.s<=r.sApp+100&&!(q.name!=='最終進入'&&q.s>r.sApp-12000));
 }
 function openSkip(){
-  if(SKIP.open||S.crashed||!NAV.r)return;if(S.landing&&S.onGround){toast('もう到着しています。次の飛行を選んでください');return;}
+  if(BUSY()||S.crashed||!NAV.r)return;if(S.landing&&S.onGround){toast('もう到着しています。次の飛行を選んでください');return;}
   navUpdate();SKIP.stops=skipStops();if(!SKIP.stops.length){toast('もう最終進入です。早送りはここまで');return;}
-  SKIP.open=true;keys.clear();const r=NAV.r,t0=r.time(clamp(NAV.s,0,r.L));$('skip').hidden=false;document.querySelector('.scard').classList.remove('run');$('skTitle').textContent='早送り — どこまで進みますか';
+  SKIP.open=true;keys.clear();const r=NAV.r,t0=r.time(clamp(NAV.s,0,r.L));$('skip').hidden=false;skCard.classList.remove('run');$('skTitle').textContent='早送り — どこまで進みますか';
   $('skNote').textContent='水色の線が、この便の通り道です。選んだ所まで、線の上を進みます。早送りのあとは自動操縦で飛んでいます。';
   const L=$('skList');L.innerHTML='';SKIP.stops.forEach((q,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${q.name}</span><em>${hm(r.time(q.s)-t0)}後</em><small>${q.sub}</small>`;if(q.sp)b.className='sp';b.onclick=()=>runSkip(q);b.onmouseenter=b.onfocus=()=>{SKIP.hover=i;drawSkip();};L.appendChild(b);});
   sizeSkip();SKIP.hover=-1;drawSkip();L.firstChild&&L.firstChild.focus({preventScroll:true});
@@ -1750,18 +1916,66 @@ $('skClose').onclick=()=>{if(!SKIP.run)closeSkip();};
 $('skip').addEventListener('pointerdown',e=>{if(e.target===$('skip')&&!SKIP.run)closeSkip();});
 // 地図の線の上を押しても、そこへ行ける
 $('skMap').addEventListener('click',e=>{if(SKIP.run)return;const c=$('skMap').getBoundingClientRect(),v=SKIP.v,x=v.x+(e.clientX-c.left-v.w/2)/v.k,z=v.z+(e.clientY-c.top-v.h/2)/v.k,p=NAV.r.path.proj(x,z,null),r=NAV.r;
-  if(Math.abs(p.o)*v.k>40)return;if(p.s<NAV.s+3000){$('skNote').textContent='もう通りすぎた所です。水色の線の、先のほうを選んでください。';return;}runSkip({name:'',s:Math.min(p.s,r.L-14000)});});
+  if(Math.abs(p.o)*v.k>40)return;if(p.s<NAV.s+3000){$('skNote').textContent='もう通りすぎた所です。水色の線の、先のほうを選んでください。';return;}runSkip({name:'',s:Math.min(p.s,r.sApp)});});
 function runSkip(q){
-  const r=NAV.r,s0=clamp(NAV.s,0,r.L),d=q.s-s0;document.querySelector('.scard').classList.add('run');RAD.stop();
+  const r=NAV.r,s0=clamp(NAV.s,0,r.L),d=q.s-s0;skCard.classList.add('run');RAD.stop();
   SKIP.run={s0,s1:q.s,t:0,T:clamp(d/80000,1.6,5),name:q.name,s:s0,x:S.pos.x,z:S.pos.z,c:D.psi,clock:NAV.clock,last:-1};$('skTitle').textContent=q.name?`早送り中 → ${q.name}`:'早送り中';sizeSkip();
 }
 function stepSkip(dt){
   const R=SKIP.run,r=NAV.r;if(!R)return;R.t+=dt;const u=clamp(R.t/R.T,0,1),f=u*u*(3-2*u);R.s=lerp(R.s0,R.s1,f);const p=r.path.at(R.s);R.x=p.x;R.z=p.z;R.c=p.c;
   for(let q=Math.max(R.last,R.s0)+800;q<R.s;q+=800){const a=r.path.at(q);NAV.trk.push(a.x,a.z);R.last=q;}
-  const el=r.time(R.s)-r.time(R.s0);let nm='';for(const f2 of r.P)if(f2.s<=R.s)nm=f2.name;const h=Math.round(r.alt(R.s)/100)*100;
+  const el=r.time(R.s)-r.time(R.s0);let nm='';for(const f2 of r.P)if(f2.s<=R.s&&f2.name)nm=f2.name;const h=Math.round(r.alt(R.s)/100)*100;
   $('skNote').textContent=`${nm}を通過　・　飛行 ${hm(R.clock+el)}　・　高さ ${h.toLocaleString('en-US')} ft`;drawSkip();
   if(u>=1){NAV.clock=R.clock+el;jumpTo(R.s1,'');RAD.reset();ATC.jump(R.s1);apOn();closeSkip();cam.init=false;const n=nextFix();toast(`${R.name?R.name+'まで進みました':'進みました'}。自動操縦で飛んでいます${n?`。次は ${n.name}`:''}`);syncButtons();}
 }
+
+/* ================= 風と滑走路の画面 =================
+   風を選ぶと、その風で最初から飛ぶ。 左の絵は、その風のときの2つの空港 (緑 = 離陸、水色 = 着陸) */
+const WP={open:false,k:null,R:{}};                               // k: 絵に出している風の型 (null = いまの風)、R: 絵のための通り道
+const WPC={dep:'#7dff9a',arr:'#5fe3f5',wind:'#ffd23a'};
+const WTXT={N:['約 6 割','1 年でいちばん多い風。冬は、ほとんどこれ'],S:['約 3 割','夏に多い風。羽田は 22 へ、曲がって着陸'],T:['約 1 割','南風の夕方だけ。東京の街の上を通って着陸'],G:['ごくまれ','伊丹が、いつもと逆の向きになる']};
+const WVIEW={HND:[58000,5000,-1000],ITM:[34000,0,1500]};        // [横幅 m, 中心のずれ 東, 南]
+function openWind(){
+  if(BUSY())return;WP.open=true;WP.k=null;keys.clear();$('wind').hidden=false;
+  const L=$('wpList');L.innerHTML='';
+  const add=(k,name,em,txt)=>{const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',WIND.sel===k);b.innerHTML=`<span>${name}</span><em>${em}</em><small>${txt}</small>`;
+    b.onclick=()=>pickWind(k);b.onmouseenter=b.onfocus=()=>{WP.k=k==='auto'?null:k;drawWind();};L.appendChild(b);if(WIND.sel===k)b.focus({preventScroll:true});};
+  add('auto','おまかせ','毎回変わる',`じっさいに近い割合で、風が変わります（いまは ${WINDS[WIND.k].ja}）`);
+  for(const k in WINDS){const a=WINDS[k].at;add(k,WINDS[k].ja,WTXT[k][0],`${WTXT[k][1]}<br>羽田：離陸 ${a.HND.dep}・着陸 ${a.HND.arr}　伊丹：${a.ITM.arr}`);}
+  WP.k=null;drawWind();
+}
+function closeWind(){WP.open=false;$('wind').hidden=true;}
+function pickWind(k){WIND.sel=k;closeWind();startScenario(['takeoff','cruise','approach'].includes(S.scn)?S.scn:'takeoff');}
+function wpRoute(id,k){return WP.R[id+k]||(WP.R[id+k]=makeRoute(id,k));}
+function arrow(g,x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-s);g.lineTo(s*0.72,s*0.7);g.lineTo(0,s*0.3);g.lineTo(-s*0.72,s*0.7);g.closePath();g.fill();g.restore();}
+function drawWind(){
+  const c=$('wpMap'),g=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;if(!W)return;const cw=Math.round(W*DPR),ch=Math.round(H*DPR);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
+  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+  const k=WP.k||WIND.k,gap=8,w=(W-gap)/2,big=w>300,fs=big?16:12,hd=big?66:50;
+  ['HND','ITM'].forEach((ap,i)=>{
+    const A=AIRPORTS[ap],q=WINDS[k].at[ap],a=k===WIND.k?WIND.at[ap]:windVec(q.w[0],q.w[1],A.o.x,A.o.z),[vw,vx,vz]=WVIEW[ap],mk=Math.min(w/vw,(H-hd)/vw/0.92),v={x:A.o.x+vx,z:A.o.z+vz-hd/2/mk,k:mk,w,h:H,fs,pad:4};
+    g.save();g.translate(i*(w+gap),0);rr(g,0,0,w,H,8);g.clip();const M=mapBase(g,v),label=mapLabels(g,v);
+    // 風の流れ (うすい矢印をならべる)
+    const to=Math.atan2(a.x,-a.z);g.strokeStyle=g.fillStyle=WPC.wind;g.globalAlpha=0.30;g.lineWidth=2;const st=big?78:52,ln2=clamp(a.kt,5,22)*(big?1.5:1);
+    for(let y=hd+st*0.5,n=0;y<H;y+=st,n++)for(let x=st*(n%2?0.9:0.4);x<w;x+=st){const dx=Math.sin(to)*ln2,dy=-Math.cos(to)*ln2;ln(g,x-dx/2,y-dy/2,x+dx/2,y+dy/2);arrow(g,x+dx/2,y+dy/2,to,5);}
+    g.globalAlpha=1;
+    // 離陸と着陸の線
+    const other=ap==='HND'?'ITM':'HND',lines=[[wpRoute(ap+'-'+other,k),0,WPC.dep],[wpRoute(other+'-'+ap,k),1,WPC.arr]];
+    for(const [r,inn,col] of lines){const L=r.L,s0=inn?Math.max(0,L-150000):0,s1=inn?L:110000;g.lineJoin='round';
+      for(const [cc,lw] of[['rgba(6,14,20,.75)',7],[col,3.6]]){g.strokeStyle=cc;g.lineWidth=lw;g.beginPath();for(let s=s0,f=1;s<=s1;s+=250){const p=r.path.at(Math.min(s,L));g[f?'moveTo':'lineTo'](M.X(p.x),M.Y(p.z));f=0;}g.stroke();}
+      g.fillStyle=col;const step=(big?74:58)/v.k;for(let s=inn?L-step*0.55:r.dep.len+step*0.55;s>s0&&s<s1;s+=inn?-step:step){const p=r.path.at(s);arrow(g,M.X(p.x),M.Y(p.z),p.c,big?9:7);}}
+    // 線の名前。 重なったら、少し先へずらす
+    for(const [r,inn,col] of lines)for(let d=9000;d<40000;d+=2500){const s=inn?r.L-d:r.dep.len+d,p=r.path.at(s),x=M.X(p.x),y=M.Y(p.z);if(y<hd+fs)continue;const t=(inn?'着陸 ':'離陸 ')+(inn?r.arr.id:r.dep.id);if(label(t,x,y,col,fs*1.1,fs*0.9,0)||label(t,x,y,col,fs*1.1,fs*0.9,0,'r'))break;}
+    for(const p of PLACES)if(!p.kind){const x=M.X(p.x),y=M.Y(p.z);if(x>0&&x<w&&y>hd&&y<H&&label(p.name,x,y,MP.sub,fs*0.9,fs*0.45,0)){g.fillStyle=MP.sub;g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}}
+    // 見出し: 空港の名前と風
+    g.fillStyle='rgba(6,12,18,.84)';g.fillRect(0,0,w,hd);g.textBaseline='middle';g.textAlign='left';g.fillStyle='#fff';g.font=`700 ${big?22:16}px ${FJ}`;g.fillText(A.ja,big?12:8,hd*0.32);
+    g.fillStyle=WPC.wind;g.font=`700 ${big?17:12.5}px ${FJ}`;g.fillText(big?`${dirJa(a.dir)}の風 ${a.kt} ノット`:`${dirJa(a.dir)}の風 ${a.kt} kt`,big?12:8,hd*0.74);
+    const R=hd*(big?0.38:0.3),rx=w-R-(big?10:6);g.strokeStyle='rgba(255,210,58,.5)';g.lineWidth=1.5;g.beginPath();g.arc(rx,hd/2,R,0,7);g.stroke();g.strokeStyle=g.fillStyle=WPC.wind;g.lineWidth=big?4:3;const ux=Math.sin(to),uy=-Math.cos(to),cx=rx,cy=hd/2;ln(g,cx-ux*R*0.72,cy-uy*R*0.72,cx+ux*R*0.3,cy+uy*R*0.3);arrow(g,cx+ux*R*0.4,cy+uy*R*0.4,to,R*0.44);
+    g.restore();});
+}
+window.addEventListener('resize',()=>{if(WP.open)drawWind();});
+$('wpClose').onclick=closeWind;
+$('wind').addEventListener('pointerdown',e=>{if(e.target===$('wind'))closeWind();});
 
 /* ================= 管制の表示と声 =================
    声は、この機械に入っている英語の声 (speechSynthesis) を使う。 音 ON のときだけ。 高度の読み上げ (say) のほうが優先 */
@@ -1820,7 +2034,7 @@ function audioInit(){
 }
 function audioUpdate(){
   if(!AUD.C||!S.sound)return;const t=AUD.C.currentTime,n=(S.n1[0]+S.n1[1])/2,inside=S.view===1?0.55:1;
-  const dead=S.crashed||S.paused||SKIP.open?0:1;
+  const dead=S.crashed||S.paused||BUSY()?0:1;
   AUD.eg.gain.setTargetAtTime((0.08+0.32*n)*inside*dead,t,0.25);AUD.bp.frequency.setTargetAtTime(240+900*n,t,0.3);
   AUD.osc.frequency.setTargetAtTime(170+640*n,t,0.3);AUD.og.gain.setTargetAtTime((0.010+0.028*n)*dead,t,0.3);
   const v=(D.V||0)/150;AUD.wg.gain.setTargetAtTime(Math.min(0.45,0.22*v*v)*dead,t,0.3);AUD.wl.frequency.setTargetAtTime(280+700*v,t,0.3);
@@ -1862,7 +2076,7 @@ function updateWarnings(dt){
 }
 const CALLW={1000:'one thousand',500:'five hundred',100:'one hundred',50:'fifty',40:'forty',30:'thirty',20:'twenty',10:'ten'};
 function callouts(){
-  if(S.crashed||S.paused||SKIP.open)return;
+  if(S.crashed||S.paused||BUSY())return;
   const ra=D.raFt;
   if(!S.onGround&&S.gearDown&&D.vsFpm<-50){
     for(const t of[1000,500,100,50,40,30,20,10])if(S.lastRA>t&&ra<=t){if(t===20&&S.thrLever>0.05)say('retard','RETARD',true);else say(CALLW[t],String(t),t<=100);break;}
@@ -1887,7 +2101,7 @@ function drawPFD(){
   let mid;
   const r=NAV.r;
   if(S.flare)mid=['FLARE',C.green];
-  else if(S.ap&&!S.onGround)mid=[r&&NAV.s>r.sG-300?'LOC  G/S':NAV.s>r.sD&&D.vsFpm<-300?'NAV  DES':D.vsFpm>300?'NAV  CLB':'NAV  ALT',C.green];
+  else if(S.ap&&!S.onGround)mid=[r&&NAV.s>r.sGS-300&&!(r.pg&&NAV.s>r.pg[0]&&NAV.s<r.pg[1])?'LOC  G/S':NAV.s>r.sD&&D.vsFpm<-300?'NAV  DES':D.vsFpm>300?'NAV  CLB':'NAV  ALT',C.green];
   else if(S.ap)mid=[S.landing?'ROLL OUT':'RWY',C.green];
   else if(S.lawMode==='FPA'){const f=(S.pHeld?D.gamma:S.gammaT)*R2D;mid=['FPA '+(f>=0?'+':'−')+Math.abs(f).toFixed(1)+'°',C.green];}
   else if(S.lawMode==='DIRECT')mid=['DIRECT',C.white];
@@ -1909,18 +2123,18 @@ function drawPFD(){
   for(const a of[-60,-45,-30,-20,-10,10,20,30,45,60]){const r2=(Math.abs(a)===30||Math.abs(a)===60)?94:90,an=(a-90)*D2R;ln(g,Math.cos(an)*84,Math.sin(an)*84,Math.cos(an)*r2,Math.sin(an)*r2);}
   g.fillStyle=C.white;g.beginPath();g.moveTo(0,-84);g.lineTo(-5,-93);g.lineTo(5,-93);g.closePath();g.fill();
   g.rotate(-ph);g.fillStyle=C.yel;g.beginPath();g.moveTo(0,-83);g.lineTo(-6,-73);g.lineTo(6,-73);g.closePath();g.fill();
-  const bx=clamp(D.beta*R2D*3,-14,14);g.fillRect(-6+bx,-71,12,3);
+  const bx=clamp(D.beta*R2D*(S.onGround?0.5:3),-14,14);g.fillRect(-6+bx,-71,12,3);
   g.restore();
-  // flight path vector
-  if(D.V>15){const fx=clamp(D.beta*R2D*PPD,-80,80),fy=clamp(D.alpha*R2D*PPD,-100,100);g.save();g.translate(cx+fx,cy+fy);g.strokeStyle=C.green;g.lineWidth=2;
+  // flight path vector (地面に対して進んでいる所。 横風だと、横へずれる)
+  if(D.Vk>15){const fx=clamp(D.betaK*R2D*PPD,-80,80),fy=clamp(D.alphaK*R2D*PPD,-100,100);g.save();g.translate(cx+fx,cy+fy);g.strokeStyle=C.green;g.lineWidth=2;
     g.beginPath();g.arc(0,0,5.5,0,7);g.stroke();ln(g,-16,0,-5.5,0);ln(g,5.5,0,16,0);ln(g,0,-5.5,0,-12);g.restore();}
   // aircraft symbol
   g.fillStyle='#000';g.strokeStyle=C.yel;g.lineWidth=2;
   for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*62,cy-2);g.lineTo(cx+s*28,cy-2);g.lineTo(cx+s*28,cy+9);g.lineTo(cx+s*33,cy+9);g.lineTo(cx+s*33,cy+3);g.lineTo(cx+s*62,cy+3);g.closePath();g.fill();g.stroke();}
   g.fillRect(cx-3,cy-3,6,6);g.strokeRect(cx-3,cy-3,6,6);
-  // ILS
-  const I=ils();
-  if(I){g.fillStyle=C.mag;g.font='700 9px '+FN;g.textAlign='left';g.fillText('ILS '+I.rwy.id,68,40);
+  // ILS (曲がって入る所では、通り道からのずれ)
+  const I=guide();
+  if(I){g.fillStyle=C.mag;g.font='700 9px '+FN;g.textAlign='left';g.fillText(I.name||'ILS '+I.rwy.id,68,40);
     g.strokeStyle=C.white;g.lineWidth=1.2;for(const d of[-2,-1,1,2]){g.beginPath();g.arc(cx+d*22,240,2.5,0,7);g.stroke();}
     const lx=cx+clamp(-I.loc/0.9,-2.4,2.4)*22;g.fillStyle=C.mag;g.beginPath();g.moveTo(lx,234);g.lineTo(lx+6,240);g.lineTo(lx,246);g.lineTo(lx-6,240);g.closePath();g.fill();
     if(I.gs!=null){for(const d of[-2,-1,1,2]){g.beginPath();g.arc(228,cy+d*22,2.5,0,7);g.stroke();}
@@ -1961,7 +2175,7 @@ function drawPFD(){
   g.strokeStyle=C.white;g.fillStyle=C.white;g.lineWidth=1.2;g.font='700 10px '+FN;g.textAlign='center';
   for(let a=Math.floor((hd-30)/5)*5;a<=hd+30;a+=5){const x=cx+(a-hd)*UPD;ln(g,x,256,x,a%10===0?264:261);if(a%10===0)g.fillText(hdgLabel(a),x,275);}
   const trk=pos2pi(D.track+D.mag)*R2D;let dt2=((trk-hd+540)%360)-180;if(Math.abs(dt2)<28){const x=cx+dt2*UPD;g.strokeStyle=C.green;g.lineWidth=1.6;g.beginPath();g.moveTo(x,258);g.lineTo(x+4,263);g.lineTo(x,268);g.lineTo(x-4,263);g.closePath();g.stroke();}
-  if(I){let dc=((pos2pi(I.rwy.hdg+D.mag)*R2D-hd+540)%360)-180;if(Math.abs(dc)<28){g.strokeStyle=C.mag;g.lineWidth=2.5;const x=cx+dc*UPD;ln(g,x,256,x,268);}}
+  if(I){let dc=((pos2pi((I.crs!=null?I.crs:I.rwy.hdg)+D.mag)*R2D-hd+540)%360)-180;if(Math.abs(dc)<28){g.strokeStyle=C.mag;g.lineWidth=2.5;const x=cx+dc*UPD;ln(g,x,256,x,268);}}
   g.restore();g.strokeStyle=C.yel;g.lineWidth=2;ln(g,cx,252,cx,262);
   // corners
   g.font='700 9px '+FN;g.textAlign='left';g.fillStyle=C.dim;g.fillText('GS',8,266);g.fillText(D.mach>0.3?'M':'G',8,284);
@@ -2096,7 +2310,7 @@ let last=performance.now(),acc=0,slow=0;const HSTEP=1/120;
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   readInputs(dt);
-  if(SKIP.open){acc=0;stepSkip(dt);}
+  if(BUSY()){acc=0;stepSkip(dt);}
   else if(!S.paused&&!S.crashed){acc+=dt;let n=0;while(acc>=HSTEP&&n<12){simStep(HSTEP);acc-=HSTEP;n++;}}else acc=0;
   derive();
   updateVisuals(dt,now);updateCamera(dt);updateAirports();
